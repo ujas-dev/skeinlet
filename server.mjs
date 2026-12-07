@@ -16,9 +16,11 @@ import { bannerRows, bannerLine } from "./lib/ui.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = __dirname;
-const CATALOG = process.env.CATALOG_DIR || path.join(ROOT, "catalog");
-const OVERLAY = process.env.OVERLAY_DIR || path.join(os.homedir(), ".skeinlet", "overlay");
-const STATE = process.env.STATE_DIR || path.join(os.homedir(), ".skeinlet", "state");
+const DATA_HOME = process.env.SKEINLET_HOME || path.join(os.homedir(), ".skeinlet");
+const DATA_SOURCE = process.env.SKEINLET_SOURCE || ROOT;
+const CATALOG = process.env.CATALOG_DIR || path.join(DATA_SOURCE, "catalog");
+const OVERLAY = process.env.OVERLAY_DIR || path.join(DATA_HOME, "overlay");
+const STATE = process.env.STATE_DIR || path.join(DATA_HOME, "state");
 const UI_FILE = path.join(ROOT, "ui", "index.html");
 const VERSION = (() => {
   try { return JSON.parse(fs.readFileSync(path.join(ROOT, "package.json"), "utf8")).version || "0.1.0"; }
@@ -541,7 +543,7 @@ const CORS_UNUSED = null; /* security headers are computed per-request in handle
 function metricsText() {
   const c = catalog();
   const mem = process.memoryUsage();
-  return JSON.stringify({ status: "ok", version: VERSION, port: PORT, host: HOST, transport: TRANSPORT, rss_mib: rss(), cpu_pct: cpuPercent(), heap_mib: Math.round(mem.heapUsed / 1048576), heap_total_mib: Math.round(mem.heapTotal / 1048576), uptime_s: Math.round((Date.now() - started) / 1000), counts: { agents: c.agents.length, skills: c.skills.length, commands: c.commands.length, workflows: c.workflows.length, rules: c.rules.length }, overlay: OVERLAY, disabled: [...disabled], node: process.version, home: os.homedir(), source: ROOT }, null, 2);
+  return JSON.stringify({ status: "ok", version: VERSION, port: PORT, host: HOST, transport: TRANSPORT, rss_mib: rss(), cpu_pct: cpuPercent(), heap_mib: Math.round(mem.heapUsed / 1048576), heap_total_mib: Math.round(mem.heapTotal / 1048576), uptime_s: Math.round((Date.now() - started) / 1000), counts: { agents: c.agents.length, skills: c.skills.length, commands: c.commands.length, workflows: c.workflows.length, rules: c.rules.length }, overlay: OVERLAY, disabled: [...disabled], node: process.version, home: DATA_HOME, source: DATA_SOURCE }, null, 2);
 }
 
 function diskInfo() {
@@ -588,23 +590,26 @@ function handle(req, res) {
   const remote = (req.socket && req.socket.remoteAddress) || "";
   const loopback = remote === "127.0.0.1" || remote === "::1" || remote === "::ffff:127.0.0.1";
   const trustedLocal = sameOrigin || (!origin && loopback);
-  if (sameOrigin) {
-    res.setHeader("Access-Control-Allow-Origin", origin);
+
+  /* Local-only MCP server reachable from a browser page (desktop app,
+     GitHub Pages demo, etc.). Chrome requires Access-Control-Allow-Private-
+     Network: true before a cross-origin page may talk to 127.0.0.1, and the
+     OPTIONS preflight must answer with that header too. We still reject
+     cross-origin origins when a token is configured, and we never echo '*'. */
+  const allowOrigin = sameOrigin ? origin : (loopback ? origin : "");
+  res.setHeader("Access-Control-Allow-Private-Network", "true");
+  if (allowOrigin) {
+    res.setHeader("Access-Control-Allow-Origin", allowOrigin);
     res.setHeader("Vary", "Origin");
     res.setHeader("Access-Control-Allow-Headers", "Content-Type, Authorization, X-Skeinlet-Token");
     res.setHeader("Access-Control-Allow-Methods", "GET, POST, OPTIONS, DELETE");
   }
   if (req.method === "OPTIONS") {
-    if (origin && !sameOrigin) { res.writeHead(403); res.end(); return; }
     res.writeHead(204); res.end(); return;
   }
-  if (req.headers["sec-fetch-site"] === "cross-site") {
-    res.writeHead(403, { "Content-Type": "application/json" });
-    res.end(JSON.stringify({ error: "cross-site request blocked" }));
-    return;
-  }
+
   const TOKEN = process.env.SKEINLET_TOKEN || "";
-  if (TOKEN && !trustedLocal) {
+  if (TOKEN && !trustedLocal && allowOrigin) {
     const prot = pathname === "/mcp" || pathname === "/" || pathname === "/action" || pathname.startsWith("/api");
     if (prot) {
       const a = req.headers.authorization || "";
@@ -615,6 +620,13 @@ function handle(req, res) {
         return;
       }
     }
+  }
+
+  /* Never let a cross-origin page touch a private address without an origin. */
+  if (origin && !allowOrigin) {
+    res.writeHead(403, { "Content-Type": "application/json" });
+    res.end(JSON.stringify({ error: "origin not allowed" }));
+    return;
   }
 
   if (pathname === "/health" && req.method === "GET") {
@@ -631,7 +643,7 @@ function handle(req, res) {
     const c = catalog();
     const mem = process.memoryUsage();
     res.writeHead(200, { "Content-Type": "application/json" });
-    res.end(JSON.stringify({ status: "ok", version: VERSION, port: PORT, host: HOST, transport: TRANSPORT, rss_mib: rss(), cpu_pct: cpuPercent(), heap_mib: Math.round(mem.heapUsed / 1048576), heap_total_mib: Math.round(mem.heapTotal / 1048576), uptime_s: Math.round((Date.now() - started) / 1000), counts: { agents: c.agents.length, skills: c.skills.length, commands: c.commands.length, workflows: c.workflows.length, rules: c.rules.length }, overlay: OVERLAY, disabled: [...disabled], node: process.version, platform: process.platform, arch: process.arch, home: os.homedir(), source: ROOT }));
+    res.end(JSON.stringify({ status: "ok", version: VERSION, port: PORT, host: HOST, transport: TRANSPORT, rss_mib: rss(), cpu_pct: cpuPercent(), heap_mib: Math.round(mem.heapUsed / 1048576), heap_total_mib: Math.round(mem.heapTotal / 1048576), uptime_s: Math.round((Date.now() - started) / 1000), counts: { agents: c.agents.length, skills: c.skills.length, commands: c.commands.length, workflows: c.workflows.length, rules: c.rules.length }, overlay: OVERLAY, disabled: [...disabled], node: process.version, platform: process.platform, arch: process.arch, home: DATA_HOME, source: DATA_SOURCE }));
     return;
   }
   if (pathname === "/packs" && req.method === "GET") {
@@ -656,7 +668,7 @@ function handle(req, res) {
   }
   if (pathname === "/config" && req.method === "GET") {
     res.writeHead(200, { "Content-Type": "application/json" });
-    res.end(JSON.stringify({ port: PORT, host: HOST, transport: TRANSPORT, catalog: CATALOG, overlay: OVERLAY, state: STATE, home: os.homedir(), source: ROOT, version: VERSION, disabled: [...disabled] }));
+    res.end(JSON.stringify({ port: PORT, host: HOST, transport: TRANSPORT, catalog: CATALOG, overlay: OVERLAY, state: STATE, home: DATA_HOME, source: DATA_SOURCE, version: VERSION, disabled: [...disabled] }));
     return;
   }
   if (pathname === "/catalog" && req.method === "GET") {
@@ -749,7 +761,7 @@ function handle(req, res) {
       counts: { agents: c.agents.length, skills: c.skills.length, commands: c.commands.length, workflows: c.workflows.length, rules: c.rules.length, total: c.agents.length + c.skills.length + c.commands.length + c.workflows.length + c.rules.length },
       tools: tools().length,
       disabled: [...disabled],
-      paths: { catalog: CATALOG, overlay: OVERLAY, state: STATE, source: ROOT, home: os.homedir() },
+      paths: { catalog: CATALOG, overlay: OVERLAY, state: STATE, source: DATA_SOURCE, home: DATA_HOME },
       node: process.version,
       platform: process.platform,
       arch: process.arch,
@@ -940,7 +952,7 @@ if (TRANSPORT === "stdio") {
     console.error(_c(32, "✔ ") + "HTTP       " + `http://${HOST}:${PORT}/mcp`);
     console.error("  " + _c(1, "Dashboard:") + " " + `http://${HOST}:${PORT}/ui`);
     console.error("  " + _c(1, "Health:") + "    " + `http://${HOST}:${PORT}/health`);
-    console.error("  " + _c(2, "Transport: http · Home: " + os.homedir()));
+    console.error("  " + _c(2, "Transport: http · Home: " + DATA_HOME));
   });
   sampleMetrics();
   const sampler = setInterval(sampleMetrics, 2000);
