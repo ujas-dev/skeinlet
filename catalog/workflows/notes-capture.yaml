@@ -1,0 +1,21 @@
+name: notes-capture
+description: Capture web content into attributed structured notes and link them into the vault.
+mode: PIPELINE
+steps:
+  - id: capture
+    agent: researcher
+    skill: web-clipper
+    description: URL/title/author/date/access + faithful excerpt.
+    output: raw capture
+  - id: structure
+    agent: writer
+    skill: obsidian-vault
+    description: Frontmatter, summary, tags, wikilinks.
+    output: structured note
+  - id: diagram
+    agent: designer
+    skill: jsoncanvas
+    description: Optionally model relationships as JSON Canvas.
+    output: canvas
+on_fail: revise
+on_pass: note filed with attribution

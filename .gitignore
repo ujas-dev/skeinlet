@@ -1,0 +1,13 @@
+node_modules/
+.runtime/
+overlay/
+state/
+logs/
+*.log
+service.json
+.env*
+opencode.json
+opencode.jsonc
+.tmp/
+.github-root-owned
+.research/

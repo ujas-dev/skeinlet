@@ -1,0 +1,24 @@
+{
+  "name": "skeinlet",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Zero-dependency MCP harness that routes to the right packs, compresses context to a token budget, and measures its own routing accuracy and token savings.",
+  "bin": { "skeinlet": "cli.mjs" },
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node test.mjs",
+    "validate": "node catalog/scripts/validate-packs.mjs",
+    "secrets": "node catalog/scripts/scan-secrets.mjs .",
+    "bench": "node benchmarks/run.mjs"
+  },
+  "engines": { "node": ">=20" },
+  "license": "MIT",
+  "keywords": ["mcp", "llm", "agent", "harness", "prompt", "token", "routing", "context", "zero-dependency", "clean-room"],
+  "repository": { "type": "git", "url": "git+https://github.com/ujas-dev/skeinlet.git" },
+  "files": [
+    "server.mjs", "cli.mjs", "lib/", "catalog/", "ui/", "desktop/",
+    "benchmarks/", "install.sh", "uninstall.sh", "README.md", "LICENSE",
+    "SECURITY.md", "PROVENANCE.md", "THIRD_PARTY_NOTICES.md", "CHANGELOG.md"
+  ]
+}

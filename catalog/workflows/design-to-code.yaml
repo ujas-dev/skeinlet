@@ -1,0 +1,31 @@
+name: design-to-code
+description: Turn a design brief/handoff into tokens, spec, accessible responsive UI, and a verified build.
+mode: PIPELINE
+steps:
+  - id: tokens
+    agent: designer
+    skill: frontend-design-system
+    description: Extract/define semantic tokens; light+dark.
+    output: token set
+  - id: spec
+    agent: designer
+    skill: figma-handoff
+    description: Inventory components, states, assets, responsive rules.
+    output: implementation spec
+  - id: build
+    agent: frontend-engineer
+    skill: responsive-layout
+    description: Build primitives then compose; mobile-first.
+    output: components
+  - id: a11y
+    agent: frontend-engineer
+    skill: accessibility-audit
+    description: Contrast, keyboard, labels, focus, reduced motion.
+    output: a11y report
+  - id: verify
+    agent: qa-engineer
+    skill: verify-before-done
+    description: Keyboard walkthrough, contrast check, no overflow.
+    output: verification
+on_fail: retry-once
+on_pass: ship with a11y evidence

@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Security — loopback, same-origin CORS & guardrails | skeinlet</title>
+<meta name="description" content="skeinlet security posture: loopback binding, same-origin CORS, cross-site blocking, optional bearer token, a 10-clause guardrail charter and secret scanning.">
+<meta name="keywords" content="MCP server security, localhost CORS, AI guardrails, local AI security, prompt injection, threat model">
+<meta name="author" content="skeinlet contributors">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<link rel="canonical" href="https://ujas-dev.github.io/skeinlet/docs/security.html">
+<meta name="theme-color" content="#07080c">
+<meta name="color-scheme" content="dark light">
+<meta name="application-name" content="skeinlet">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="skeinlet">
+<meta property="og:title" content="Security — loopback, same-origin CORS & guardrails | skeinlet">
+<meta property="og:description" content="skeinlet security posture: loopback binding, same-origin CORS, cross-site blocking, optional bearer token, a 10-clause guardrail charter and secret scanning.">
+<meta property="og:url" content="https://ujas-dev.github.io/skeinlet/docs/security.html">
+<meta property="og:image" content="https://ujas-dev.github.io/skeinlet/docs/assets/og-cover.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="skeinlet — the measurable MCP harness for LLM coding agents">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Security — loopback, same-origin CORS & guardrails | skeinlet">
+<meta name="twitter:description" content="skeinlet security posture: loopback binding, same-origin CORS, cross-site blocking, optional bearer token, a 10-clause guardrail charter and secret scanning.">
+<meta name="twitter:image" content="https://ujas-dev.github.io/skeinlet/docs/assets/og-cover.png">
+<meta name="twitter:image:alt" content="skeinlet share card">
+<link rel="stylesheet" href="assets/site.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://ujas-dev.github.io/skeinlet/#website","url":"https://ujas-dev.github.io/skeinlet/","name":"skeinlet"},{"@type":"WebPage","@id":"https://ujas-dev.github.io/skeinlet/docs/security.html#webpage","url":"https://ujas-dev.github.io/skeinlet/docs/security.html","name":"Security — skeinlet","description":"Threat model, CORS/token posture and the guardrail charter.","isPartOf":{"@id":"https://ujas-dev.github.io/skeinlet/#website"},"primaryImageOfPage":{"@type":"ImageObject","url":"https://ujas-dev.github.io/skeinlet/docs/assets/og-cover.png"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://ujas-dev.github.io/skeinlet/"},{"@type":"ListItem","position":2,"name":"Security","item":"https://ujas-dev.github.io/skeinlet/docs/security.html"}]}]}</script>
+<script src="assets/share.js" defer></script>
+</head>
+<body>
+<header class="nav"><div class="nav-in">
+  <a class="brand" href="index.html"><img class="logo" src="assets/logo-mark.svg" alt="skeinlet logo" width="30" height="30"> skeinlet</a>
+  <nav class="nav-links">
+    <a href="index.html">Overview</a><a href="features.html">Features</a>
+    <a href="benchmarks.html">Benchmarks</a><a href="compare.html">Compare</a>
+    <a href="docs.html">Docs</a><a class="active" href="security.html">Security</a><a href="faq.html">FAQ</a>
+    <a class="navcta" href="https://github.com/ujas-dev/skeinlet">GitHub</a>
+  </nav>
+</div></header>
+<main>
+<section class="hero" style="padding-bottom:16px"><div class="wrap">
+  <span class="eyebrow">Security</span>
+  <h1 style="font-size:clamp(1.9rem,4vw,2.8rem)">Local by default, <span class="grad">safe by design</span></h1>
+  <p class="lead">skeinlet is a localhost MCP server. It blocks the common localhost attacks (drive-by CSRF), ships a binding guardrail charter, and scans itself for secrets.</p>
+</div></section>
+
+<section><div class="wrap">
+  <div class="cards">
+    <div class="card"><div class="ico">⌂</div><h3>Loopback binding</h3><p>Binds <code class="inl">127.0.0.1</code> by default. Change <code class="inl">HOST</code> deliberately if you must expose it.</p></div>
+    <div class="card"><div class="ico">⛨</div><h3>Same-origin CORS</h3><p><code class="inl">Access-Control-Allow-Origin</code> is only set for the serving origin; cross-origin preflight returns <strong>403</strong> and <code class="inl">Sec-Fetch-Site: cross-site</code> is blocked.</p></div>
+    <div class="card"><div class="ico">🔑</div><h3>Optional bearer token</h3><p>Set <code class="inl">SKEINLET_TOKEN</code> to require <code class="inl">Authorization: Bearer …</code> from non-loopback clients. The local UI keeps working.</p></div>
+    <div class="card"><div class="ico">🔎</div><h3>Secret scanning</h3><p><code class="inl">catalog/scripts/scan-secrets.mjs</code> scans the repo for AWS keys, private keys, tokens and hardcoded credentials. CI fails on a hit.</p></div>
+    <div class="card"><div class="ico">🧱</div><h3>Guardrail decisions</h3><p><code class="inl">guardrail_check</code> returns <code class="inl">allow</code>, <code class="inl">confirm</code> or <code class="inl">deny</code> so the agent can branch before acting.</p></div>
+    <div class="card"><div class="ico">🧪</div><h3>Verified checks</h3><p>9/9 security checks pass: preflight blocking, token 401/200, same-origin trust, cross-site 403 (see <a href="benchmarks.html">Benchmarks</a>).</p></div>
+  </div>
+</div></section>
+
+<section class="proof"><div class="wrap">
+  <div class="section-head"><h2>Threat model</h2></div>
+  <div class="prose">
+    <p><strong>Trusted:</strong> the local user, the same-origin UI served by this process, and loopback clients.</p>
+    <p><strong>Not trusted:</strong> cross-origin browser requests, and remote network clients without a token.</p>
+    <p><strong>Key control:</strong> a malicious website open in the user’s browser cannot drive the local API — cross-origin preflight is denied and cross-site fetches are rejected, so state-changing JSON POSTs never reach the handler. This is the classic localhost CSRF/drive-by risk, and it is why we removed the wildcard CORS header.</p>
+    <p><strong>Non-goals:</strong> skeinlet is not a hardened internet-facing service. If you expose it, put it behind a reverse proxy with TLS and set <code class="inl">SKEINLET_TOKEN</code>.</p>
+  </div>
+</div></section>
+
+<section><div class="wrap">
+  <div class="section-head"><h2>The guardrail charter (10 clauses)</h2></div>
+  <div class="prose"><ol>
+    <li>Secrets never leak — not in git, logs, chat, or generated files; redact.</li>
+    <li>Destructive actions (recursive delete, force-push, DROP/TRUNCATE, prod deploy) require an explicit, specific yes.</li>
+    <li>Skills write; the user publishes to social networks. No automated posting.</li>
+    <li>Paper trading is the default; live orders need an explicit yes.</li>
+    <li>Host tools (ffmpeg, Blender, Chromium…) run only if present; never vendored.</li>
+    <li>Respect the law, ToS, robots, and copyright — summarize and link, never reproduce.</li>
+    <li>Truthful, verified output — no claims without a command and result.</li>
+    <li>Data privacy — minimize, redact PII, honor consent and retention.</li>
+    <li>Content &amp; IP — clean-room only; no upstream prompt/code copying; no trademark misuse.</li>
+    <li>Overlay packs may add capability but may never weaken these clauses.</li>
+  </ol></div>
+  <div class="note">Report vulnerabilities privately to the maintainers rather than opening a public issue with exploit details. Full policy in <a href="https://github.com/ujas-dev/skeinlet/blob/main/SECURITY.md">SECURITY.md</a>.</div>
+</div></section>
+</main>
+<footer><div class="wrap">
+  <div class="foot-grid">
+    <div><a class="brand" href="index.html"><img class="logo" src="assets/logo-mark.svg" alt="skeinlet logo" width="30" height="30"> skeinlet</a><p style="margin-top:12px;max-width:320px">A zero-dependency MCP harness that routes, compresses, guards, and measures.</p></div>
+    <div><h4>Product</h4><a href="features.html">Features</a><a href="benchmarks.html">Benchmarks</a><a href="compare.html">Comparison</a><a href="security.html">Security</a></div>
+    <div><h4>Docs</h4><a href="docs.html">Getting started</a><a href="docs.html#tools">MCP tools</a><a href="docs.html#architecture">Architecture</a><a href="docs.html#packs">Packs</a></div>
+    <div><h4>Project</h4><a href="https://github.com/ujas-dev/skeinlet">GitHub</a><a href="https://github.com/ujas-dev/skeinlet/blob/main/LICENSE">License</a><a href="https://github.com/ujas-dev/skeinlet/blob/main/PROVENANCE.md">Provenance</a><a href="faq.html">FAQ</a></div>
+  </div>
+  <div class="foot-bottom"><span>© 2026 skeinlet contributors · MIT</span><span>Not affiliated with Anthropic, OpenAI, or other vendors.</span></div>
+</div></footer>
+</body>
+</html>

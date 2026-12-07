@@ -1,0 +1,37 @@
+name: improve-harness
+description: Capture → distill → cluster → propose → gate → apply → re-measure the harness from its own traces.
+mode: PIPELINE
+steps:
+  - id: capture
+    agent: loop-operator
+    skill: harness-evolve
+    description: Ensure tool calls are traced (name, args hash, duration, error).
+    output: trace coverage
+  - id: distill
+    agent: improve
+    skill: self-improve-protocol
+    description: Distill raw traces into counts + representative examples.
+    output: distilled clusters
+  - id: cluster
+    agent: improve
+    skill: harness-evolve
+    description: Rank failure clusters by frequency × impact.
+    output: ranked clusters
+  - id: propose
+    agent: skill-forger
+    skill: self-improve-protocol
+    description: Propose one minimal pack edit as a diff with predicted effect.
+    output: proposal diff
+    gate: user-approval
+  - id: apply
+    agent: loop-operator
+    skill: user-overlay
+    description: Apply to overlay only after approval.
+    output: applied pack
+  - id: remeasure
+    agent: verifier
+    skill: verify-before-done
+    description: Re-run tests + /metrics; keep only non-regressing changes.
+    output: before/after metrics
+on_fail: rollback
+on_pass: harness improved with evidence

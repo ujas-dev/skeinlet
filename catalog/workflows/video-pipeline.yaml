@@ -1,0 +1,26 @@
+name: video-pipeline
+description: Plan and render a video edit with host tools; verify output.
+mode: PIPELINE
+steps:
+  - id: story
+    agent: video-editor
+    skill: video-ffmpeg
+    description: Story, hook, cut list, captions plan.
+    output: edit plan
+  - id: detect
+    agent: video-editor
+    skill: host-tools
+    description: Detect ffmpeg/remotion; if absent, deliver spec only.
+    output: capability check
+  - id: render
+    agent: video-editor
+    skill: video-remotion
+    description: Render via explicit command; capture exit + tail.
+    output: output file
+  - id: verify
+    agent: qa-engineer
+    skill: verify-before-done
+    description: Check duration/resolution/captions; watch sample.
+    output: verification
+on_fail: retry-once
+on_pass: video delivered with evidence

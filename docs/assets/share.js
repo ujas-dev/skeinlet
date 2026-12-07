@@ -1,0 +1,124 @@
+/* skeinlet share toolkit — injects a share section with suggested post text,
+   hashtags and per-network buttons. No dependencies; degrades gracefully. */
+(function () {
+  "use strict";
+  if (window.__asShareLoaded) return;
+  window.__asShareLoaded = true;
+
+  function meta(sel, attr) {
+    var el = document.querySelector(sel);
+    return el ? (el.getAttribute(attr || "content") || "").trim() : "";
+  }
+
+  function ready(fn) {
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", fn);
+    else fn();
+  }
+
+  ready(function () {
+    var canonical = (document.querySelector('link[rel="canonical"]') || {}).href || location.origin + location.pathname;
+    var url = canonical.replace(/#.*$/, "");
+    var title = meta('meta[property="og:title"]') || document.title;
+    var desc = meta('meta[property="og:description"]') || meta('meta[name="description"]') || "";
+    var image = meta('meta[property="og:image"]') || "";
+
+    var tags = ["MCP", "AIAgents", "LLM", "DeveloperTools", "OpenSource", "ContextEngineering", "ClaudeCode", "Cursor"];
+    var tagLine = tags.map(function (t) { return "#" + t; }).join(" ");
+
+    var post = "Most agent tooling makes you choose: a folder of prompt snippets, a thin MCP server, or manual context juggling.\n\n"
+      + "skeinlet is a local, zero-dependency MCP harness that adds the missing layer:\n"
+      + "\u2192 routes each request to a mode + workflow\n"
+      + "\u2192 compresses the pack index to a token budget (~96.6% smaller)\n"
+      + "\u2192 loads only the bodies a step needs\n"
+      + "\u2192 returns allow / confirm / deny from guardrails\n"
+      + "\u2192 traces every call so the harness improves itself\n\n"
+      + "25 tools \u00b7 133 original packs \u00b7 MIT \u00b7 runs on 127.0.0.1\n"
+      + "Benchmarked, not just described: 96.2% routing accuracy on a labeled set.\n\n"
+      + url + "\n\n" + tagLine;
+
+    var tweet = "skeinlet: a local, zero-dependency MCP harness for coding agents.\n\n"
+      + "\u2192 routes requests to a workflow\n"
+      + "\u2192 compresses context (~96.6% smaller)\n"
+      + "\u2192 guardrails with allow/confirm/deny\n"
+      + "\u2192 25 tools, 133 packs, MIT\n\n"
+      + url + "\n\n#MCP #AIAgents #LLM";
+    if (tweet.length > 278) tweet = tweet.slice(0, 275) + "\u2026";
+
+    var enc = encodeURIComponent;
+    var links = {
+      linkedin: "https://www.linkedin.com/sharing/share-offsite/?url=" + enc(url),
+      x: "https://twitter.com/intent/tweet?text=" + enc(tweet),
+      reddit: "https://www.reddit.com/submit?url=" + enc(url) + "&title=" + enc(title),
+      hn: "https://news.ycombinator.com/submitlink?u=" + enc(url) + "&t=" + enc(title),
+      facebook: "https://www.facebook.com/sharer/sharer.php?u=" + enc(url),
+      whatsapp: "https://api.whatsapp.com/send?text=" + enc(title + " " + url),
+      telegram: "https://t.me/share/url?url=" + enc(url) + "&text=" + enc(title),
+      email: "mailto:?subject=" + enc(title) + "&body=" + enc(post)
+    };
+
+    var sec = document.createElement("section");
+    sec.className = "share";
+    sec.id = "share";
+    sec.innerHTML = ''
+      + '<h2>Share skeinlet</h2>'
+      + '<p class="sub">A ready-to-post draft with keywords and hashtags. Copy it, or use a network button \u2014 the image below is the link preview.</p>'
+      + '<textarea id="asShareText" readonly aria-label="Suggested post text"></textarea>'
+      + '<div class="row">'
+      + '<button class="sbtn primary" data-copy="post">Copy post</button>'
+      + '<button class="sbtn" data-copy="link">Copy link</button>'
+      + '<button class="sbtn" data-copy="tweet">Copy tweet</button>'
+      + '<a class="sbtn" data-net="linkedin" target="_blank" rel="noopener">LinkedIn</a>'
+      + '<a class="sbtn" data-net="x" target="_blank" rel="noopener">X / Twitter</a>'
+      + '<a class="sbtn" data-net="reddit" target="_blank" rel="noopener">Reddit</a>'
+      + '<a class="sbtn" data-net="hn" target="_blank" rel="noopener">Hacker News</a>'
+      + '<a class="sbtn" data-net="whatsapp" target="_blank" rel="noopener">WhatsApp</a>'
+      + '<a class="sbtn" data-net="telegram" target="_blank" rel="noopener">Telegram</a>'
+      + '<a class="sbtn" data-net="email">Email</a>'
+      + (image ? '<a class="sbtn" href="' + image.replace(/"/g, "%22") + '" download>Download image</a>' : '')
+      + '<span class="toast" id="asShareToast" role="status" aria-live="polite"></span>'
+      + '</div>'
+      + '<p class="tags">Keywords: <b>MCP server, Model Context Protocol, AI agents, LLM harness, context compression, token reduction, guardrails, Claude Code, Cursor, Codex</b><br>Hashtags: <b>' + tagLine.replace(/</g, "") + '</b></p>'
+      + '<p class="note">Tip: a custom domain or a shortener pointing at this URL gives you a shorter share link. The canonical link is <b>' + url + '</b></p>';
+
+    var footer = document.querySelector("footer");
+    if (footer && footer.parentNode) footer.parentNode.insertBefore(sec, footer);
+    else document.body.appendChild(sec);
+
+    var ta = sec.querySelector("#asShareText");
+    ta.value = post;
+    var toast = sec.querySelector("#asShareToast");
+
+    function say(msg) {
+      toast.textContent = msg;
+      clearTimeout(say._t);
+      say._t = setTimeout(function () { toast.textContent = ""; }, 2600);
+    }
+
+    function copy(text, label) {
+      function fallback() {
+        try {
+          ta.focus(); ta.select();
+          var ok = document.execCommand("copy");
+          say(ok ? label + " copied" : "Select the text and copy manually");
+        } catch (e) { say("Select the text and copy manually"); }
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function () { say(label + " copied"); }, fallback);
+      } else fallback();
+    }
+
+    sec.querySelectorAll("[data-net]").forEach(function (a) {
+      a.setAttribute("href", links[a.getAttribute("data-net")] || "#");
+      if (a.getAttribute("data-net") === "x") a.setAttribute("href", links.x);
+    });
+
+    sec.addEventListener("click", function (e) {
+      var b = e.target.closest("[data-copy]");
+      if (!b) return;
+      var what = b.getAttribute("data-copy");
+      if (what === "post") copy(post, "Post");
+      else if (what === "link") copy(url, "Link");
+      else if (what === "tweet") copy(tweet, "Tweet");
+    });
+  });
+})();

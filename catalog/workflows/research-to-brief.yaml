@@ -1,0 +1,26 @@
+name: research-to-brief
+description: Decompose a question, gather primary sources, and synthesize a cited brief with confidence.
+mode: PIPELINE
+steps:
+  - id: decompose
+    agent: researcher
+    skill: research-deep
+    description: Sub-questions mapped to decisions.
+    output: question set
+  - id: plan
+    agent: researcher
+    skill: research-questions
+    description: Exact client queries/URLs to fetch.
+    output: query plan
+  - id: gather
+    agent: researcher
+    skill: research-trends
+    description: Collect dated findings from permitted sources.
+    output: findings
+  - id: synthesize
+    agent: writer
+    skill: evidence-claims
+    description: Answer-first brief with labels and confidence.
+    output: cited brief
+on_fail: say-unknown
+on_pass: brief with evidence labels

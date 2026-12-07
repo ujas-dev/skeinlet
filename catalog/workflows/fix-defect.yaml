@@ -1,0 +1,31 @@
+name: fix-defect
+description: Reproduce a defect, add a failing test, apply the smallest fix, and verify — regression-safe.
+mode: FIX
+steps:
+  - id: reproduce
+    agent: debugger
+    skill: evidence-claims
+    description: Reproduce deterministically; cite command + exit code + output tail.
+    output: repro evidence
+  - id: isolate
+    agent: debugger
+    skill: evidence-claims
+    description: Narrow to the failing path (file:line) and the triggering input.
+    output: root-cause hypothesis
+  - id: fail-test
+    agent: implementer
+    skill: tdd-loop
+    description: Add a test that fails because of the defect (Red).
+    output: failing test output
+  - id: fix
+    agent: implementer
+    skill: minimal-diff
+    description: Smallest fix inside approved files; re-run the failing test (Green).
+    output: passing test output
+  - id: verify
+    agent: verifier
+    skill: verify-before-done
+    description: Confirm green plus no regression on adjacent tests.
+    output: verification report
+on_fail: retry-once
+on_pass: defect closed; report evidence

@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Benchmarks & evidence — 96.6% smaller context | skeinlet</title>
+<meta name="description" content="Reproducible measurements: 96.6% smaller context index, 96.2% routing accuracy, 59.3% per-task token reduction, 9/9 security checks, 79/79 MCP and 15/15 UI tests.">
+<meta name="keywords" content="LLM benchmark, token savings, context compression benchmark, routing accuracy, MCP server benchmark, AI agent evaluation">
+<meta name="author" content="skeinlet contributors">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<link rel="canonical" href="https://ujas-dev.github.io/skeinlet/docs/benchmarks.html">
+<meta name="theme-color" content="#07080c">
+<meta name="color-scheme" content="dark light">
+<meta name="application-name" content="skeinlet">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="skeinlet">
+<meta property="og:title" content="Benchmarks & evidence — 96.6% smaller context | skeinlet">
+<meta property="og:description" content="Reproducible measurements: 96.6% smaller context index, 96.2% routing accuracy, 59.3% per-task token reduction, 9/9 security checks, 79/79 MCP and 15/15 UI tests.">
+<meta property="og:url" content="https://ujas-dev.github.io/skeinlet/docs/benchmarks.html">
+<meta property="og:image" content="https://ujas-dev.github.io/skeinlet/docs/assets/og-cover.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="skeinlet — the measurable MCP harness for LLM coding agents">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Benchmarks & evidence — 96.6% smaller context | skeinlet">
+<meta name="twitter:description" content="Reproducible measurements: 96.6% smaller context index, 96.2% routing accuracy, 59.3% per-task token reduction, 9/9 security checks, 79/79 MCP and 15/15 UI tests.">
+<meta name="twitter:image" content="https://ujas-dev.github.io/skeinlet/docs/assets/og-cover.png">
+<meta name="twitter:image:alt" content="skeinlet share card">
+<link rel="stylesheet" href="assets/site.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://ujas-dev.github.io/skeinlet/#website","url":"https://ujas-dev.github.io/skeinlet/","name":"skeinlet"},{"@type":"WebPage","@id":"https://ujas-dev.github.io/skeinlet/docs/benchmarks.html#webpage","url":"https://ujas-dev.github.io/skeinlet/docs/benchmarks.html","name":"Benchmarks — skeinlet","description":"Reproducible accuracy and token-savings measurements.","isPartOf":{"@id":"https://ujas-dev.github.io/skeinlet/#website"},"primaryImageOfPage":{"@type":"ImageObject","url":"https://ujas-dev.github.io/skeinlet/docs/assets/og-cover.png"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://ujas-dev.github.io/skeinlet/"},{"@type":"ListItem","position":2,"name":"Benchmarks","item":"https://ujas-dev.github.io/skeinlet/docs/benchmarks.html"}]}]}</script>
+<script src="assets/share.js" defer></script>
+</head>
+<body>
+<header class="nav"><div class="nav-in">
+  <a class="brand" href="index.html"><img class="logo" src="assets/logo-mark.svg" alt="skeinlet logo" width="30" height="30"> skeinlet</a>
+  <nav class="nav-links">
+    <a href="index.html">Overview</a><a href="features.html">Features</a>
+    <a class="active" href="benchmarks.html">Benchmarks</a><a href="compare.html">Compare</a>
+    <a href="docs.html">Docs</a><a href="security.html">Security</a><a href="faq.html">FAQ</a>
+    <a class="navcta" href="https://github.com/ujas-dev/skeinlet">GitHub</a>
+  </nav>
+</div></header>
+<main>
+<section class="hero" style="padding-bottom:16px"><div class="wrap">
+  <span class="eyebrow">Evidence</span>
+  <h1 style="font-size:clamp(1.9rem,4vw,2.8rem)">Numbers you can <span class="grad">reproduce</span></h1>
+  <p class="lead">skeinlet ships its own benchmark. The figures below come from running <code class="inl">node benchmarks/run.mjs</code> against this catalog. Nothing here is hardcoded — it is measured each run.</p>
+</div></section>
+
+<section><div class="wrap">
+  <div class="proof-grid">
+    <div class="proofcard"><div class="big">96.6%</div><div class="lbl">context index smaller than full catalog</div><div class="how">34,832 → 1,174 tokens (budget 1,200)</div></div>
+    <div class="proofcard"><div class="big">96.2%</div><div class="lbl">routing accuracy (25/26)</div><div class="how">labeled SOLO/FIX/VERIFY/PIPELINE set</div></div>
+    <div class="proofcard"><div class="big">59.3%</div><div class="lbl">avg per-task token reduction</div><div class="how">recommended packs loaded fully vs compressed</div></div>
+  </div>
+</div></section>
+
+<section class="proof"><div class="wrap">
+  <div class="section-head"><h2>Reproduce it</h2><p>One command, no network, no keys.</p></div>
+  <pre>node benchmarks/run.mjs
+
+<span class="c">=== skeinlet harness benchmark ===</span>
+
+Catalog: 133 packs, 34,832 tokens of full bodies
+Compressed index (budget 1200): 1,174 tokens  -&gt;  96.6% smaller than full catalog
+
+Routing accuracy: 25/26 = 96.2%  (threshold 80%)
+  misses:
+    "make the dashboard look better" -&gt; got SOLO, expected PIPELINE
+
+Per-task: recommended packs loaded fully  vs  compressed index
+   58.1% smaller  (2866 -&gt; 1200 tok)  "build a settings page with dark mode and tests"
+   68.2% smaller  (3749 -&gt; 1192 tok)  "fix the crash when submitting the login form"
+   51.6% smaller  (2448 -&gt; 1184 tok)  "review the payments PR and verify no regressions"
+
+Average per-task reduction: 59.3%</pre>
+  <p style="color:var(--dim);font-size:.85rem;margin-top:10px">The single routing miss is intentionally kept in the set — the harness reports its real accuracy, it does not cherry-pick.</p>
+</div></section>
+
+<section><div class="wrap">
+  <div class="section-head"><h2>Methodology</h2><p>Exact, simple, and open in <code class="inl">benchmarks/run.mjs</code>.</p></div>
+  <table class="tbl">
+    <thead><tr><th>Metric</th><th>Definition</th></tr></thead>
+    <tbody>
+      <tr><td>Token estimate</td><td><code class="inl">ceil(characters / 4)</code> — a standard rough approximation, applied uniformly to both sides.</td></tr>
+      <tr><td>Full catalog</td><td>Sum of every pack body’s estimated tokens (133 packs → 34,832).</td></tr>
+      <tr><td>Compressed index</td><td><code class="inl">compress_context</code> output at a 1,200-token budget → 1,174 tokens.</td></tr>
+      <tr><td>Routing accuracy</td><td>Expected mode (hand-labeled) vs <code class="inl">route_user_query</code> mode across 26 queries.</td></tr>
+      <tr><td>Per-task reduction</td><td>Sum of full bodies for the packs <code class="inl">auto_orchestrate</code> recommends vs the compressed index for the same task.</td></tr>
+    </tbody>
+  </table>
+  <div class="note warn" style="margin-top:16px"><strong>Limits.</strong> The labeled set is small and written by the maintainers; token counts use a char/4 heuristic, not a specific tokenizer. Treat these as directional and reproducible on your own catalog — run the benchmark yourself.</div>
+</div></section>
+
+<section class="proof"><div class="wrap">
+  <div class="section-head"><h2>Security checks — 9/9</h2><p>Verified against a live server with <code class="inl">SKEINLET_TOKEN</code> set.</p></div>
+  <table class="tbl">
+    <thead><tr><th>Check</th><th>Expected</th><th>Result</th></tr></thead>
+    <tbody>
+      <tr><td>Health endpoint open</td><td>200</td><td class="yes">PASS</td></tr>
+      <tr><td>Cross-origin preflight</td><td>403</td><td class="yes">PASS</td></tr>
+      <tr><td>Same-origin preflight + ACAO</td><td>204 + header</td><td class="yes">PASS</td></tr>
+      <tr><td>Cross-origin GET without token</td><td>401</td><td class="yes">PASS</td></tr>
+      <tr><td>Cross-origin GET with token</td><td>200</td><td class="yes">PASS</td></tr>
+      <tr><td>Same-origin GET trusted</td><td>200</td><td class="yes">PASS</td></tr>
+      <tr><td>Loopback no-origin trusted</td><td>200</td><td class="yes">PASS</td></tr>
+      <tr><td><code class="inl">Sec-Fetch-Site: cross-site</code></td><td>403</td><td class="yes">PASS</td></tr>
+      <tr><td>Cross-site POST to /mcp</td><td>403</td><td class="yes">PASS</td></tr>
+    </tbody>
+  </table>
+</div></section>
+
+<section><div class="wrap">
+  <div class="section-head"><h2>End-to-end tests</h2><p>Driven like a real user during development.</p></div>
+  <div class="cards">
+    <div class="card"><h3>MCP server — 79/79</h3><p>Every tool + all 133 packs load with a body and description; pack lifecycle (add → disable → enable → remove) across all 7 kinds.</p></div>
+    <div class="card"><h3>Desktop app — 15/15 views</h3><p>Every page, button and form exercised: routing, search, evolve, catalog, create, clients, traces, doctor, logs, update, config, settings.</p></div>
+    <div class="card"><h3>0 console errors</h3><p>No unhandled rejections or failed requests during the UI sweep; clipboard denials degrade to a toast instead of throwing.</p></div>
+  </div>
+  <div class="cta" style="margin-top:22px"><a class="btn acc" href="docs.html#verify">Verify it yourself →</a><a class="btn ghost" href="compare.html">See how it compares</a></div>
+</div></section>
+</main>
+<footer><div class="wrap">
+  <div class="foot-grid">
+    <div><a class="brand" href="index.html"><img class="logo" src="assets/logo-mark.svg" alt="skeinlet logo" width="30" height="30"> skeinlet</a><p style="margin-top:12px;max-width:320px">A zero-dependency MCP harness that routes, compresses, guards, and measures.</p></div>
+    <div><h4>Product</h4><a href="features.html">Features</a><a href="benchmarks.html">Benchmarks</a><a href="compare.html">Comparison</a><a href="security.html">Security</a></div>
+    <div><h4>Docs</h4><a href="docs.html">Getting started</a><a href="docs.html#tools">MCP tools</a><a href="docs.html#architecture">Architecture</a><a href="docs.html#packs">Packs</a></div>
+    <div><h4>Project</h4><a href="https://github.com/ujas-dev/skeinlet">GitHub</a><a href="https://github.com/ujas-dev/skeinlet/blob/main/LICENSE">License</a><a href="https://github.com/ujas-dev/skeinlet/blob/main/PROVENANCE.md">Provenance</a><a href="faq.html">FAQ</a></div>
+  </div>
+  <div class="foot-bottom"><span>© 2026 skeinlet contributors · MIT</span><span>Not affiliated with Anthropic, OpenAI, or other vendors.</span></div>
+</div></footer>
+</body>
+</html>

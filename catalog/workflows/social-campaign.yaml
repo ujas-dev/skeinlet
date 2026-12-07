@@ -1,0 +1,31 @@
+name: social-campaign
+description: Plan a social campaign and produce platform-native drafts for the user to publish; no automation.
+mode: PIPELINE
+steps:
+  - id: strategy
+    agent: social-strategist
+    skill: social-instagram
+    description: Audience, platform fit, calendar, KPIs.
+    output: calendar + KPIs
+  - id: drafts
+    agent: social-strategist
+    skill: social-linkedin
+    description: Draft per platform with hooks, alt text, hashtags.
+    output: draft set
+  - id: repurpose
+    agent: social-strategist
+    skill: content-repurposing
+    description: Adapt long-form into native variants.
+    output: variant set
+  - id: lint
+    agent: writer
+    skill: human-prose-lint
+    description: Remove filler; ensure truthful claims.
+    output: polished copy
+  - id: handoff
+    agent: social-strategist
+    skill: social-youtube
+    description: Delivery checklist; the user publishes.
+    output: publish checklist
+on_fail: revise
+on_pass: drafts delivered for human publishing

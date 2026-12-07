@@ -1,0 +1,31 @@
+name: verify-loop
+description: Independently verify a change across acceptance, regressions, and edge cases; block sign-off until proven.
+mode: VERIFY
+steps:
+  - id: criteria
+    agent: verifier
+    skill: verify-before-done
+    description: Convert acceptance criteria to concrete checks.
+    output: check list
+  - id: suite
+    agent: verifier
+    skill: evidence-claims
+    description: Run the full relevant suite; paste command/exit/tail.
+    output: suite result
+  - id: reproduce
+    agent: verifier
+    skill: evidence-claims
+    description: Reproduce the original scenario end to end.
+    output: scenario evidence
+  - id: edges
+    agent: verifier
+    skill: verify-before-done
+    description: Empty/large/concurrent/unauthorized/malformed inputs.
+    output: edge results
+  - id: signoff
+    agent: verifier
+    skill: evidence-pr
+    description: Sign off only if every criterion has evidence; else list failures.
+    output: verdict
+on_fail: block-merge
+on_pass: signed off

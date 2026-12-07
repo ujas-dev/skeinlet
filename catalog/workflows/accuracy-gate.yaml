@@ -1,0 +1,21 @@
+name: accuracy-gate
+description: Cheap accuracy gate for SOLO answers — verify facts, cite evidence, and refuse to guess.
+mode: SOLO
+steps:
+  - id: classify
+    agent: orchestrator
+    skill: evidence-claims
+    description: Mark each claim observed/inferred/recommended/unknown.
+    output: claim labels
+  - id: ground
+    agent: researcher
+    skill: research-questions
+    description: For observed claims attach a source or command; for unknown say what resolves it.
+    output: evidence table
+  - id: answer
+    agent: writer
+    skill: human-prose-lint
+    description: Write the answer directly, specific and free of filler.
+    output: final answer
+on_fail: say-unknown
+on_pass: answer with evidence labels

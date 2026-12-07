@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Features — routing, compression & guardrails | skeinlet</title>
+<meta name="description" content="Everything skeinlet does: request routing, token-budgeted compression, 25 typed MCP tools, 133 packs, a self-improvement loop, a desktop control deck and safe client registration.">
+<meta name="keywords" content="MCP tools, request routing, context compression, AI guardrails, agent orchestrator, MCP client registration, prompt packs">
+<meta name="author" content="skeinlet contributors">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<link rel="canonical" href="https://ujas-dev.github.io/skeinlet/docs/features.html">
+<meta name="theme-color" content="#07080c">
+<meta name="color-scheme" content="dark light">
+<meta name="application-name" content="skeinlet">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="skeinlet">
+<meta property="og:title" content="Features — routing, compression & guardrails | skeinlet">
+<meta property="og:description" content="Everything skeinlet does: request routing, token-budgeted compression, 25 typed MCP tools, 133 packs, a self-improvement loop, a desktop control deck and safe client registration.">
+<meta property="og:url" content="https://ujas-dev.github.io/skeinlet/docs/features.html">
+<meta property="og:image" content="https://ujas-dev.github.io/skeinlet/docs/assets/og-cover.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="skeinlet — the measurable MCP harness for LLM coding agents">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Features — routing, compression & guardrails | skeinlet">
+<meta name="twitter:description" content="Everything skeinlet does: request routing, token-budgeted compression, 25 typed MCP tools, 133 packs, a self-improvement loop, a desktop control deck and safe client registration.">
+<meta name="twitter:image" content="https://ujas-dev.github.io/skeinlet/docs/assets/og-cover.png">
+<meta name="twitter:image:alt" content="skeinlet share card">
+<link rel="stylesheet" href="assets/site.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://ujas-dev.github.io/skeinlet/#website","url":"https://ujas-dev.github.io/skeinlet/","name":"skeinlet"},{"@type":"WebPage","@id":"https://ujas-dev.github.io/skeinlet/docs/features.html#webpage","url":"https://ujas-dev.github.io/skeinlet/docs/features.html","name":"Features — skeinlet","description":"Request routing, compression, 25 MCP tools, 133 packs and guardrails.","isPartOf":{"@id":"https://ujas-dev.github.io/skeinlet/#website"},"primaryImageOfPage":{"@type":"ImageObject","url":"https://ujas-dev.github.io/skeinlet/docs/assets/og-cover.png"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://ujas-dev.github.io/skeinlet/"},{"@type":"ListItem","position":2,"name":"Features","item":"https://ujas-dev.github.io/skeinlet/docs/features.html"}]}]}</script>
+<script src="assets/share.js" defer></script>
+</head>
+<body>
+<header class="nav"><div class="nav-in">
+  <a class="brand" href="index.html"><img class="logo" src="assets/logo-mark.svg" alt="skeinlet logo" width="30" height="30"> skeinlet</a>
+  <nav class="nav-links">
+    <a href="index.html">Overview</a><a class="active" href="features.html">Features</a>
+    <a href="benchmarks.html">Benchmarks</a><a href="compare.html">Compare</a>
+    <a href="docs.html">Docs</a><a href="security.html">Security</a><a href="faq.html">FAQ</a>
+    <a class="navcta" href="https://github.com/ujas-dev/skeinlet">GitHub</a>
+  </nav>
+</div></header>
+<main>
+<section class="hero" style="padding-bottom:20px"><div class="wrap">
+  <span class="eyebrow">Features</span>
+  <h1 style="font-size:clamp(1.9rem,4vw,2.8rem)">Everything an agent harness needs — <span class="grad">and nothing it doesn’t</span></h1>
+  <p class="lead">Built as a small, dependency-free operating layer: it decides what to load, shrinks what it sends, guards what it does, and proves what it claims.</p>
+</div></section>
+
+<section style="padding-top:20px"><div class="wrap">
+  <div class="cards">
+    <div class="card"><div class="ico">↯</div><h3>Request routing</h3><p><code class="inl">route_user_query</code> maps the full request to a mode and workflow; <code class="inl">auto_orchestrate</code> lists the exact agents and skills to load.</p><ul><li>Modes: SOLO / FIX / VERIFY / PIPELINE</li><li>Weighted, plural-aware classifier</li><li>Echoes the verbatim request</li></ul></div>
+    <div class="card"><div class="ico">◈</div><h3>Token-budgeted compression</h3><p><code class="inl">compress_context</code> returns a relevance-ranked index that fits a token budget you set, then you load only the bodies you need.</p><ul><li><code class="inl">budget_tokens</code> + <code class="inl">est_tokens</code></li><li>Ranks by query relevance first</li><li>≈97% smaller than the full catalog</li></ul></div>
+    <div class="card"><div class="ico">⚙</div><h3>25 MCP tools, typed</h3><p>Every tool ships a real JSON <code class="inl">inputSchema</code>, so clients validate before calling and errors come back as data, never crashes.</p><ul><li>Routing, packs, traces, clients, guardrails</li><li>Consistent tool-result envelope</li><li><code class="inl">isError</code> on failure</li></ul></div>
+    <div class="card"><div class="ico">☰</div><h3>133 original packs</h3><p>Clean-room authored catalog across six kinds, served as an index + lazy bodies.</p><ul><li>37 agents · 59 skills · 20 commands</li><li>10 workflows · 7 rules · guardrails</li><li>Overlay for your own packs</li></ul></div>
+    <div class="card"><div class="ico">✦</div><h3>Self-improvement loop</h3><p><code class="inl">improve_propose</code> reads the trace history and proposes a skill; you review and apply it to the overlay. Nothing auto-merges.</p><ul><li>Traces every routing/tool call</li><li>Propose → gate → apply → re-measure</li><li>Model fixed; harness evolves</li></ul></div>
+    <div class="card"><div class="ico">▣</div><h3>Desktop Command Deck</h3><p>A single-file UI at <code class="inl">/ui</code> with 15 views, a ⌘K palette, dark/light themes and six accent presets.</p><ul><li>Overview, Metrics, Traces</li><li>Playground, Evolve, Catalog, Create</li><li>Tools, Clients, Guardrails, Doctor, Logs, Update, Config, Settings</li></ul></div>
+    <div class="card"><div class="ico">⛨</div><h3>Guardrails with decisions</h3><p>A 10-clause charter plus <code class="inl">guardrail_check</code> that returns an explicit verdict you can branch on.</p><ul><li><code class="inl">decision: allow | confirm | deny</code></li><li>Secrets, destructive, write-not-post, paper-trading, ToS</li><li>Library scan blocks secrets at release</li></ul></div>
+    <div class="card"><div class="ico">⇄</div><h3>Client registration</h3><p>Merge skeinlet into a coding client’s config without ever overwriting your keys.</p><ul><li>Hermes, OpenCode, Cursor, Claude Code</li><li>Continue, Copilot, Windsurf, Codex</li><li>Safe merge, data-driven</li></ul></div>
+    <div class="card"><div class="ico">⌁</div><h3>Safe by default</h3><p>Localhost-only binding, same-origin CORS, cross-site blocking, and an optional bearer token for non-loopback clients.</p><ul><li>Zero npm dependencies</li><li>No secrets in repo (scanned)</li><li>Reversible, reviewable changes</li></ul></div>
+  </div>
+</div></section>
+
+<section class="proof"><div class="wrap">
+  <div class="section-head"><h2>How a request flows</h2><p>A request never loads the whole catalog. It routes, plans, compresses, then pulls only what it needs.</p></div>
+  <pre>user text (verbatim)
+   │
+   ▼  route_user_query          <span class="c">→ mode · workflow · skills</span>
+   ▼  auto_orchestrate          <span class="c">→ agents · required_skills · suggestions</span>
+   ▼  compress_context          <span class="c">→ relevance-ranked index within budget_tokens</span>
+   ▼  get_pack(kind,name)        <span class="c">→ only the bodies actually needed</span>
+   ▼  workflow executes          <span class="c">→ plan → TDD → review → verify (approval gates)</span>
+   ▼  loop_capture / improve_propose  <span class="c">→ traces feed the next improvement</span></pre>
+</div></section>
+
+<section class="proof"><div class="wrap">
+  <div class="section-head"><h2>The CLI reports like a cockpit</h2><p>Every command prints a banner, labelled fields and aligned tables — the same visual language as OmniRoute. Flags: <code class="inl">--json</code>, <code class="inl">--output</code>, <code class="inl">--no-color</code>.</p></div>
+  <pre>$ skeinlet start
+✔ skeinlet started in background (PID 12488)
+  Dashboard: http://127.0.0.1:9999/ui
+  MCP:       http://127.0.0.1:9999/mcp
+  Health:    http://127.0.0.1:9999/health
+  Transport: http
+  Home:      ~/.skeinlet
+
+$ skeinlet status
+✔ skeinlet is running (PID 12488)
+-------------+---------------------------------
+| Field      | Value                          |
+-------------+---------------------------------
+| PID        | 12488                          |
+| MCP        | http://127.0.0.1:9999/mcp      |
+| Dashboard  | http://127.0.0.1:9999/ui       |
+| Health     | http://127.0.0.1:9999/health   |
+| Uptime     | 14s                            |
+| Memory     | 64 MiB RSS · 9 MiB heap        |
+| Transport  | http                           |
+| Node       | v26.13.1                       |
+-------------+---------------------------------
+
+Catalog
+  agents 37 · skills 59 · commands 20 · workflows 10 · rules 7
+
+$ skeinlet doctor --json
+{
+  "ok": true,
+  "checks": { "node": { "ok": true }, "health": { "ok": true } },
+  "clients": [ { "client": "cursor", "registered": false } ]
+}</pre>
+  <p style="color:var(--dim);font-size:.85rem;margin-top:10px">Real output from this build — start, status and machine-readable doctor.</p>
+</div></section>
+
+<section><div class="wrap">
+  <div class="section-head"><h2>Packs at a glance</h2><p>Original content, verified by <code class="inl">catalog/scripts/validate-packs.mjs</code>.</p></div>
+  <table class="tbl">
+    <thead><tr><th>Kind</th><th>Count</th><th>Examples</th></tr></thead>
+    <tbody>
+      <tr><td>Agents</td><td>37</td><td>orchestrator, implementer, verifier, reviewer, security, a11y-architect, performance-optimizer, harness-optimizer…</td></tr>
+      <tr><td>Skills</td><td>59</td><td>route-and-plan, tdd-loop, verify-before-done, compress/evidence, design-system, ffmpeg, deep-research, social IG/LI/YT…</td></tr>
+      <tr><td>Commands</td><td>20</td><td>/plan /implement /review /verify /improve /ship /design /social /video /research /market /infra /data…</td></tr>
+      <tr><td>Workflows</td><td>10</td><td>spec-to-code, fix-defect, verify-loop, improve-harness, design-to-code, social-campaign, video-pipeline…</td></tr>
+      <tr><td>Rules</td><td>7</td><td>discipline, security, testing, api-conventions, coding-style, content-and-ip, data-privacy</td></tr>
+      <tr><td>Guardrails</td><td>10 clauses</td><td>secrets, destructive, write-not-post, paper-trading, host-tools, law/ToS, truthful output, privacy, IP, overlay</td></tr>
+    </tbody>
+  </table>
+  <div class="note ok" style="margin-top:18px">Overlay packs let you add your own agents, skills, commands, workflows, rules or guardrails without touching the core — via the desktop <strong>Create</strong> view or <code class="inl">overlay_add</code>.</div>
+</div></section>
+</main>
+<footer><div class="wrap">
+  <div class="foot-grid">
+    <div><a class="brand" href="index.html"><img class="logo" src="assets/logo-mark.svg" alt="skeinlet logo" width="30" height="30"> skeinlet</a><p style="margin-top:12px;max-width:320px">A zero-dependency MCP harness that routes, compresses, guards, and measures.</p></div>
+    <div><h4>Product</h4><a href="features.html">Features</a><a href="benchmarks.html">Benchmarks</a><a href="compare.html">Comparison</a><a href="security.html">Security</a></div>
+    <div><h4>Docs</h4><a href="docs.html">Getting started</a><a href="docs.html#tools">MCP tools</a><a href="docs.html#architecture">Architecture</a><a href="docs.html#packs">Packs</a></div>
+    <div><h4>Project</h4><a href="https://github.com/ujas-dev/skeinlet">GitHub</a><a href="https://github.com/ujas-dev/skeinlet/blob/main/LICENSE">License</a><a href="https://github.com/ujas-dev/skeinlet/blob/main/PROVENANCE.md">Provenance</a><a href="faq.html">FAQ</a></div>
+  </div>
+  <div class="foot-bottom"><span>© 2026 skeinlet contributors · MIT</span><span>Not affiliated with Anthropic, OpenAI, or other vendors.</span></div>
+</div></footer>
+</body>
+</html>

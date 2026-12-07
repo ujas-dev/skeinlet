@@ -1,0 +1,43 @@
+name: spec-to-code
+description: Turn an approved spec into code through route → plan → tasks → TDD implement → review → verify, gated at plan and merge.
+mode: PIPELINE
+steps:
+  - id: route
+    agent: orchestrator
+    skill: route-and-plan
+    description: Route the verbatim request; capture mode, workflow, agents, skills.
+    output: plan skeleton
+  - id: explore
+    agent: explore
+    skill: intent-before-code
+    description: Map the relevant files and conventions before planning edits.
+    output: codebase map with file:line anchors
+  - id: plan
+    agent: planner
+    skill: spec-to-tasks
+    description: Produce acceptance criteria, ordered tasks, file scope, risks, verification plan.
+    output: task list
+    gate: user-approval
+  - id: tasks
+    agent: planner
+    skill: token-budget
+    description: Trim to the smallest task set that satisfies acceptance; flag deps for approval.
+    output: finalized tasks
+  - id: implement
+    agent: implementer
+    skill: tdd-loop
+    description: For each task Red→Green→Refactor inside approved files.
+    output: implementation report
+  - id: review
+    agent: reviewer
+    skill: evidence-pr
+    description: Review the diff; blockers vs nits with file:line.
+    output: review verdict
+  - id: verify
+    agent: verifier
+    skill: verify-before-done
+    description: Run the full suite and reproduce the scenario; sign off only with evidence.
+    output: verification report
+    gate: merge
+on_fail: retry-once
+on_pass: ship with evidence table
