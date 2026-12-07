@@ -77,18 +77,17 @@
       + '<button class="sbtn" data-copy="link">Copy link</button>'
       + '<button class="sbtn" data-copy="tweet">Copy tweet</button>'
       + '<a class="sbtn" href="' + HOME + '" target="_blank" rel="noopener">Project home</a>'
-      + '<a class="sbtn" data-net="linkedin" target="_blank" rel="noopener">LinkedIn</a>'
-      + '<a class="sbtn" data-net="x" target="_blank" rel="noopener">X / Twitter</a>'
-      + '<a class="sbtn" data-net="reddit" target="_blank" rel="noopener">Reddit</a>'
-      + '<a class="sbtn" data-net="hn" target="_blank" rel="noopener">Hacker News</a>'
-      + '<a class="sbtn" data-net="whatsapp" target="_blank" rel="noopener">WhatsApp</a>'
-      + '<a class="sbtn" data-net="telegram" target="_blank" rel="noopener">Telegram</a>'
-      + '<a class="sbtn" data-net="email">Email</a>'
+      + '<a class="sbtn" data-net="linkedin" target="_blank" rel="noopener" aria-label="Share skeinlet on LinkedIn">LinkedIn</a>'
+      + '<a class="sbtn" data-net="x" target="_blank" rel="noopener" aria-label="Share skeinlet on X">X / Twitter</a>'
+      + '<a class="sbtn" data-net="reddit" target="_blank" rel="noopener" aria-label="Share skeinlet on Reddit">Reddit</a>'
+      + '<a class="sbtn" data-net="hn" target="_blank" rel="noopener" aria-label="Share skeinlet on Hacker News">Hacker News</a>'
+      + '<a class="sbtn" data-net="whatsapp" target="_blank" rel="noopener" aria-label="Share skeinlet on WhatsApp">WhatsApp</a>'
+      + '<a class="sbtn" data-net="telegram" target="_blank" rel="noopener" aria-label="Share skeinlet on Telegram">Telegram</a>'
+      + '<a class="sbtn" data-net="email" aria-label="Share skeinlet by email">Email</a>'
       + (image ? '<button class="sbtn" type="button" data-dl>Download image</button>' : '')
       + '<span class="toast" id="skeinletShareToast" role="status" aria-live="polite"></span>'
       + '</div>'
-      + '<p class="tags">Keywords: <b>MCP server, Model Context Protocol, AI agents, LLM harness, context compression, token reduction, guardrails, Claude Code, Cursor, Codex</b><br>Hashtags: <b>' + tagLine.replace(/</g, "") + '</b></p>'
-      + '<p class="note">Tip: a custom domain or a shortener pointing at this URL gives you a shorter share link. The canonical link is <b>' + url + '</b>, and the project home is <b>' + HOME + '</b></p>';
+      + '<p class="tags">Keywords: <b>MCP server, Model Context Protocol, AI agents, LLM harness, context compression, token reduction, guardrails, Claude Code, Cursor, Codex</b><br>Hashtags: <b>' + tagLine.replace(/</g, "") + '</b></p>';
 
     var footer = document.querySelector("footer");
     if (footer && footer.parentNode) footer.parentNode.insertBefore(sec, footer);
