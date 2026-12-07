@@ -24,7 +24,7 @@ jobs:
         # engines says >=20, so prove the floor as well as the version we develop on
         node: ["20", "26"]
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with:
           node-version: ${{ matrix.node }}
