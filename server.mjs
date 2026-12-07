@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * skeinlet MCP server — Node stdlib only (no npm).
- * TRANSPORT=http PORT=666 HOST=127.0.0.1
+ * TRANSPORT=http PORT=9999 HOST=127.0.0.1
  * CATALOG_DIR, OVERLAY_DIR, STATE_DIR, DISABLED_PACKS
  */
 import fs from "node:fs";

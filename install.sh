@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
-# skeinlet installer. Default home ~/.skeinlet, default port 666.
+# skeinlet installer. Default home ~/.skeinlet, default port 9999.
 #   bash install.sh
 #   bash install.sh --dir /opt/skeinlet --port 777
 set -euo pipefail
 USER_HOME="${HOME}"
 DEFAULT_HOME="${USER_HOME}/.skeinlet"
 REQUESTED_DIR=""
-PORT="${PORT:-666}"
+PORT="${PORT:-9999}"
 HOST="${HOST:-127.0.0.1}"
 NON_INTERACTIVE=false
 SCRIPT_DIR="$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)"
