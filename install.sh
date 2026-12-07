@@ -55,7 +55,6 @@ cp "$SCRIPT_DIR/uninstall.sh" "$HOME_DIR/uninstall.sh"
 chmod +x "$HOME_DIR/uninstall.sh" "$SOURCE/cli.mjs" "$SOURCE/server.mjs"
 
 DEST="${USER_HOME}/.local/bin/skeinlet"
-DEST2="${USER_HOME}/.local/bin/skeinlet"
 mkdir -p "$(dirname "$DEST")"
 cat > "$DEST" <<'WRAP'
 #!/usr/bin/env bash
@@ -68,8 +67,6 @@ exec node "$SKEINLET_SOURCE/cli.mjs" "$@"
 WRAP
 sed -i "s|HOME_PLACEHOLDER|$HOME_DIR|g; s|SOURCE_PLACEHOLDER|$SOURCE|g; s|PORT_PLACEHOLDER|$PORT|g; s|HOST_PLACEHOLDER|$HOST|g" "$DEST"
 chmod +x "$DEST"
-cp "$DEST" "$DEST2"
-chmod +x "$DEST2"
 MARK="# skeinlet command"
 LINE='case ":$PATH:" in *":$HOME/.local/bin:"*) ;; *) export PATH="$HOME/.local/bin:$PATH" ;; esac'
 add() { local rc="$1"; mkdir -p "$(dirname "$rc")"; grep -F "$MARK" "$rc" >/dev/null 2>&1 && return; printf '\n%s\n%s\n' "$MARK" "$LINE" >> "$rc"; }

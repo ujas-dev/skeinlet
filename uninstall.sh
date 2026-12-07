@@ -1,11 +1,10 @@
 #!/usr/bin/env bash
-# Remove tiny edition from default or custom home.
+# Remove skeinlet from the default or a custom home.
 set -euo pipefail
 USER_HOME="${HOME}"
 SCRIPT_DIR="$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)"
 LOCATOR="$USER_HOME/.config/skeinlet/install.json"
 WRAPPER="$USER_HOME/.local/bin/skeinlet"
-WRAPPER2="$USER_HOME/.local/bin/skeinlet"
 MARK="# skeinlet command"
 YES=false
 REQUESTED_DIR=""
@@ -54,7 +53,7 @@ if [ -f "$pidfile" ]; then
   if [ -n "$pid" ]; then kill -TERM "$pid" 2>/dev/null || true; sleep 0.2; kill -KILL "$pid" 2>/dev/null || true; fi
   rm -f "$pidfile"
 fi
-rm -f "$WRAPPER" "$WRAPPER2"
+rm -f "$WRAPPER"
 for rc in "$USER_HOME/.bashrc" "$USER_HOME/.profile" "$USER_HOME/.zshrc"; do
   [ -f "$rc" ] || continue
   tmp="$(mktemp)"
@@ -66,4 +65,4 @@ fi
 rm -rf "$HOME_DIR"
 rm -f "$LOCATOR"
 rmdir "$USER_HOME/.config/skeinlet" 2>/dev/null || true
-echo "tiny uninstalled"
+echo "skeinlet uninstalled"
