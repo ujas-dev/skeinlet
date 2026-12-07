@@ -1,9 +1,17 @@
 version: 2
 updates:
-  # The project has no runtime dependencies; keep the workflow actions current.
+  # The project has no runtime dependencies, so only the workflow actions move.
+  # Actions are pinned to a commit SHA; Dependabot rewrites both the SHA and the
+  # trailing version comment when a new release lands.
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:
-      interval: "monthly"
+      interval: "weekly"
+      day: "monday"
+    open-pull-requests-limit: 5
+    groups:
+      github-actions:
+        patterns: ["*"]
     commit-message:
       prefix: "chore(ci)"
+    labels: ["dependencies", "ci"]

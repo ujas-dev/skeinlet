@@ -40,6 +40,7 @@ for (const file of htmlFiles) {
     ['favicon svg', /rel="icon"[^>]+favicon\.svg/],
     ['apple touch icon', /rel="apple-touch-icon"/],
     ['share toolkit', /src="[^"]*share\.js"/],
+    ['zoom toolkit', /src="[^"]*zoom\.js"/],
     ['logo', /class="logo"/],
   ];
   for (const [label, re] of need) if (!re.test(html)) errors.push(`${rel}: missing ${label}`);
@@ -64,7 +65,7 @@ for (const file of htmlFiles) {
   }
 }
 
-for (const asset of ['og-cover.png', 'apple-touch-icon.png', 'favicon.svg', 'logo-mark.svg', 'architecture.svg', 'share.js', 'site.css']) {
+for (const asset of ['og-cover.png', 'apple-touch-icon.png', 'favicon.svg', 'logo-mark.svg', 'architecture.svg', 'share.js', 'zoom.js', 'site.css']) {
   if (!fs.existsSync(path.join(DOCS, 'assets', asset))) errors.push(`missing asset docs/assets/${asset}`);
 }
 
