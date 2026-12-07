@@ -185,4 +185,8 @@ footer{border-top:1px solid var(--border);padding:40px 0 60px;color:var(--muted)
 
 /* image zoom: screenshots and diagrams open at full size (medium-zoom) */
 main img[data-zoomable]{cursor:zoom-in}
-main img[data-zoomable]:hover{filter:brightness(1.04)}
+
+/* medium-zoom ships z-index auto, so the sticky header (z-index 50) painted over
+   the top of the opened image. Lift the overlay above every page layer. */
+.medium-zoom-overlay{z-index:1000}
+.medium-zoom-image--opened{z-index:1001;cursor:zoom-out}

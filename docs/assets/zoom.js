@@ -37,10 +37,10 @@
     });
 
     var zoom = window.mediumZoom(imgs, {
+      // No scrollOffset: medium-zoom applies it even at scrollY 0, which pushed
+      // the image up under the sticky header instead of centring it.
       margin: 28,
-      background: "rgba(4,6,10,.94)",
-      scrollOffset: 40,
-      metaClick: true
+      background: "rgba(4,6,10,.94)"
     });
 
     decorate(zoom);
