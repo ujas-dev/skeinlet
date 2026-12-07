@@ -28,6 +28,22 @@ function pkgVersion() {
   try { return JSON.parse(fs.readFileSync(path.join(ROOT, "package.json"), "utf8")).version; }
   catch { return "0.1.0"; }
 }
+
+// Banner stats are computed once: tools from the shared constant, packs counted
+// from the catalog that ships with this source tree (never touches the server).
+function packTotal() {
+  const base = path.join(ROOT, "catalog");
+  let total = 0;
+  for (const kind of ["agents", "skills", "commands", "workflows", "rules"]) {
+    try {
+      // skills are directories (skills/<name>/SKILL.md); the rest are flat files
+      const entries = fs.readdirSync(path.join(base, kind), { withFileTypes: true });
+      total += entries.filter((e) => e.isDirectory() || /\.(md|ya?ml)$/.test(e.name)).length;
+    } catch { /* missing kind dir is fine */ }
+  }
+  return total || undefined;
+}
+const STATS = Object.freeze({ tools: ui.TOOL_COUNT, packs: packTotal(), deps: 0 });
 function alive(pid) {
   if (!Number.isInteger(pid) || pid <= 0) return false;
   try { process.kill(pid, 0); return true; } catch { return false; }
@@ -96,7 +112,7 @@ function showObject(title, obj) {
 
 async function start(showBanner = true) {
   const r = resolve();
-  if (showBanner) ui.banner(VERSION);
+  if (showBanner) ui.banner(VERSION, STATS);
   fs.mkdirSync(path.join(r.home, "supervisor"), { recursive: true });
   fs.mkdirSync(path.join(r.home, "logs"), { recursive: true });
   fs.mkdirSync(path.join(r.home, "overlay"), { recursive: true });
@@ -176,7 +192,7 @@ async function status(o) {
     metrics: metrics.ok ? metrics.body : null,
   };
   if (isJson(o)) { ui.emit(data, outOpts(o)); return; }
-  ui.banner(VERSION);
+  ui.banner(VERSION, STATS);
   if (running) ui.ok(`skeinlet is running (PID ${pid})`);
   else ui.bad("skeinlet is not running");
   const h = health.ok ? health.body : {};
@@ -244,7 +260,7 @@ async function doctor(o) {
     }, outOpts(o));
     return;
   }
-  ui.banner(VERSION);
+  ui.banner(VERSION, STATS);
   ui.heading("Doctor");
   ui.table(checks.map(([name, okv, detail]) => ({ name, result: okv ? "✔ ok" : "✖ fail", detail })),
     [
@@ -361,7 +377,7 @@ function version(o) {
     port: r.port, host: r.host, transport: "http", locator: readLoc(),
   };
   if (isJson(o)) { ui.emit(data, outOpts(o)); return; }
-  ui.banner(VERSION);
+  ui.banner(VERSION, STATS);
   ui.heading("Environment");
   ui.table([
     { k: "version", v: VERSION }, { k: "node", v: process.version },
@@ -477,7 +493,7 @@ async function mcpCall(r, toolName, args) {
 }
 
 function usage() {
-  ui.banner(VERSION);
+  ui.banner(VERSION, STATS);
   ui.heading("Usage");
   console.log("  " + ui.bold("skeinlet") + " <command> [options]\n");
   ui.table([

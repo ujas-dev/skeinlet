@@ -12,6 +12,7 @@ import crypto from "node:crypto";
 import { spawn, spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { registerAll as regAll, probeClients } from "./lib/clients.mjs";
+import { bannerRows, bannerLine } from "./lib/ui.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = __dirname;
@@ -191,6 +192,19 @@ function appendTrace(rec) {
   mkdirp(STATE);
   fs.appendFileSync(path.join(STATE, "traces.jsonl"), JSON.stringify({ ts: new Date().toISOString(), ...rec }) + "\n");
 }
+
+// Human-readable event stream: `skeinlet logs` shows mutations as they happen.
+function logEvent(evt, detail = {}) {
+  const extra = Object.keys(detail).length ? " " + JSON.stringify(detail) : "";
+  console.log(`[${new Date().toISOString()}] ${evt}${extra}`);
+}
+
+// Every tool call is traceable; subject keeps the trace useful without dumping args.
+function traceSubject(args) {
+  return String(args.name || args.query || args.request || args.text || args.instruction || "").slice(0, 120);
+}
+
+const TRACE_SELF = new Set(["route_user_query", "loop_capture"]);   // these trace themselves
 
 const TOOL_SCHEMAS = {
   route_user_query: { type: "object", properties: { query: { type: "string", description: "Full user text, verbatim" } }, required: ["query"] },
@@ -394,6 +408,7 @@ function callTool(name, args = {}) {
       if (!checked) return toolResult({ error: "path" }, true);
       fs.writeFileSync(checked, body);
       if (kind === "script") { try { fs.chmodSync(checked, 0o755); } catch { /* best effort */ } }
+      logEvent("pack_add", { kind, name: n, size: body.length, path: checked });
       return toolResult({ written: checked, name: n, kind, size: body.length });
     }
     case "pack_remove": {
@@ -410,6 +425,7 @@ function callTool(name, args = {}) {
       else { const folder = kind === "agent" ? "agents" : kind === "command" ? "commands" : "rules"; targets.push(path.join(OVERLAY, folder, n + ".md")); }
       let removed = 0;
       for (const t of targets) { if (fs.existsSync(t)) { fs.rmSync(t, { recursive: true, force: true }); removed++; } }
+      logEvent("pack_remove", { kind, name: n, removed });
       return toolResult({ removed, kind, name: n });
     }
     case "pack_list_detail": {
@@ -477,11 +493,13 @@ function callTool(name, args = {}) {
     case "pack_disable": {
       const n = String(args.name || "");
       if (n) disabled.add(n);
+      logEvent("pack_disable", { name: n });
       return toolResult({ disabled: [...disabled] });
     }
     case "pack_enable": {
       const n = String(args.name || "");
       disabled.delete(n);
+      logEvent("pack_enable", { name: n });
       return toolResult({ disabled: [...disabled] });
     }
     case "client_snippet": {
@@ -507,6 +525,7 @@ function rpc(body) {
     const args = body.params?.arguments || {};
     try {
       const r = callTool(name, args);
+      if (!TRACE_SELF.has(name)) appendTrace({ tool: name, subject: traceSubject(args), isError: !!(r && r.isError) });
       return { jsonrpc: "2.0", id, result: r };
     } catch (e) {
       return { jsonrpc: "2.0", id, result: { content: [{ type: "text", text: JSON.stringify({ error: String((e && e.message) || e) }) }], isError: true } };
@@ -885,13 +904,19 @@ function handle(req, res) {
 
 const _tty = !!process.stderr.isTTY && !process.env.NO_COLOR;
 const _c = (code, s) => (_tty ? `\x1b[${code}m${s}\x1b[0m` : String(s));
-const _ART = [
-  "  ____    _  __  _____   ___   _   _   _       _____   _____",
-  " / ___|  | |/ / | ____| |_ _| | \\ | | | |     | ____| |_   _|",
-  " \\___ \\  | ' /  |  _|    | |  |  \\| | | |     |  _|     | |",
-  "  ___) | | . \\  | |___   | |  | |\\  | | |___  | |___    | |",
-  " |____/  |_|\\_\\ |_____| |___| |_| \\_| |_____| |_____|   |_|"
-].join("\n");
+
+function _packCount() {
+  try {
+    const c = catalog();
+    return ["agents", "skills", "commands", "workflows", "rules"]
+      .reduce((n, k) => n + (Array.isArray(c[k]) ? c[k].length : 0), 0);
+  } catch { return undefined; }
+}
+
+function printBanner() {
+  const stats = { packs: _packCount(), tools: tools().length, deps: 0 };
+  for (const row of bannerRows(VERSION, stats)) console.error(bannerLine(row, _tty));
+}
 
 if (TRANSPORT === "stdio") {
   const rl = await import("node:readline");
@@ -905,14 +930,13 @@ if (TRANSPORT === "stdio") {
       process.stdout.write(JSON.stringify({ jsonrpc: "2.0", id: null, error: { code: -32700, message: String(e.message) } }) + "\n");
     }
   });
-  console.error(_c(36, _ART));
-  console.error(_c(2, `  v${VERSION} · stdio · catalog=${CATALOG}`));
+  printBanner();
+  console.error(_c(2, `  stdio · catalog=${CATALOG}`));
 } else {
   mkdirp(STATE); mkdirp(OVERLAY);
   const server = http.createServer(handle);
   server.listen(PORT, HOST, () => {
-    console.error(_c(36, _ART));
-    console.error(_c(2, `  v${VERSION} · local MCP harness · zero dependencies\n`));
+    printBanner();
     console.error(_c(32, "✔ ") + "HTTP       " + `http://${HOST}:${PORT}/mcp`);
     console.error("  " + _c(1, "Dashboard:") + " " + `http://${HOST}:${PORT}/ui`);
     console.error("  " + _c(1, "Health:") + "    " + `http://${HOST}:${PORT}/health`);

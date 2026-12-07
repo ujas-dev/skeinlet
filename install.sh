@@ -59,10 +59,13 @@ mkdir -p "$(dirname "$DEST")"
 cat > "$DEST" <<'WRAP'
 #!/usr/bin/env bash
 set -euo pipefail
-export SKEINLET_HOME="HOME_PLACEHOLDER"
-export SKEINLET_SOURCE="SOURCE_PLACEHOLDER"
-export PORT="PORT_PLACEHOLDER"
-export HOST="HOST_PLACEHOLDER"
+# home/source default to the install; PORT/HOST are left alone so the locator
+# (install.json) and `skeinlet config --set port=N` stay authoritative, while an
+# explicit env var still wins.
+export SKEINLET_HOME="${SKEINLET_HOME:-HOME_PLACEHOLDER}"
+export SKEINLET_SOURCE="${SKEINLET_SOURCE:-SOURCE_PLACEHOLDER}"
+if [ -n "${PORT:-}" ]; then export PORT; fi
+if [ -n "${HOST:-}" ]; then export HOST; fi
 exec node "$SKEINLET_SOURCE/cli.mjs" "$@"
 WRAP
 sed -i "s|HOME_PLACEHOLDER|$HOME_DIR|g; s|SOURCE_PLACEHOLDER|$SOURCE|g; s|PORT_PLACEHOLDER|$PORT|g; s|HOST_PLACEHOLDER|$HOST|g" "$DEST"
