@@ -8,6 +8,22 @@
   ships the same tarball as a downloadable asset.
 
 ## Done
+- **Share toolkit verified end to end** (selftest harness, 8 pages x 24 checks):
+  copy post/link/tweet return the right text, all seven network URLs carry the
+  correctly encoded canonical, Project home opens the site root in a new tab,
+  Download image is present, click-safe and always reports back. A page with no
+  canonical (404.html) now shares the project home instead of a dead URL.
+- **Pages crawl**: 11 unique internal links all return 200, 46 external links
+  across the 8 expected hosts, no empty or "#" anchors, and no forms or inputs
+  anywhere on the site.
+- **Open-source file set completed**: issue templates (bug, feature, config),
+  pull request template, dependabot (actions only), .editorconfig, .nvmrc,
+  package.json homepage/bugs/author/contributors. Discussions enabled, empty
+  wiki disabled.
+- **CI hardened and green**: permissions: contents read, concurrency cancel,
+  Node 20 + 26 matrix, plus shell syntax, npm pack --dry-run and a CLI smoke
+  test alongside the five existing gates. Runs are green on main for both
+  versions, and Pages deploys successfully.
 - **GitHub configured** (a9d55b5 and earlier): About panel filled (description,
   Pages homepage, 10 topics); release `v0.1.0` published with notes and
   `skeinlet-0.1.0.tgz` attached; tag and Pages confirmed live.
