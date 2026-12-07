@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>skeinlet — command deck</title>
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI2NCIgaGVpZ2h0PSI2NCIgdmlld0JveD0iMCAwIDY0IDY0IiByb2xlPSJpbWciIGFyaWEtbGFiZWw9InNrZWlubGV0Ij4KICA8ZGVmcz4KICAgIDxsaW5lYXJHcmFkaWVudCBpZD0iZiIgeDE9IjAiIHkxPSIwIiB4Mj0iNjQiIHkyPSI2NCIgZ3JhZGllbnRVbml0cz0idXNlclNwYWNlT25Vc2UiPgogICAgICA8c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiMzOGJkZjgiLz4KICAgICAgPHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjYTc4YmZhIi8+CiAgICA8L2xpbmVhckdyYWRpZW50PgogIDwvZGVmcz4KICA8cmVjdCB3aWR0aD0iNjQiIGhlaWdodD0iNjQiIHJ4PSIxNCIgZmlsbD0iIzA3MDgwYyIvPgogIDxyZWN0IHg9IjMiIHk9IjMiIHdpZHRoPSI1OCIgaGVpZ2h0PSI1OCIgcng9IjEyIiBmaWxsPSJub25lIiBzdHJva2U9InVybCgjZikiIHN0cm9rZS1vcGFjaXR5PSIuMzUiLz4KICA8ZyBmaWxsPSJub25lIiBzdHJva2U9InVybCgjZikiIHN0cm9rZS13aWR0aD0iNS40IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPgogICAgPHBhdGggZD0iTTE4IDQ2IEwzMiAzMSBMNDYgNDYiLz4KICAgIDxwYXRoIGQ9Ik0xOCAzNCBMMzIgMTkgTDQ2IDM0IiBvcGFjaXR5PSIuOCIvPgogICAgPHBhdGggZD0iTTE4IDIyIEwzMiA3IEw0NiAyMiIgb3BhY2l0eT0iLjU1Ii8+CiAgPC9nPgogIDxjaXJjbGUgY3g9IjMyIiBjeT0iNyIgcj0iMy4yIiBmaWxsPSIjN2RkM2ZjIi8+Cjwvc3ZnPgo=">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI2NCIgaGVpZ2h0PSI2NCIgdmlld0JveD0iMCAwIDY0IDY0IiByb2xlPSJpbWciIGFyaWEtbGFiZWw9InNrZWlubGV0Ij4KICA8ZGVmcz4KICAgIDxsaW5lYXJHcmFkaWVudCBpZD0iZiIgeDE9IjAiIHkxPSIwIiB4Mj0iNjQiIHkyPSI2NCIgZ3JhZGllbnRVbml0cz0idXNlclNwYWNlT25Vc2UiPgogICAgICA8c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiMzOGJkZjgiLz4KICAgICAgPHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjYTc4YmZhIi8+CiAgICA8L2xpbmVhckdyYWRpZW50PgogICAgPGxpbmVhckdyYWRpZW50IGlkPSJmciIgeDE9IjY0IiB5MT0iMCIgeDI9IjAiIHkyPSI2NCIgZ3JhZGllbnRVbml0cz0idXNlclNwYWNlT25Vc2UiPgogICAgICA8c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNhNzhiZmEiLz4KICAgICAgPHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMzhiZGY4Ii8+CiAgICA8L2xpbmVhckdyYWRpZW50PgogIDwvZGVmcz4KICA8cmVjdCB3aWR0aD0iNjQiIGhlaWdodD0iNjQiIHJ4PSIxNCIgZmlsbD0iIzA3MDgwYyIvPgogIDxyZWN0IHg9IjMiIHk9IjMiIHdpZHRoPSI1OCIgaGVpZ2h0PSI1OCIgcng9IjEyIiBmaWxsPSJub25lIiBzdHJva2U9InVybCgjZikiIHN0cm9rZS1vcGFjaXR5PSIuMzgiLz4KICA8ZyBmaWxsPSJub25lIiBzdHJva2Utd2lkdGg9IjYiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+CiAgICA8cGF0aCBkPSJNMjAuNSAxMSBDIDQ1IDIxIDIwLjUgNDMgNDUgNTMiIHN0cm9rZT0idXJsKCNmKSIvPgogICAgPHBhdGggZD0iTTQzLjUgMTEgQyAxOSAyMSA0My41IDQzIDE5IDUzIiBzdHJva2U9InVybCgjZnIpIi8+CiAgPC9nPgo8L3N2Zz4K">
 <meta name="theme-color" content="#07080c">
 <style>
 :root{
@@ -38,7 +38,7 @@ aside{
   border-right:1px solid var(--border);display:flex;flex-direction:column;height:100%;
 }
 .brand{padding:18px 18px 14px;display:flex;align-items:center;gap:11px;border-bottom:1px solid var(--border)}
-.brand .mark{width:30px;height:30px;border-radius:9px;display:block;flex-shrink:0;
+.brand .mark{width:30px;height:30px;border-radius:8px;display:block;flex-shrink:0;
   box-shadow:0 0 18px var(--glow)}
 .brand b{font-size:1.02rem;letter-spacing:-.3px;display:block}
 .brand small{color:var(--muted);font-size:.68rem;letter-spacing:.4px}
@@ -247,7 +247,7 @@ pre.logs{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.72rem;back
 <div class="app">
   <aside>
     <div class="brand">
-      <svg class="mark" viewBox="0 0 64 64" width="30" height="30" aria-hidden="true"><defs><linearGradient id="aslg" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#38bdf8"/><stop offset="1" stop-color="#a78bfa"/></linearGradient></defs><rect width="64" height="64" rx="15" fill="url(#aslg)"/><g fill="none" stroke="#06101c" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 47 L32 34 L45 47"/><path d="M19 35.5 L32 22.5 L45 35.5" opacity=".88"/><path d="M19 24 L32 11 L45 24" opacity=".62"/></g><circle cx="32" cy="11" r="3.4" fill="#06101c"/></svg>
+      <svg class="mark" viewBox="0 0 64 64" width="30" height="30" aria-hidden="true"><defs><linearGradient id="sklg" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#38bdf8"/><stop offset="1" stop-color="#a78bfa"/></linearGradient></defs><rect width="64" height="64" rx="15" fill="url(#sklg)"/><g fill="none" stroke="#06101c" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 11 C 45 21 20.5 43 45 53"/><path d="M43.5 11 C 19 21 43.5 43 19 53" opacity=".72"/></g></svg>
       <div><b>skeinlet</b><small>COMMAND DECK</small></div>
     </div>
     <div class="sparkbox">
@@ -596,14 +596,14 @@ const Charts={
 /* ============================ preferences ============================ */
 const ACCENTS=[["#38bdf8","Sky"],["#a78bfa","Violet"],["#4ade80","Emerald"],["#fbbf24","Amber"],["#f472b6","Rose"],["#22d3ee","Cyan"]];
 const prefs={
-  load(){try{const p=JSON.parse(localStorage.getItem("as_prefs")||"{}");if(p.theme)this.setTheme(p.theme,true);if(p.accent)this.setAccent(p.accent,true);if(p.poll){STATE.pollMs=p.poll;$("set-poll").value=String(p.poll);}}catch{}},
-  save(){localStorage.setItem("as_prefs",JSON.stringify({theme:document.documentElement.dataset.theme,accent:getComputedStyle(document.documentElement).getPropertyValue("--accent").trim(),poll:STATE.pollMs}));},
+  load(){try{const p=JSON.parse(localStorage.getItem("skeinlet_prefs")||"{}");if(p.theme)this.setTheme(p.theme,true);if(p.accent)this.setAccent(p.accent,true);if(p.poll){STATE.pollMs=p.poll;$("set-poll").value=String(p.poll);}}catch{}},
+  save(){localStorage.setItem("skeinlet_prefs",JSON.stringify({theme:document.documentElement.dataset.theme,accent:getComputedStyle(document.documentElement).getPropertyValue("--accent").trim(),poll:STATE.pollMs}));},
   setTheme(t,silent){document.documentElement.dataset.theme=t;document.querySelectorAll("#seg-theme button").forEach(b=>b.classList.toggle("on",b.dataset.t===t));$("theme-btn").textContent=t==="dark"?"◐":"☀";if(!silent){this.save();this.redraw();}},
   toggleTheme(){this.setTheme(document.documentElement.dataset.theme==="dark"?"light":"dark");},
   setAccent(hex,silent){const root=document.documentElement;root.style.setProperty("--accent",hex);root.style.setProperty("--glow",hex+"55");document.querySelectorAll(".sw").forEach(s=>s.classList.toggle("on",s.dataset.c===hex));if(!silent){this.save();this.redraw();}},
   setPoll(ms){STATE.pollMs=Number(ms);this.save();ui.startPolling(true);toast("Refresh set to "+ms+" ms");},
   redraw(){ui.drawAll();},
-  reset(){localStorage.removeItem("as_prefs");location.reload();}
+  reset(){localStorage.removeItem("skeinlet_prefs");location.reload();}
 };
 
 /* ============================ modal ============================ */
@@ -660,7 +660,14 @@ const ui={
     // prefs swatches
     $("swatches").innerHTML=ACCENTS.map(([c,n])=>'<div class="sw" data-c="'+c+'" title="'+n+'" style="background:'+c+'" onclick="prefs.setAccent(\''+c+'\')"></div>').join("");
     prefs.load();
-    this.show("overview");
+    // deep links: ?view=<view>&theme=<dark|light>&q=<query>&run=1 — makes views bookmarkable
+    const Q=new URLSearchParams(location.search);
+    if(Q.get("theme"))prefs.setTheme(Q.get("theme"),true);
+    const want=Q.get("view");
+    const okView=!!want&&NAV.some(([g,items])=>items.some(([v])=>v===want));
+    this.show(okView?want:"overview");
+    if(Q.get("q")){const i=$("pg-query");if(i)i.value=Q.get("q");}
+    if(Q.get("run")==="1"&&Q.get("q"))setTimeout(()=>playground.route(),300);
     this.startPolling();
     // load shared data once
     this.bootstrap();

@@ -4,13 +4,15 @@
       <stop offset="0" stop-color="#38bdf8"/>
       <stop offset="1" stop-color="#a78bfa"/>
     </linearGradient>
+    <linearGradient id="fr" x1="64" y1="0" x2="0" y2="64" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#a78bfa"/>
+      <stop offset="1" stop-color="#38bdf8"/>
+    </linearGradient>
   </defs>
   <rect width="64" height="64" rx="14" fill="#07080c"/>
-  <rect x="3" y="3" width="58" height="58" rx="12" fill="none" stroke="url(#f)" stroke-opacity=".35"/>
-  <g fill="none" stroke="url(#f)" stroke-width="5.4" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M18 46 L32 31 L46 46"/>
-    <path d="M18 34 L32 19 L46 34" opacity=".8"/>
-    <path d="M18 22 L32 7 L46 22" opacity=".55"/>
+  <rect x="3" y="3" width="58" height="58" rx="12" fill="none" stroke="url(#f)" stroke-opacity=".38"/>
+  <g fill="none" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M20.5 11 C 45 21 20.5 43 45 53" stroke="url(#f)"/>
+    <path d="M43.5 11 C 19 21 43.5 43 19 53" stroke="url(#fr)"/>
   </g>
-  <circle cx="32" cy="7" r="3.2" fill="#7dd3fc"/>
 </svg>
