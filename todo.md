@@ -1,14 +1,32 @@
-# skeinlet tiny — todo ledger
+# skeinlet — todo ledger
 
 ## In progress
-- **brand review & renaming sweep** — full codebase audit for "agent stack / agent-stack / AGENT_STACK / AgentStack / agent_stack"; repo text already clean; binary SVG assets decoded/verified (skeinlet label); instll.sh + server.mjs port-comment fixed 666→9999; runtime checked (.agent-stack-tiny home, .skeinlet home, ~/.config/skeinlet/install.json missing → nothing to migrate); Pages site 200 w/ no brand leaks; validation gates green; pending: kill background server, purge Edge CDP profile + temp scripts, commit + push.
-
-## Backlog
 - (none)
 
+## Backlog
+- Publish to npm + create the GitHub Release for `v0.1.0` (tag is pushed; needs
+  `npm login` and either `gh auth login` or the web UI).
+- Fill the repo About panel: description, website, topics.
+
 ## Done
-- **Full codebase read & analysis** — every tracked file mapped (193 files); docs, pages, install/uninstall, cli, server, ui, desktop all inspected
-- **Brand references: zero found in repo text** (agent stack / agent-stack / AGENT_STACK / AgentStack / agent_stack all absent); old-name strings only survive in NAMING-RESEARCH.md (deliberately kept per rename recipe — documents the rejected mark)
-- **Image assets regenerated** — all 6 screenshots (shot-overview, shot-metrics, shot-catalog, shot-traces, shot-playground, shot-overview-light) re-captured at 1440x900 from the live `skeinlet` command deck with real traffic (26 traces, 25 tools); inline favicon aria-label = "skeinlet"; SVG logo/favicon/svg brand = skeinlet
-- **Server port-comment bug fixed** — install.sh `PORT=${PORT:-666}` → `9999`; server.mjs header `PORT=666` → `9999`; install comment "default port 666" → "9999" (aligns install/cli/server/open.sh standing default)
-- **Validation gates green** — node test.mjs (25 tools), validate-packs.mjs (133 packs), scan-secrets.mjs (0 hits), scripts/check-site.mjs (10 pages valid), benchmarks/run.mjs (96.2% routing accuracy, 96.6% catalog reduction, 59.3% avg task reduction)
+- **CLI banner: gradient chip** (commit a3ae682) — half-block pixel wordmark on a
+  `#38bdf8 → #a78bfa` ramp inside a prompt chip, `◆` glyph, generated detail line
+  (live node version, real tool/pack counts, explicit dep count). Shared by
+  `cli.mjs` and `server.mjs`, asserts 60 columns per row, plain UTF‑8 under
+  `NO_COLOR`. Desktop app already used the same accent pair.
+- **End-to-end install→uninstall (33/33)** — custom install dir, custom install
+  port, `PORT` env override, `config --set port`, add `ponytail` from CLI and from
+  the desktop action API, retrieve via MCP `get_pack` + `search_catalog`, visible
+  in `server.log`, `traces.jsonl` and catalog counts (skills 59→60), clean uninstall.
+- **Fixed by the E2E run** — wrapper pinned PORT/HOST so env overrides and
+  `config --set port` were silently ignored; pack mutations emitted no log event;
+  only two tools were traced so adds/fetches were invisible in Traces.
+- **Brand: twist mark** (commit 2ad8db3) — braided-strand mark replacing the old
+  stacked chevrons; favicon/logo/apple-icon/OG cover regenerated; deep links
+  (`?view=&theme=&q=&run=1`); 6 docs screenshots re-shot.
+- **Brand sweep** (commit 8012f96) — repo had no `agent stack` text references;
+  port comments/defaults 666 → 9999.
+- **Full codebase read & analysis** — every tracked file mapped (193 files).
+- **Validation gates green** — test.mjs (25 tools), validate-packs.mjs (133 packs),
+  scan-secrets.mjs (0 hits), check-site.mjs (10 pages), benchmarks (96.2% routing
+  accuracy, 96.6% catalog reduction, 59.3% avg task reduction).
