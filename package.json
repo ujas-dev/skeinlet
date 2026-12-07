@@ -16,6 +16,10 @@
   "license": "MIT",
   "keywords": ["mcp", "llm", "agent", "harness", "prompt", "token", "routing", "context", "zero-dependency", "clean-room"],
   "repository": { "type": "git", "url": "git+https://github.com/ujas-dev/skeinlet.git" },
+  "homepage": "https://ujas-dev.github.io/skeinlet/",
+  "bugs": { "url": "https://github.com/ujas-dev/skeinlet/issues" },
+  "author": "skeinlet contributors",
+  "contributors": ["Ujas Dev <ujasdevelopment@gmail.com>"],
   "files": [
     "server.mjs", "cli.mjs", "lib/", "catalog/", "ui/", "desktop/",
     "benchmarks/", "install.sh", "uninstall.sh", "README.md", "LICENSE",

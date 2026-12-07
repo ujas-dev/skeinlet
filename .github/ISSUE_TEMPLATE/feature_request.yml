@@ -1,0 +1,53 @@
+name: Feature request
+description: Suggest a capability, a pack, or an improvement.
+title: "feat: "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        skeinlet is zero-dependency and clean-room. Requests that need an npm package, or
+        that copy another project's wording, will be declined.
+  - type: textarea
+    id: problem
+    attributes:
+      label: The problem
+      description: What are you unable to do today?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution
+      description: What should happen instead? If it is a new pack, say which kind.
+    validations:
+      required: true
+  - type: dropdown
+    id: kind
+    attributes:
+      label: Kind of change
+      options:
+        - New pack (agent, skill, command, workflow, rule)
+        - New or changed MCP tool
+        - Desktop app view
+        - CLI command or flag
+        - Docs
+        - Performance
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+    validations:
+      required: false
+  - type: checkboxes
+    id: constraints
+    attributes:
+      label: Constraints acknowledged
+      options:
+        - label: This can be implemented with the Node standard library only.
+          required: true
+        - label: This is written in original words or code, not copied from another repository.
+          required: true

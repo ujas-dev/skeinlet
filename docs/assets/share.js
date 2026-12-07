@@ -21,7 +21,9 @@
   }
 
   ready(function () {
-    var canonical = (document.querySelector('link[rel="canonical"]') || {}).href || location.origin + location.pathname;
+    // Page without a canonical (the 404 page) shares the project home instead of
+    // sharing a URL that does not exist.
+    var canonical = (document.querySelector('link[rel="canonical"]') || {}).href || HOME;
     var url = canonical.replace(/#.*$/, "");
     var title = meta('meta[property="og:title"]') || document.title;
     var desc = meta('meta[property="og:description"]') || meta('meta[name="description"]') || "";
