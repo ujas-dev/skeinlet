@@ -8,6 +8,12 @@
   ships the same tarball as a downloadable asset.
 
 ## Done
+- **Zoomed image no longer hides behind the header**: medium-zoom ships
+  z-index auto, so the 97px sticky header (z-index 50) painted over the top of
+  the opened image; the overlay is now 1000 and the image 1001. Also dropped the
+  scrollOffset option, which medium-zoom applies even at scrollY 0 and which
+  shifted the image to top -6. Measured live: image top 28, bottom gap 28,
+  elementFromPoint at the top returns the overlay, not the header.
 - **Images are readable now**: every page loads medium-zoom 1.1.2 from jsDelivr
   with an SRI hash; screenshots and the architecture diagram open at full size,
   the nav logo and share card stay static, an "Open original" bar gives 100% in a
