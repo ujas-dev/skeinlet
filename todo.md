@@ -4,11 +4,22 @@
 - (none)
 
 ## Backlog
-- Publish to npm + create the GitHub Release for `v0.1.0` (tag is pushed; needs
-  `npm login` and either `gh auth login` or the web UI).
-- Fill the repo About panel: description, website, topics.
+- Publish to npm (`npm login` then `npm publish`). The GitHub Release already
+  ships the same tarball as a downloadable asset.
 
 ## Done
+- **GitHub configured** (a9d55b5 and earlier): About panel filled (description,
+  Pages homepage, 10 topics); release `v0.1.0` published with notes and
+  `skeinlet-0.1.0.tgz` attached; tag and Pages confirmed live.
+- **Site URLs repaired** (a9d55b5): Pages serves `/docs` as the root, so 78
+  absolute URLs (og/twitter images, JSON-LD, canonicals) pointed at `/docs/...`
+  and 404'd. All rewritten, plus a `check-site.mjs` guard against regressing.
+- **Em dashes removed** (a9a1fd7): 430 across 130 files, with no aggressive
+  punctuation pass (an earlier attempt broke a spread operator).
+- **Share toolkit fixed** (a9a1fd7): the download button never worked because a
+  cross-origin `download` attribute is ignored; it now fetches the image and
+  saves it via a blob URL. Added a Project home button plus Home/Code lines in
+  the suggested post and tweet.
 - **CLI banner: gradient chip** (commit a3ae682), half-block pixel wordmark on a
   `#38bdf8 → #a78bfa` ramp inside a prompt chip, `◆` glyph, generated detail line
   (live node version, real tool/pack counts, explicit dep count). Shared by
