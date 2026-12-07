@@ -36,11 +36,61 @@
       if (!img.getAttribute("title")) img.setAttribute("title", "Click to enlarge");
     });
 
-    window.mediumZoom(imgs, {
+    var zoom = window.mediumZoom(imgs, {
       margin: 28,
       background: "rgba(4,6,10,.94)",
       scrollOffset: 40,
       metaClick: true
+    });
+
+    decorate(zoom);
+  }
+
+  /* The viewer fits the image to the window, so a narrow screen still shows a
+     downscaled copy. A small bar gives 100%: open the original file in a tab,
+     where the browser's own zoom and pan work. Esc closes the overlay. */
+  var bar = null;
+
+  function removeBar() {
+    if (bar && bar.parentNode) bar.parentNode.removeChild(bar);
+    bar = null;
+  }
+
+  function decorate(zoom) {
+    zoom.on("open", function (ev) {
+      removeBar();
+      var img = ev.target;
+      var src = img.getAttribute("data-zoom-src") || img.currentSrc || img.src;
+      bar = document.createElement("div");
+      bar.setAttribute("data-zoom-bar", "");
+      bar.style.cssText = [
+        "position:fixed", "top:16px", "right:16px", "z-index:1002",
+        "display:flex", "align-items:center", "gap:8px",
+        "font:12px/1 ui-monospace,SFMono-Regular,Menlo,monospace",
+        "background:rgba(10,13,20,.92)", "border:1px solid rgba(255,255,255,.16)",
+        "border-radius:9px", "padding:8px 10px", "color:#9aa3b7",
+        "box-shadow:0 10px 30px rgba(0,0,0,.45)"
+      ].join(";");
+
+      var open = document.createElement("a");
+      open.href = src;
+      open.target = "_blank";
+      open.rel = "noopener";
+      open.textContent = "Open original \u2197";
+      open.style.cssText = "color:#7dd3fc;text-decoration:none;font-weight:600";
+
+      var hint = document.createElement("span");
+      hint.textContent = "Esc";
+      hint.style.cssText = "opacity:.75";
+
+      bar.appendChild(open);
+      bar.appendChild(hint);
+      document.body.appendChild(bar);
+    });
+    zoom.on("close", removeBar);
+
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && bar) zoom.close();
     });
   }
 
