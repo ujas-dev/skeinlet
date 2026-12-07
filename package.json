@@ -1,7 +1,7 @@
 {
   "name": "skeinlet",
   "version": "0.1.0",
-  "private": true,
+  "publishConfig": { "access": "public" },
   "type": "module",
   "description": "Zero-dependency MCP harness that routes to the right packs, compresses context to a token budget, and measures its own routing accuracy and token savings.",
   "bin": { "skeinlet": "cli.mjs" },
