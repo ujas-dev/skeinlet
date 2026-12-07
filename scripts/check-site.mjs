@@ -45,6 +45,12 @@ for (const file of htmlFiles) {
   for (const [label, re] of need) if (!re.test(html)) errors.push(`${rel}: missing ${label}`);
   if (!is404 && !/<link rel="canonical" href="https:\/\//.test(html)) errors.push(`${rel}: missing canonical`);
 
+  // Pages publishes /docs as the site root, so an absolute URL that still
+  // contains "/docs/" resolves to a 404 and breaks social previews.
+  if (/https:\/\/ujas-dev\.github\.io\/skeinlet\/docs\//.test(html)) {
+    errors.push(`${rel}: absolute URL points into /docs (404 once published)`);
+  }
+
   const ld = html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/);
   if (!ld) errors.push(`${rel}: missing JSON-LD`);
   else { try { JSON.parse(ld[1]); } catch (e) { errors.push(`${rel}: invalid JSON-LD (${e.message})`); } }
