@@ -1,6 +1,6 @@
 ---
 name: social-instagram
-description: Draft Instagram content — caption, hook, hashtags, alt text — for the user to publish; no automation.
+description: Draft Instagram content, caption, hook, hashtags, alt text, for the user to publish; no automation.
 ---
 
 # Social Instagram

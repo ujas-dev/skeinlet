@@ -1,6 +1,6 @@
 ---
 name: whisper-transcribe
-description: Transcribe audio/video with Whisper when installed — model choice, timestamps, and SRT output.
+description: Transcribe audio/video with Whisper when installed, model choice, timestamps, and SRT output.
 ---
 
 # Whisper Transcribe

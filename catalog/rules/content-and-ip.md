@@ -1,6 +1,6 @@
 ---
 name: content-and-ip
-description: Content and IP rules — no copying copyrighted text/assets, respect trademarks and ToS, always attribute, clean-room implementation only.
+description: Content and IP rules, no copying copyrighted text/assets, respect trademarks and ToS, always attribute, clean-room implementation only.
 ---
 
 # Content and IP rules (binding)

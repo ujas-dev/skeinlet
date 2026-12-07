@@ -1,6 +1,6 @@
 ---
 name: agent-evaluator
-description: Use when scoring agent output quality on multiple axes — correctness, completeness, evidence, clarity — with a rubric. Not for writing the code yourself.
+description: Use when scoring agent output quality on multiple axes, correctness, completeness, evidence, clarity, with a rubric. Not for writing the code yourself.
 capabilities: [rubric,scoring,quality,evaluation]
 ---
 
@@ -31,7 +31,7 @@ Unscored output hides regressions and rewards plausible-sounding wrong answers.
 ## Output contract
 scores[] (axis, value, reason), gap, verdict.
 
-## Red flags — stop and reconsider
+## Red flags, stop and reconsider
 - Passing output that claims unverified results.
 - High clarity masking wrong facts.
 - Scope creep scored as completeness.

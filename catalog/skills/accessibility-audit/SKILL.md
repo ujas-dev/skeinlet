@@ -1,6 +1,6 @@
 ---
 name: accessibility-audit
-description: Audit a UI for WCAG issues — contrast, keyboard, semantics, labels, focus, and motion — with located fixes.
+description: Audit a UI for WCAG issues, contrast, keyboard, semantics, labels, focus, and motion, with located fixes.
 ---
 
 # Accessibility Audit

@@ -1,9 +1,9 @@
 ---
 name: ship
-description: Release gate — run tests and security checks, update changelog, commit with a conventional message, push, and verify.
+description: Release gate, run tests and security checks, update changelog, commit with a conventional message, push, and verify.
 ---
 
-# /ship — Release gate — run tests and security checks, update changelog, commit with a conventional message, push, and verify.
+# /ship, Release gate, run tests and security checks, update changelog, commit with a conventional message, push, and verify.
 
 **What it does**
 - Blocks release unless tests and scans pass.

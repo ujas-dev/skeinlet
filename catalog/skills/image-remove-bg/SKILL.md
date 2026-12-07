@@ -1,6 +1,6 @@
 ---
 name: image-remove-bg
-description: Remove image backgrounds with a host tool — rembg/CLI or browser segmentation — producing a transparent PNG.
+description: Remove image backgrounds with a host tool, rembg/CLI or browser segmentation, producing a transparent PNG.
 ---
 
 # Image Remove Bg
@@ -9,7 +9,7 @@ description: Remove image backgrounds with a host tool — rembg/CLI or browser 
 1. Detect a host tool (`command -v rembg`) or an available segmentation API/tool.
 2. Run: `rembg i input.png output.png`.
 3. For batches, loop with clear naming; verify alpha channel present.
-4. Edge cases: hair/fur/transparency — inspect and refine mask if poor.
+4. Edge cases: hair/fur/transparency, inspect and refine mask if poor.
 5. Keep originals; write outputs to a work dir.
 
 ## Rules

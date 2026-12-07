@@ -6,10 +6,10 @@ description: Label every factual claim as observed, inferred, recommended, or un
 # Evidence Claims
 
 ## Rules
-- `observed` — you saw it (command output, file line, source) and cite it.
-- `inferred` — reasoned from observed facts; state the reasoning.
-- `recommended` — a judgement; say why.
-- `unknown` — not determinable here; say what would resolve it.
+- `observed`, you saw it (command output, file line, source) and cite it.
+- `inferred`, reasoned from observed facts; state the reasoning.
+- `recommended`, a judgement; say why.
+- `unknown`, not determinable here; say what would resolve it.
 - Never present an inferred or unknown claim as observed.
 
 ## Procedure

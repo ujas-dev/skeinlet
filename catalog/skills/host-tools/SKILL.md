@@ -1,6 +1,6 @@
 ---
 name: host-tools
-description: Detect and call host-provided media/browser binaries (ffmpeg, blender, chromium) only if present on PATH — never vendor them.
+description: Detect and call host-provided media/browser binaries (ffmpeg, blender, chromium) only if present on PATH, never vendor them.
 ---
 
 # Host Tools
@@ -12,7 +12,7 @@ description: Detect and call host-provided media/browser binaries (ffmpeg, blend
 4. Never ship the binary; the core only holds a capability flag + invocation guidance.
 
 ## Rules
-- If the tool is absent, fail clearly — do not silently skip.
+- If the tool is absent, fail clearly, do not silently skip.
 - Respect resource limits (time, memory) on heavy renders.
 
 ## Evidence

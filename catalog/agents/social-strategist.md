@@ -1,6 +1,6 @@
 ---
 name: social-strategist
-description: Plan platform-native social content and calendars; the human publishes — no automated posting or scraping against ToS.
+description: Plan platform-native social content and calendars; the human publishes, no automated posting or scraping against ToS.
 capabilities: [instagram,linkedin,youtube,calendar,repurpose]
 ---
 

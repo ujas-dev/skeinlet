@@ -3,7 +3,7 @@ name: notes
 description: Capture and organize knowledge in a Markdown vault with attribution.
 ---
 
-# /notes — Capture and organize knowledge in a Markdown vault with attribution.
+# /notes, Capture and organize knowledge in a Markdown vault with attribution.
 
 **What it does**
 - Clips web content into structured notes with attribution, and organizes/links notes.

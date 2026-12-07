@@ -1,6 +1,6 @@
 ---
 name: data-privacy
-description: Data privacy rules — minimize collection, redact PII, honor consent and retention, and never expose personal data in logs or output.
+description: Data privacy rules, minimize collection, redact PII, honor consent and retention, and never expose personal data in logs or output.
 ---
 
 # Data privacy rules (binding)

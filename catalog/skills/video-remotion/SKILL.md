@@ -1,6 +1,6 @@
 ---
 name: video-remotion
-description: Compose programmatic video with Remotion when installed — React scenes, props, and a render command.
+description: Compose programmatic video with Remotion when installed, React scenes, props, and a render command.
 ---
 
 # Video Remotion

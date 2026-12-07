@@ -9,7 +9,7 @@ description: Make the smallest change that satisfies the approved task; no drive
 1. Read the target files fully before editing.
 2. Change only what the task requires; match surrounding style.
 3. Do not rename/reformat unrelated code; do not "clean up" opportunistically.
-4. If a larger refactor is genuinely needed, propose it separately — do not fold it into the task.
+4. If a larger refactor is genuinely needed, propose it separately, do not fold it into the task.
 5. Diff-review your own change: is every hunk necessary?
 
 ## Rules

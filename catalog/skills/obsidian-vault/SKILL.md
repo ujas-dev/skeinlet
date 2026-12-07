@@ -1,6 +1,6 @@
 ---
 name: obsidian-vault
-description: Work with a Markdown vault — stable filenames, YAML frontmatter, wikilinks, and non-destructive edits.
+description: Work with a Markdown vault, stable filenames, YAML frontmatter, wikilinks, and non-destructive edits.
 ---
 
 # Obsidian Vault

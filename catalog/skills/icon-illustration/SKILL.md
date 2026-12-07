@@ -1,6 +1,6 @@
 ---
 name: icon-illustration
-description: Choose and produce icons/illustrations consistently — style, stroke, sizing, and SVG accessibility.
+description: Choose and produce icons/illustrations consistently, style, stroke, sizing, and SVG accessibility.
 ---
 
 # Icon Illustration

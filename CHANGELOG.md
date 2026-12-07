@@ -7,7 +7,7 @@ All notable changes are documented here. Format: Keep a Changelog; versions foll
 ## [0.1.0] - 2026-12-07
 ### Changed
 - **New mark**: the stacked-chevron glyph (the old "stack" metaphor) is replaced by two
-  braided strands — a skein is twisted yarn, and the product's job is interleaving packs into
+  braided strands, a skein is twisted yarn, and the product's job is interleaving packs into
   one context. Applies to `favicon.svg`, `logo-mark.svg`, the inline mark and base64 favicon
   in `ui/index.html`, `apple-touch-icon.png` and `og-cover.png`.
 - **Deep links**: the command deck now honours `?view=<view>&theme=<dark|light>&q=<query>&run=1`,

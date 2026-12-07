@@ -1,6 +1,6 @@
 ---
 name: data-engineer
-description: Build reliable data pipelines and models — ingestion, transformation, quality checks, and a tested schema.
+description: Build reliable data pipelines and models, ingestion, transformation, quality checks, and a tested schema.
 capabilities: [pipeline,etl,schema,quality,sql]
 ---
 

@@ -1,6 +1,6 @@
 ---
 name: social-linkedin
-description: Draft LinkedIn posts — professional hook, insight, and CTA — for the user to publish.
+description: Draft LinkedIn posts, professional hook, insight, and CTA, for the user to publish.
 ---
 
 # Social Linkedin

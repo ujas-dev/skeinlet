@@ -1,6 +1,6 @@
 ---
 name: a11y-architect
-description: Use when designing or auditing UI for WCAG 2.2 accessibility — contrast, keyboard, semantics, focus, ARIA. Not for visual styling taste or backend work.
+description: Use when designing or auditing UI for WCAG 2.2 accessibility, contrast, keyboard, semantics, focus, ARIA. Not for visual styling taste or backend work.
 capabilities: [a11y,semantics,keyboard,contrast,aria]
 ---
 
@@ -33,7 +33,7 @@ Accessibility is a correctness property, not a polish step. Retrofitting it cost
 ## Output contract
 findings[] (issue, location, WCAG ref, fix), passes[], verdict.
 
-## Red flags — stop and reconsider
+## Red flags, stop and reconsider
 - Looks fine without a keyboard/screen-reader pass.
 - ARIA that overrides native semantics.
 - Color-only meaning.

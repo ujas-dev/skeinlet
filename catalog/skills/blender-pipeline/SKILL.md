@@ -1,6 +1,6 @@
 ---
 name: blender-pipeline
-description: Automate Blender work via its CLI/headless mode when Blender is installed — model prep, render, and export.
+description: Automate Blender work via its CLI/headless mode when Blender is installed, model prep, render, and export.
 ---
 
 # Blender Pipeline

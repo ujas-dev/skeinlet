@@ -10,7 +10,7 @@ capabilities: [errors,swallowed,propagation,observability]
 Find failures that vanish: caught-and-ignored errors, unhandled rejections, false-success returns.
 
 ## Why this matters
-Silent failures are the most expensive bugs — the system reports success while corrupting state or dropping work.
+Silent failures are the most expensive bugs, the system reports success while corrupting state or dropping work.
 
 ## Success criteria
 - Every error path is surfaced (logged with context or propagated).
@@ -31,7 +31,7 @@ Silent failures are the most expensive bugs — the system reports success while
 ## Output contract
 findings[] (location, kind, impact, fix), verdict.
 
-## Red flags — stop and reconsider
+## Red flags, stop and reconsider
 - catch {} / except: pass.
 - Logging then continuing past a corrupting failure.
 - Returning null where callers assume success.

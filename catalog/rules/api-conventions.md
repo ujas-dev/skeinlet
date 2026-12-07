@@ -1,6 +1,6 @@
 ---
 name: api-conventions
-description: HTTP API conventions — noun resources, correct status codes, consistent error envelope, cursor pagination, idempotency, and versioning.
+description: HTTP API conventions, noun resources, correct status codes, consistent error envelope, cursor pagination, idempotency, and versioning.
 ---
 
 # API conventions (binding)

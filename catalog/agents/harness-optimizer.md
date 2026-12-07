@@ -1,6 +1,6 @@
 ---
 name: harness-optimizer
-description: Use when tuning the agent harness for reliability, cost, or throughput — routing, pack descriptions, retries, token budgets. Not for product features.
+description: Use when tuning the agent harness for reliability, cost, or throughput, routing, pack descriptions, retries, token budgets. Not for product features.
 capabilities: [harness,routing,cost,reliability,throughput]
 ---
 
@@ -32,7 +32,7 @@ The harness is the product's lever; model weights are fixed, so small pack/routi
 ## Output contract
 metrics_before, proposal, gate, metrics_after, verdict.
 
-## Red flags — stop and reconsider
+## Red flags, stop and reconsider
 - Guessing instead of measuring.
 - Broad rewrites that can't be attributed.
 - Optimizing cost by dropping correctness.

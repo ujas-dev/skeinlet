@@ -1,12 +1,12 @@
 ---
 name: figma-handoff
-description: Turn a Figma design into an implementation spec — tokens, spacing, states, assets, and responsive behavior.
+description: Turn a Figma design into an implementation spec, tokens, spacing, states, assets, and responsive behavior.
 ---
 
 # Figma Handoff
 
 ## Procedure
-1. Extract tokens (colors, type, spacing, radius) — map to your token names.
+1. Extract tokens (colors, type, spacing, radius), map to your token names.
 2. Inventory components and their variants/states.
 3. Note assets (icons, images) and export formats (SVG for icons).
 4. Capture responsive rules (how it reflows).

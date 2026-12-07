@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * validate-packs.mjs — stdlib-only catalog health check (original).
+ * validate-packs.mjs, stdlib-only catalog health check (original).
  * Verifies every pack has frontmatter with name + description, flags duplicates,
  * and prints live counts per kind. Exit 1 on any problem.
  */
@@ -75,4 +75,4 @@ else {
   if (clauses < 6) { console.error("guardrails has fewer than 6 clauses"); problems++; }
 }
 if (problems) { console.error("\nFAILED with " + problems + " problem(s)"); process.exit(1); }
-console.log("\nOK — all packs have frontmatter and descriptions");
+console.log("\nOK, all packs have frontmatter and descriptions");

@@ -1,9 +1,9 @@
 ---
 name: infra
-description: Design and change infrastructure and CI/CD safely — IaC, rollout, observability, rollback.
+description: Design and change infrastructure and CI/CD safely, IaC, rollout, observability, rollback.
 ---
 
-# /infra — Design and change infrastructure and CI/CD safely — IaC, rollout, observability, rollback.
+# /infra, Design and change infrastructure and CI/CD safely, IaC, rollout, observability, rollback.
 
 **What it does**
 - Proposes IaC/CI changes with plan-before-apply and rollback.

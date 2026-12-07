@@ -3,7 +3,7 @@ name: plan
 description: Route a request and produce an executable, testable task plan with scope, risks, and a verification plan.
 ---
 
-# /plan — spec to an executable task list
+# /plan, spec to an executable task list
 
 **What it does**
 - Routes the full user text (`route_user_query` + `auto_orchestrate`).

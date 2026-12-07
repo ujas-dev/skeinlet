@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>skeinlet — the measurable MCP harness for LLM coding agents</title>
+<title>skeinlet, the measurable MCP harness for LLM coding agents</title>
 <meta name="description" content="A local, zero-dependency MCP server that routes requests, compresses context to a token budget, enforces guardrails, and measures the result. 25 tools, 133 original packs, MIT.">
 <meta name="keywords" content="MCP server, Model Context Protocol, AI agents, LLM harness, context compression, token reduction, prompt engineering, Claude Code, Cursor, Codex, AI coding assistant, open source developer tools, agent framework">
 <meta name="author" content="skeinlet contributors">
@@ -17,17 +17,17 @@
 <link rel="apple-touch-icon" href="docs/assets/apple-touch-icon.png">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="skeinlet">
-<meta property="og:title" content="skeinlet — the measurable MCP harness for LLM coding agents">
+<meta property="og:title" content="skeinlet, the measurable MCP harness for LLM coding agents">
 <meta property="og:description" content="A local, zero-dependency MCP server that routes requests, compresses context to a token budget, enforces guardrails, and measures the result. 25 tools, 133 original packs, MIT.">
 <meta property="og:url" content="https://ujas-dev.github.io/skeinlet/">
 <meta property="og:image" content="https://ujas-dev.github.io/skeinlet/docs/assets/og-cover.png">
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="skeinlet — the measurable MCP harness for LLM coding agents">
+<meta property="og:image:alt" content="skeinlet, the measurable MCP harness for LLM coding agents">
 <meta property="og:locale" content="en_US">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="skeinlet — the measurable MCP harness for LLM coding agents">
+<meta name="twitter:title" content="skeinlet, the measurable MCP harness for LLM coding agents">
 <meta name="twitter:description" content="A local, zero-dependency MCP server that routes requests, compresses context to a token budget, enforces guardrails, and measures the result. 25 tools, 133 original packs, MIT.">
 <meta name="twitter:image" content="https://ujas-dev.github.io/skeinlet/docs/assets/og-cover.png">
 <meta name="twitter:image:alt" content="skeinlet share card">
@@ -55,7 +55,7 @@
   <div class="hero-grid">
     <div>
       <span class="eyebrow">● Zero-dependency MCP harness</span>
-      <h1>Give every LLM a <span class="grad">sharper harness</span> — and a smaller context bill.</h1>
+      <h1>Give every LLM a <span class="grad">sharper harness</span>, and a smaller context bill.</h1>
       <p class="lead">skeinlet is a local MCP server that routes a request to the right packs, compresses context to a token budget, and <strong>measures its own routing accuracy and token savings</strong>. 133 original packs. 25 tools. One control deck. No npm.</p>
       <div class="cta">
         <a class="btn acc" href="docs/docs.html">Get started →</a>
@@ -77,9 +77,9 @@
 <section><div class="wrap">
   <div class="section-head"><h2>Why skeinlet</h2><p>Most “prompt pack” projects ship text and hope. skeinlet is an operating harness: it routes, compresses, guards, and proves the result.</p></div>
   <div class="cards">
-    <div class="card"><div class="ico">↯</div><h3>Smart routing</h3><p>Turns a raw request into a mode (<code class="inl">SOLO</code>/<code class="inl">FIX</code>/<code class="inl">VERIFY</code>/<code class="inl">PIPELINE</code>), a workflow, and the exact packs to load — so the agent stops guessing.</p></div>
+    <div class="card"><div class="ico">↯</div><h3>Smart routing</h3><p>Turns a raw request into a mode (<code class="inl">SOLO</code>/<code class="inl">FIX</code>/<code class="inl">VERIFY</code>/<code class="inl">PIPELINE</code>), a workflow, and the exact packs to load, so the agent stops guessing.</p></div>
     <div class="card"><div class="ico">◈</div><h3>Token compression</h3><p><code class="inl">compress_context</code> returns a relevance-ranked index sized to a token budget. Measured <strong>96.6% smaller</strong> than stuffing every pack body.</p></div>
-    <div class="card"><div class="ico">☰</div><h3>133 original packs</h3><p>Agents, skills, commands, workflows, rules and guardrails — clean-room authored, versioned, and served over MCP with real input schemas.</p></div>
+    <div class="card"><div class="ico">☰</div><h3>133 original packs</h3><p>Agents, skills, commands, workflows, rules and guardrails, clean-room authored, versioned, and served over MCP with real input schemas.</p></div>
     <div class="card"><div class="ico">★</div><h3>Built-in benchmark</h3><p><code class="inl">node benchmarks/run.mjs</code> measures routing accuracy and token savings on your machine. The numbers are reproducible, not marketing.</p></div>
     <div class="card"><div class="ico">▣</div><h3>Local control deck</h3><p>A single-file desktop UI at <code class="inl">/ui</code>: overview, metrics, router playground, evolve, catalog, traces, doctor, logs, config.</p></div>
     <div class="card"><div class="ico">⛨</div><h3>Guardrails &amp; safety</h3><p>10 binding guardrail clauses, an explicit <code class="inl">allow/confirm/deny</code> check, same-origin CORS, and an optional access token.</p></div>
@@ -99,9 +99,9 @@
 <section><div class="wrap">
   <div class="section-head"><h2>See it run</h2><p>Real screenshots of the desktop control deck, captured from the running server.</p></div>
   <div class="gallery">
-    <div><img src="docs/assets/shot-playground.png" alt="Router Playground showing a request routed into a mode, workflow, agents and skills pipeline"><div class="cap">Router Playground — live pipeline from real <code class="inl">route_user_query</code></div></div>
-    <div><img src="docs/assets/shot-catalog.png" alt="Pack catalog table with kind, description, source and active state"><div class="cap">Catalog — 133 packs, filter, drawer, enable/disable</div></div>
-    <div><img src="docs/assets/shot-traces.png" alt="Traces view with mode distribution, hourly heatmap and activity timeline"><div class="cap">Traces &amp; activity — mode/tool distribution + timeline</div></div>
+    <div><img src="docs/assets/shot-playground.png" alt="Router Playground showing a request routed into a mode, workflow, agents and skills pipeline"><div class="cap">Router Playground, live pipeline from real <code class="inl">route_user_query</code></div></div>
+    <div><img src="docs/assets/shot-catalog.png" alt="Pack catalog table with kind, description, source and active state"><div class="cap">Catalog, 133 packs, filter, drawer, enable/disable</div></div>
+    <div><img src="docs/assets/shot-traces.png" alt="Traces view with mode distribution, hourly heatmap and activity timeline"><div class="cap">Traces &amp; activity, mode/tool distribution + timeline</div></div>
     <div><img src="docs/assets/shot-overview-light.png" alt="Light theme overview with gauges and charts"><div class="cap">Light &amp; dark themes, six accent presets</div></div>
   </div>
 </div></section>
@@ -112,7 +112,7 @@
 </div></section>
 
 <section><div class="wrap">
-  <div class="section-head"><h2>Install in one minute</h2><p>Node 20+. Nothing to install from npm — it is stdlib only.</p></div>
+  <div class="section-head"><h2>Install in one minute</h2><p>Node 20+. Nothing to install from npm; it is stdlib only.</p></div>
   <pre><span class="c"># clone and run</span>
 git clone https://github.com/ujas-dev/skeinlet.git
 cd skeinlet

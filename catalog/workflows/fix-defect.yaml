@@ -1,5 +1,5 @@
 name: fix-defect
-description: Reproduce a defect, add a failing test, apply the smallest fix, and verify — regression-safe.
+description: Reproduce a defect, add a failing test, apply the smallest fix, and verify, regression-safe.
 mode: FIX
 steps:
   - id: reproduce

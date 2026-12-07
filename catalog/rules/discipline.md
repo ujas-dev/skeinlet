@@ -1,6 +1,6 @@
 ---
 name: discipline
-description: Core engineering discipline — read before write, smallest diff, zero deps, evidence for every claim, fixed model with gated harness edits.
+description: Core engineering discipline, read before write, smallest diff, zero deps, evidence for every claim, fixed model with gated harness edits.
 ---
 
 # Discipline rules (binding)

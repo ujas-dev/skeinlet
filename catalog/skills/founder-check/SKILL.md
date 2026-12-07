@@ -1,6 +1,6 @@
 ---
 name: founder-check
-description: Sanity-check a product/startup idea like a skeptical founder: problem, customer, differentiation, viable path — simulated panel is not real customers.
+description: Sanity-check a product/startup idea like a skeptical founder: problem, customer, differentiation, viable path, simulated panel is not real customers.
 ---
 
 # Founder Check

@@ -3,7 +3,7 @@ name: verify
 description: Independently prove acceptance criteria with real test runs and scenario reproduction before sign-off.
 ---
 
-# /verify — prove it works
+# /verify, prove it works
 
 **What it does**
 - Runs the full relevant suite and reproduces the user scenario.

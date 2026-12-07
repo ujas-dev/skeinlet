@@ -3,7 +3,7 @@ name: social
 description: Draft platform-native social content and a calendar for the user to publish (no automation).
 ---
 
-# /social — Draft platform-native social content and a calendar for the user to publish (no automation).
+# /social, Draft platform-native social content and a calendar for the user to publish (no automation).
 
 **What it does**
 - Produces IG/LinkedIn/YouTube drafts, alt text, hashtags, and a content calendar.

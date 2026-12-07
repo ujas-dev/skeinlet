@@ -3,7 +3,7 @@ name: market
 description: Plan go-to-market: audience, positioning, funnel, channels, and measurable KPIs.
 ---
 
-# /market — Plan go-to-market: audience, positioning, funnel, channels, and measurable KPIs.
+# /market, Plan go-to-market: audience, positioning, funnel, channels, and measurable KPIs.
 
 **What it does**
 - Produces positioning, funnel map, channel plan, and KPIs.

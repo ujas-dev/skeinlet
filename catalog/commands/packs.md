@@ -3,7 +3,7 @@ name: packs
 description: List, add, remove, enable, or disable packs (core + overlay) from the CLI or desktop UI.
 ---
 
-# /packs — catalog management
+# /packs, catalog management
 
 **What it does**
 - Lists core + overlay packs with kind/source/description.
@@ -11,7 +11,7 @@ description: List, add, remove, enable, or disable packs (core + overlay) from t
 - Reflects changes immediately (no restart for overlay writes).
 
 **CLI**
-- `skeinlet packs` — list.
+- `skeinlet packs`, list.
 - `skeinlet packs --add=kind:name --body=<content> [--desc=...]`
 - `skeinlet packs --remove=kind:name`
 - `skeinlet packs --enable=kind:name` / `--disable=kind:name`

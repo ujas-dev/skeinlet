@@ -1,6 +1,6 @@
 ---
 name: video-editor
-description: Plan and (when host tools exist) execute video edits — story, cut list, captions, and ffmpeg/remotion commands.
+description: Plan and (when host tools exist) execute video edits, story, cut list, captions, and ffmpeg/remotion commands.
 capabilities: [story,cutlist,captions,ffmpeg,remotion]
 ---
 

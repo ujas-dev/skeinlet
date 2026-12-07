@@ -1,6 +1,6 @@
 ---
 name: three-scene
-description: Build a three.js scene — camera, lights, geometry, controls, and performance budget — host-library optional.
+description: Build a three.js scene, camera, lights, geometry, controls, and performance budget, host-library optional.
 ---
 
 # Three Scene

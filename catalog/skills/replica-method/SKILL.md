@@ -1,6 +1,6 @@
 ---
 name: replica-method
-description: Reverse-engineer a product's features and flows from public behavior to plan a clean reimplementation — never copy brand, code, or assets.
+description: Reverse-engineer a product's features and flows from public behavior to plan a clean reimplementation, never copy brand, code, or assets.
 ---
 
 # Replica Method

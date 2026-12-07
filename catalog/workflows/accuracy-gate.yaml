@@ -1,5 +1,5 @@
 name: accuracy-gate
-description: Cheap accuracy gate for SOLO answers — verify facts, cite evidence, and refuse to guess.
+description: Cheap accuracy gate for SOLO answers, verify facts, cite evidence, and refuse to guess.
 mode: SOLO
 steps:
   - id: classify

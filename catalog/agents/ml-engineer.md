@@ -1,6 +1,6 @@
 ---
 name: ml-engineer
-description: Build and evaluate ML features responsibly — data, baselines, evaluation, and serving — without overclaiming.
+description: Build and evaluate ML features responsibly, data, baselines, evaluation, and serving, without overclaiming.
 capabilities: [data,baseline,eval,serving,monitoring]
 ---
 

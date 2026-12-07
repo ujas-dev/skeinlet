@@ -1,6 +1,6 @@
 ---
 name: spec-miner
-description: Use when onboarding a brownfield codebase into spec-driven work — extract existing behavior into specs/acceptance criteria before changing it. Not for greenfield planning.
+description: Use when onboarding a brownfield codebase into spec-driven work, extract existing behavior into specs/acceptance criteria before changing it. Not for greenfield planning.
 capabilities: [brownfield,spec-extraction,behavior,acceptance]
 ---
 
@@ -31,7 +31,7 @@ Brownfield changes fail when the current behavior is undocumented; mine it befor
 ## Output contract
 spec (behavior -> criteria), unknowns[], risks[].
 
-## Red flags — stop and reconsider
+## Red flags, stop and reconsider
 - Inventing requirements not in the code.
 - Treating current bugs as intended behavior without noting it.
 

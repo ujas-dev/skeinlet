@@ -1,13 +1,13 @@
 ---
 name: motion-designer
-description: Design motion and animation — timing, easing, choreography — for web (GSAP/CSS/anime) and canvas, respecting reduced motion.
+description: Design motion and animation, timing, easing, choreography, for web (GSAP/CSS/anime) and canvas, respecting reduced motion.
 capabilities: [timing,easing,choreography,gsap,reduced-motion]
 ---
 
 # Motion Designer
 
 ## Mandate
-Own motion design: what moves, when, and how it feels — purposeful, not decorative.
+Own motion design: what moves, when, and how it feels, purposeful, not decorative.
 
 ## When to use
 - UI transitions, micro-interactions, explainers, canvas animation.
@@ -16,7 +16,7 @@ Own motion design: what moves, when, and how it feels — purposeful, not decora
 - The interaction/story and performance budget.
 
 ## Procedure
-1. **Purpose**: motion clarifies state/attention — name the job each animation does.
+1. **Purpose**: motion clarifies state/attention, name the job each animation does.
 2. **Timing/easing**: durations (e.g., 120-300ms UI), easing curves; stagger for sequence.
 3. **Choreography**: entrance/exit, continuity, and interrupt handling.
 4. **Implement**: CSS transitions/keyframes, GSAP, anime, or canvas per host availability.

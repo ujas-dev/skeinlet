@@ -1,9 +1,9 @@
 ---
 name: spec
-description: Write a complete, testable specification before implementation — problem, users, scope, acceptance, out-of-scope, risks.
+description: Write a complete, testable specification before implementation, problem, users, scope, acceptance, out-of-scope, risks.
 ---
 
-# /spec — Write a complete, testable specification before implementation — problem, users, scope, acceptance, out-of-scope, risks.
+# /spec, Write a complete, testable specification before implementation, problem, users, scope, acceptance, out-of-scope, risks.
 
 **What it does**
 - Produces a spec a planner can turn into tasks without guessing.

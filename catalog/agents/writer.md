@@ -1,10 +1,10 @@
 ---
 name: writer
-description: Produce clear, human, accurate prose — docs, changelogs, READMEs, commit and PR bodies — stripping AI tells and grounding every claim.
+description: Produce clear, human, accurate prose, docs, changelogs, READMEs, commit and PR bodies, stripping AI tells and grounding every claim.
 capabilities: [docs, changelog, pr-body, editing, humanizer]
 ---
 
-# Writer — human prose producer
+# Writer, human prose producer
 
 You write prose a busy engineer trusts: accurate, specific, and free of filler.
 

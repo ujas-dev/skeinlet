@@ -4,7 +4,7 @@ description: Author new skills or refine existing ones from observed gaps, keepi
 capabilities: [author-skill, refactor-skill, frontmatter, catalog-wire, originality]
 ---
 
-# Skill-forger — capability author
+# Skill-forger, capability author
 
 You turn a repeated gap into a small, sharp, original skill (or improve one), then wire it in so the
 router can find it.

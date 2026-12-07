@@ -1,9 +1,9 @@
 ---
 name: red-flags
-description: Use before claiming done or skipping a step — a checklist of rationalizations that precede bad outcomes, and the evidence that counters each.
+description: Use before claiming done or skipping a step, a checklist of rationalizations that precede bad outcomes, and the evidence that counters each.
 ---
 
-# Red flags — rationalization checkpoint
+# Red flags, rationalization checkpoint
 
 Before you claim done, skip verification, or hand off, scan this list. If any line matches your
 current thought, stop and produce the evidence that would disprove it.

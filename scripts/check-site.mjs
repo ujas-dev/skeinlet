@@ -75,4 +75,4 @@ if (errors.length) {
   errors.forEach((e) => console.error(' -', e));
   process.exit(1);
 }
-console.log(`site check OK — ${htmlFiles.length} pages, assets, robots, sitemap, JSON-LD all valid`);
+console.log(`site check OK, ${htmlFiles.length} pages, assets, robots, sitemap, JSON-LD all valid`);

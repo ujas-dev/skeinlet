@@ -1,13 +1,13 @@
 ---
 name: frontend-design-system
-description: Define and apply a coherent design system — tokens, primitives, spacing, type, and component states.
+description: Define and apply a coherent design system, tokens, primitives, spacing, type, and component states.
 ---
 
 # Frontend Design System
 
 ## Procedure
 1. **Tokens**: semantic color roles, spacing scale, radius, elevation, type scale; light/dark by reassigning the same tokens.
-2. **Primitives**: button, input, card, table, badge, dialog — each with variants and all states.
+2. **Primitives**: button, input, card, table, badge, dialog, each with variants and all states.
 3. **Composition**: build screens from primitives; no one-off styling.
 4. **Consistency**: one spacing rhythm; one radius family; one type scale.
 5. **Contrast**: verify AA; document token pairs.

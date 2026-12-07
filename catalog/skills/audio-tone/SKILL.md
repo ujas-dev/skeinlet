@@ -1,6 +1,6 @@
 ---
 name: audio-tone
-description: Design and implement web audio — sound design, scheduling, and offline rendering — with Tone.js/WebAudio when available.
+description: Design and implement web audio, sound design, scheduling, and offline rendering, with Tone.js/WebAudio when available.
 ---
 
 # Audio Tone

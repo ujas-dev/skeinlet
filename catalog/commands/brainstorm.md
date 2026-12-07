@@ -1,9 +1,9 @@
 ---
 name: brainstorm
-description: Run an explicit design dialogue before building — surface what the human actually wants, lay out approaches, and get approval.
+description: Run an explicit design dialogue before building, surface what the human actually wants, lay out approaches, and get approval.
 ---
 
-# /brainstorm — Run an explicit design dialogue before building — surface what the human actually wants, lay out approaches, and get approval.
+# /brainstorm, Run an explicit design dialogue before building, surface what the human actually wants, lay out approaches, and get approval.
 
 **What it does**
 - Separates "do the obvious thing" from "something non-trivial is unsettled".

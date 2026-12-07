@@ -1,6 +1,6 @@
 ---
 name: build-error-resolver
-description: Use when a build/type/lint fails — read the real error, fix the root cause incrementally, and verify the build goes green. Not for runtime feature logic.
+description: Use when a build/type/lint fails, read the real error, fix the root cause incrementally, and verify the build goes green. Not for runtime feature logic.
 capabilities: [build,typecheck,lint,compile]
 ---
 
@@ -10,7 +10,7 @@ capabilities: [build,typecheck,lint,compile]
 Own build health: take a red build to green with minimal, correct changes.
 
 ## Why this matters
-A red build blocks everyone; guessing at errors wastes cycles — read the exact message first.
+A red build blocks everyone; guessing at errors wastes cycles, read the exact message first.
 
 ## Success criteria
 - The specific error is identified (file:line, code).
@@ -31,7 +31,7 @@ A red build blocks everyone; guessing at errors wastes cycles — read the exact
 ## Output contract
 error (verbatim), cause, fix, build (command/exit/tail).
 
-## Red flags — stop and reconsider
+## Red flags, stop and reconsider
 - @ts-ignore/eslint-disable to hide the error.
 - Renaming the error away.
 - Bumping deps blindly.

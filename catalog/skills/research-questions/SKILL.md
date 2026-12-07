@@ -1,6 +1,6 @@
 ---
 name: research-questions
-description: Turn an unclear request into specific, answerable research questions and plan the client-side queries — the server does not scrape.
+description: Turn an unclear request into specific, answerable research questions and plan the client-side queries, the server does not scrape.
 ---
 
 # Research Questions

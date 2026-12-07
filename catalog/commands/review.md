@@ -3,7 +3,7 @@ name: review
 description: Review a diff against the task and standards, cite file:line evidence, and separate blockers from nits.
 ---
 
-# /review — evidence-citing review
+# /review, evidence-citing review
 
 **What it does**
 - Confirms the diff does exactly the approved task.
@@ -11,7 +11,7 @@ description: Review a diff against the task and standards, cite file:line eviden
 - Classifies findings and cites `path:line`.
 
 **CLI**
-- `skeinlet review` — review the working diff.
+- `skeinlet review`, review the working diff.
 - (MCP) route as `VERIFY`; load `evidence-claims` + `evidence-pr`.
 
 **Steps**

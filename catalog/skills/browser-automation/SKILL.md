@@ -1,6 +1,6 @@
 ---
 name: browser-automation
-description: Drive a browser to test or operate a web app — navigate, interact, assert — only with a host browser available.
+description: Drive a browser to test or operate a web app, navigate, interact, assert, only with a host browser available.
 ---
 
 # Browser Automation

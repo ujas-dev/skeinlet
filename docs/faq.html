@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>FAQ — skeinlet MCP harness</title>
+<title>FAQ, skeinlet MCP harness</title>
 <meta name="description" content="Answers about skeinlet: what it is, how it cuts token usage, whether the claims are audited, client support, security, licensing and clean-room provenance.">
 <meta name="keywords" content="skeinlet FAQ, MCP harness questions, token reduction, open source AI agent tool, clean room">
 <meta name="author" content="skeinlet contributors">
@@ -16,22 +16,22 @@
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="skeinlet">
-<meta property="og:title" content="FAQ — skeinlet MCP harness">
+<meta property="og:title" content="FAQ, skeinlet MCP harness">
 <meta property="og:description" content="Answers about skeinlet: what it is, how it cuts token usage, whether the claims are audited, client support, security, licensing and clean-room provenance.">
 <meta property="og:url" content="https://ujas-dev.github.io/skeinlet/docs/faq.html">
 <meta property="og:image" content="https://ujas-dev.github.io/skeinlet/docs/assets/og-cover.png">
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="skeinlet — the measurable MCP harness for LLM coding agents">
+<meta property="og:image:alt" content="skeinlet, the measurable MCP harness for LLM coding agents">
 <meta property="og:locale" content="en_US">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="FAQ — skeinlet MCP harness">
+<meta name="twitter:title" content="FAQ, skeinlet MCP harness">
 <meta name="twitter:description" content="Answers about skeinlet: what it is, how it cuts token usage, whether the claims are audited, client support, security, licensing and clean-room provenance.">
 <meta name="twitter:image" content="https://ujas-dev.github.io/skeinlet/docs/assets/og-cover.png">
 <meta name="twitter:image:alt" content="skeinlet share card">
 <link rel="stylesheet" href="assets/site.css">
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://ujas-dev.github.io/skeinlet/#website","url":"https://ujas-dev.github.io/skeinlet/","name":"skeinlet"},{"@type":"WebPage","@id":"https://ujas-dev.github.io/skeinlet/docs/faq.html#webpage","url":"https://ujas-dev.github.io/skeinlet/docs/faq.html","name":"FAQ — skeinlet","description":"Common questions about the MCP harness.","isPartOf":{"@id":"https://ujas-dev.github.io/skeinlet/#website"},"primaryImageOfPage":{"@type":"ImageObject","url":"https://ujas-dev.github.io/skeinlet/docs/assets/og-cover.png"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://ujas-dev.github.io/skeinlet/"},{"@type":"ListItem","position":2,"name":"FAQ","item":"https://ujas-dev.github.io/skeinlet/docs/faq.html"}]}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://ujas-dev.github.io/skeinlet/#website","url":"https://ujas-dev.github.io/skeinlet/","name":"skeinlet"},{"@type":"WebPage","@id":"https://ujas-dev.github.io/skeinlet/docs/faq.html#webpage","url":"https://ujas-dev.github.io/skeinlet/docs/faq.html","name":"FAQ, skeinlet","description":"Common questions about the MCP harness.","isPartOf":{"@id":"https://ujas-dev.github.io/skeinlet/#website"},"primaryImageOfPage":{"@type":"ImageObject","url":"https://ujas-dev.github.io/skeinlet/docs/assets/og-cover.png"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://ujas-dev.github.io/skeinlet/"},{"@type":"ListItem","position":2,"name":"FAQ","item":"https://ujas-dev.github.io/skeinlet/docs/faq.html"}]}]}</script>
 <script src="assets/share.js" defer></script>
 </head>
 <body>
@@ -59,11 +59,11 @@
 
 <details><summary>Does it work with my client?</summary><p>Any MCP client can use the HTTP endpoint <code class="inl">http://127.0.0.1:9999/mcp</code>. There is first-class safe registration for Hermes, OpenCode, Cursor, Claude Code, Continue, Copilot, Windsurf and Codex.</p></details>
 
-<details><summary>Do I need to install npm packages?</summary><p>No. The server is Node stdlib only — zero npm dependencies. Optional host tools (ffmpeg, Blender, Chromium, Whisper, rembg) are used only if you already have them.</p></details>
+<details><summary>Do I need to install npm packages?</summary><p>No. The server is Node stdlib only, zero npm dependencies. Optional host tools (ffmpeg, Blender, Chromium, Whisper, rembg) are used only if you already have them.</p></details>
 
 <details><summary>Is it safe to leave running?</summary><p>It binds to loopback and blocks cross-origin/cross-site browser requests, so a random website cannot drive it. For remote use, set <code class="inl">SKEINLET_TOKEN</code> and put it behind TLS. See the <a href="security.html">Security</a> page.</p></details>
 
-<details><summary>Can I add my own packs?</summary><p>Yes — via the desktop <strong>Create</strong> view or <code class="inl">overlay_add</code>. User packs live in the overlay and never modify the core catalog. Overlay cannot weaken the guardrails.</p></details>
+<details><summary>Can I add my own packs?</summary><p>Yes, via the desktop <strong>Create</strong> view or <code class="inl">overlay_add</code>. User packs live in the overlay and never modify the core catalog. Overlay cannot weaken the guardrails.</p></details>
 
 <details><summary>What is the license and is it “clean-room”?</summary><p>MIT for original material. The catalog is authored clean-room from abstract capability contracts; no upstream prompt text or source code is copied. See <a href="https://github.com/ujas-dev/skeinlet/blob/main/PROVENANCE.md">PROVENANCE.md</a>. A legal/provenance review is recommended before a commercial release.</p></details>
 

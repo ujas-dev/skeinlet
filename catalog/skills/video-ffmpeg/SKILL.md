@@ -1,6 +1,6 @@
 ---
 name: video-ffmpeg
-description: Edit and transform video/audio with ffmpeg when installed — trim, concat, transcode, captions, and compress.
+description: Edit and transform video/audio with ffmpeg when installed, trim, concat, transcode, captions, and compress.
 ---
 
 # Video Ffmpeg

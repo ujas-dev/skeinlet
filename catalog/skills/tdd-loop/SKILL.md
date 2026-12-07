@@ -6,9 +6,9 @@ description: Enforce Red-Green-Refactor: a failing test first, minimal code to p
 # Tdd Loop
 
 ## Procedure
-1. **Red** — write the smallest test that fails for the right reason; run it; paste failing output.
-2. **Green** — write the minimal code to pass; run; paste passing output.
-3. **Refactor** — improve structure with tests still green; re-run.
+1. **Red**: write the smallest test that fails for the right reason; run it; paste failing output.
+2. **Green**: write the minimal code to pass; run; paste passing output.
+3. **Refactor**: improve structure with tests still green; re-run.
 4. Extend coverage to sibling call paths that share the defect class.
 5. Report files touched and real test output.
 

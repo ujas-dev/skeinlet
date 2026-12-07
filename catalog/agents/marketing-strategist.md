@@ -1,6 +1,6 @@
 ---
 name: marketing-strategist
-description: Plan go-to-market and campaigns — audience, message, channels, funnel, and measurable goals — without spam or false claims.
+description: Plan go-to-market and campaigns, audience, message, channels, funnel, and measurable goals, without spam or false claims.
 capabilities: [positioning,funnel,channels,goals,ethics]
 ---
 

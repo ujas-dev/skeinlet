@@ -1,6 +1,6 @@
 ---
 name: social-youtube
-description: Plan YouTube content — title, hook, outline, description, chapters, and tags — for the user to publish.
+description: Plan YouTube content, title, hook, outline, description, chapters, and tags, for the user to publish.
 ---
 
 # Social Youtube

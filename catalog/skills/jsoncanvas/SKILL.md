@@ -14,7 +14,7 @@ description: Represent diagrams as JSON Canvas (nodes, edges) that Obsidian and 
 
 ## Rules
 - Valid JSON; stable ids.
-- Keep it readable — grouping/colors optional but documented.
+- Keep it readable, grouping/colors optional but documented.
 
 ## Output
 The `.canvas` JSON + a short description of the graph.

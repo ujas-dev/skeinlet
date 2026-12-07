@@ -1,6 +1,6 @@
 ---
 name: testing
-description: Testing rules — test-first, prove with real runs, cover behavior not lines, fix flakes, and add a regression test for every bug.
+description: Testing rules, test-first, prove with real runs, cover behavior not lines, fix flakes, and add a regression test for every bug.
 ---
 
 # Testing rules (binding)
@@ -12,4 +12,4 @@ description: Testing rules — test-first, prove with real runs, cover behavior 
 5. **Deterministic.** No sleeps for timing, no network/clock dependence in unit tests; isolate fixtures; clean up.
 6. **Flakes are failures.** Retry once and log it; do not silently rerun until green or lower thresholds.
 7. **Test pyramid.** Many fast unit tests, fewer integration, few e2e for critical flows.
-8. **Failure paths.** Test errors, boundaries, authz, empty/large inputs — not only the happy path.
+8. **Failure paths.** Test errors, boundaries, authz, empty/large inputs, not only the happy path.

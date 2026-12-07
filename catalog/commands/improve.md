@@ -1,9 +1,9 @@
 ---
 name: improve
-description: Run the self-improvement loop — distill traces, cluster failures, propose one gated harness edit, re-measure.
+description: Run the self-improvement loop, distill traces, cluster failures, propose one gated harness edit, re-measure.
 ---
 
-# /improve — harness evolution
+# /improve, harness evolution
 
 **What it does**
 - Distills traces, clusters failures, and proposes a minimal pack edit.
@@ -11,8 +11,8 @@ description: Run the self-improvement loop — distill traces, cluster failures,
 - Re-measures after applying; rolls back on regression.
 
 **CLI**
-- `skeinlet improve` — analyze and propose.
-- `skeinlet improve apply` — apply an approved proposal.
+- `skeinlet improve`, analyze and propose.
+- `skeinlet improve apply`, apply an approved proposal.
 
 **Steps**
 1. Distill `state/traces.jsonl` into counts + examples.

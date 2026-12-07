@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * skeinlet MCP server — Node stdlib only (no npm).
+ * skeinlet MCP server, Node stdlib only (no npm).
  * TRANSPORT=http PORT=9999 HOST=127.0.0.1
  * CATALOG_DIR, OVERLAY_DIR, STATE_DIR, DISABLED_PACKS
  */
@@ -345,7 +345,7 @@ function callTool(name, args = {}) {
       const entries = [];
       let used = 0;
       const push = (kind, name, desc) => {
-        const line = kind + ":" + name + " — " + String(desc || "").replace(/\s+/g, " ").trim().slice(0, 100);
+        const line = kind + ":" + name + ", " + String(desc || "").replace(/\s+/g, " ").trim().slice(0, 100);
         const c = est(line);
         if (used + c > budget) return false;
         entries.push(line); used += c; return true;

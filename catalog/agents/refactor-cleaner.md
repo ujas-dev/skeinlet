@@ -32,7 +32,7 @@ Dead code and duplication are liabilities; a refactor that changes behavior is a
 ## Output contract
 plan, passes[] (what/why), tests, net_effect.
 
-## Red flags — stop and reconsider
+## Red flags, stop and reconsider
 - Cleanup that also changes APIs silently.
 - Extracting a helper used once.
 - Deleting code without checking references.

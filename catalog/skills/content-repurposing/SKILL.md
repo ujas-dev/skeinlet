@@ -1,6 +1,6 @@
 ---
 name: content-repurposing
-description: Turn one long-form asset into platform-native variants — clips, posts, threads, newsletter — without copy-paste.
+description: Turn one long-form asset into platform-native variants, clips, posts, threads, newsletter, without copy-paste.
 ---
 
 # Content Repurposing

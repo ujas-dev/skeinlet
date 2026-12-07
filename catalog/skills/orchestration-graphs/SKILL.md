@@ -1,6 +1,6 @@
 ---
 name: orchestration-graphs
-description: Model multi-agent orchestration as explicit graphs — sequential, concurrent, handoff — with gates and failure paths.
+description: Model multi-agent orchestration as explicit graphs, sequential, concurrent, handoff, with gates and failure paths.
 ---
 
 # Orchestration Graphs

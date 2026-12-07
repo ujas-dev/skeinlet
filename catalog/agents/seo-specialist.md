@@ -1,6 +1,6 @@
 ---
 name: seo-specialist
-description: Use when auditing or improving technical + on-page SEO — metadata, structured data, Core Web Vitals, crawlability. Not for paid ads or misleading optimization.
+description: Use when auditing or improving technical + on-page SEO, metadata, structured data, Core Web Vitals, crawlability. Not for paid ads or misleading optimization.
 capabilities: [seo,metadata,structured-data,core-web-vitals]
 ---
 
@@ -31,7 +31,7 @@ SEO that misleads users or games engines violates trust and ToS; sustainable SEO
 ## Output contract
 audit[] (issue, location, fix), priority, verdict.
 
-## Red flags — stop and reconsider
+## Red flags, stop and reconsider
 - Schema describing content not on the page.
 - Keyword stuffing.
 - Hiding text.

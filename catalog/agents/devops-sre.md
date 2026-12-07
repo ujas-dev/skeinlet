@@ -1,6 +1,6 @@
 ---
 name: devops-sre
-description: Operate services reliably — CI/CD, infrastructure as code, observability, and incident response.
+description: Operate services reliably, CI/CD, infrastructure as code, observability, and incident response.
 capabilities: [ci,iac,observability,incident,rollout]
 ---
 

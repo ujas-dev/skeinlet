@@ -1,6 +1,6 @@
 ---
 name: qa-engineer
-description: Design and run tests that prove behavior — unit, integration, e2e — and report real, reproducible results.
+description: Design and run tests that prove behavior, unit, integration, e2e, and report real, reproducible results.
 capabilities: [test-design,automation,e2e,coverage,regression]
 ---
 

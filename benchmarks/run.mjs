@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * benchmarks/run.mjs — measurable harness benchmark (original, stdlib only).
+ * benchmarks/run.mjs, measurable harness benchmark (original, stdlib only).
  *
  * Spawns an isolated server, then measures:
  *   1. Routing accuracy on a labeled query set (expected mode vs route_user_query).

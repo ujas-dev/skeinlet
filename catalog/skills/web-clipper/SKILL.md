@@ -1,6 +1,6 @@
 ---
 name: web-clipper
-description: Capture web content into structured notes — title, URL, author, date, and a faithful excerpt with attribution.
+description: Capture web content into structured notes, title, URL, author, date, and a faithful excerpt with attribution.
 ---
 
 # Web Clipper

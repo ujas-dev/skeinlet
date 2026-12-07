@@ -1,6 +1,6 @@
 ---
 name: webgl-canvas
-description: Build performant canvas/WebGL visuals — setup, render loop, DPR, resize, and cleanup.
+description: Build performant canvas/WebGL visuals, setup, render loop, DPR, resize, and cleanup.
 ---
 
 # Webgl Canvas

@@ -1,6 +1,6 @@
 ---
 name: todo-finish
-description: Track work in a ledger and drive it to done — no task marked complete until it is committed/pushed with evidence.
+description: Track work in a ledger and drive it to done, no task marked complete until it is committed/pushed with evidence.
 ---
 
 # Todo Finish

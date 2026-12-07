@@ -3,7 +3,7 @@ name: research
 description: Conduct deep, cited research and track recent developments over a window.
 ---
 
-# /research — Conduct deep, cited research and track recent developments over a window.
+# /research, Conduct deep, cited research and track recent developments over a window.
 
 **What it does**
 - Decomposes a question, plans client queries, gathers primary sources, and synthesizes a cited brief.

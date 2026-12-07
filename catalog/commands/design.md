@@ -3,7 +3,7 @@ name: design
 description: Turn a design brief or Figma handoff into a token-based, accessible, responsive UI spec and build.
 ---
 
-# /design — Turn a design brief or Figma handoff into a token-based, accessible, responsive UI spec and build.
+# /design, Turn a design brief or Figma handoff into a token-based, accessible, responsive UI spec and build.
 
 **What it does**
 - Extracts tokens/components/states from a design and produces an implementation spec.

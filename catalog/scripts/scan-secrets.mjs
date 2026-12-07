@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/** scan-secrets.mjs — scan tracked-ish files for common credential patterns (original, stdlib-only). */
+/** scan-secrets.mjs, scan tracked-ish files for common credential patterns (original, stdlib-only). */
 import fs from "node:fs";
 import path from "node:path";
 const root = path.resolve(process.argv[2] || ".");

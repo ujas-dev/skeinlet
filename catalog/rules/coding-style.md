@@ -1,6 +1,6 @@
 ---
 name: coding-style
-description: Coding style and structure — immutability, small focused files, clear names, explicit errors, no swallowed exceptions, and feature-oriented layout.
+description: Coding style and structure, immutability, small focused files, clear names, explicit errors, no swallowed exceptions, and feature-oriented layout.
 ---
 
 # Coding style rules (binding)

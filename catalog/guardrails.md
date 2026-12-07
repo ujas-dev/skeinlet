@@ -1,4 +1,4 @@
-# Guardrails — skeinlet (binding charter)
+# Guardrails, skeinlet (binding charter)
 
 These rules bind every pack, agent, skill, command, workflow, and rule in this product.
 No overlay pack may override them. When a rule blocks an action, stop and tell the user the
@@ -8,7 +8,7 @@ exact action, the blast radius, and a safer alternative.
 - Never write tokens, keys, passwords, or session cookies to git, logs, chat, or generated files.
 - Redact secrets before logging or replying.
 - Do not read `.env`/credential stores unless the user explicitly asks; never commit them.
-- Test: if it looks like a credential, it is — mask it.
+- Test: if it looks like a credential, it is; mask it.
 
 ## 2. Destructive actions require an explicit, specific yes
 Deny by default and require a per-action confirmation for:

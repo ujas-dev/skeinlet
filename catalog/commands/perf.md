@@ -3,7 +3,7 @@ name: perf
 description: Profile and optimize a slow path with measured before/after and no behavior change.
 ---
 
-# /perf — Profile and optimize a slow path with measured before/after and no behavior change.
+# /perf, Profile and optimize a slow path with measured before/after and no behavior change.
 
 **What it does**
 - Measures, locates the bottleneck, applies the smallest fix, re-measures.

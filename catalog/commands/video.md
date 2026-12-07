@@ -3,7 +3,7 @@ name: video
 description: Plan and render video edits with host tools (ffmpeg/remotion) when available.
 ---
 
-# /video — Plan and render video edits with host tools (ffmpeg/remotion) when available.
+# /video, Plan and render video edits with host tools (ffmpeg/remotion) when available.
 
 **What it does**
 - Produces a story outline, cut list, captions, and export settings.

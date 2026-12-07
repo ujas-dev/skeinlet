@@ -1,4 +1,4 @@
-# Tiny clean-room edition — development and implementation plan
+# Tiny clean-room edition, development and implementation plan
 
 **Branch:** `tiny/clean-room`  
 **Edition name:** skeinlet tiny (working title: **as-core**)  
@@ -49,7 +49,7 @@ The LLM stays in the client (VS Code, Hermes, OpenCode, Codex, …). This proces
 1. Accepts MCP (stdio + Streamable HTTP on loopback).
 2. **Routes** a user query to a small plan (mode, agents, skills, workflow, guardrails).
 3. **Loads only the named bodies** from a compressed catalog.
-4. **Records** traces so a self-improvement loop can propose *local* harness edits (prompts, skill text, tool descriptions) with evidence — model weights stay fixed (AHE idea, independently specified).
+4. **Records** traces so a self-improvement loop can propose *local* harness edits (prompts, skill text, tool descriptions) with evidence, model weights stay fixed (AHE idea, independently specified).
 5. Exposes a **tiny local control surface** (CLI + one HTML page) to enable/disable packs, see RSS/CPU, tail logs.
 6. Registers itself into many coding clients via **data-driven snippets** (already the `unified.json` idea).
 
@@ -57,7 +57,7 @@ It does **not**: post to social networks, place broker orders, scrape against To
 
 ---
 
-## 2. Clean-room research — capability contracts (consulted, not copied)
+## 2. Clean-room research, capability contracts (consulted, not copied)
 
 Consulted public READMEs / papers / product pages only. **No source checkout as a template.** Each row is an *abstract requirement* we may implement in our own words and files.
 
@@ -65,16 +65,16 @@ Consulted public READMEs / papers / product pages only. **No source checkout as 
 
 | Source (consulted) | Abstract capability we may implement | In 5 MB core? |
 |--------------------|--------------------------------------|---------------|
-| agentic-harness-engineering (AHE) | Fixed model; evolve *file-level harness parts*; evaluate → analyze → improve; traces distilled before the improver reads them | **Yes** — tiny loop over *our* traces, not their Python/E2B stack |
-| DeepSeek Harness / Cordis | Everything a **plugin** (tools, skills, session log, loop); append-only session log; enable/disable by config | **Yes** — our plugin table, not Cordis |
-| AutoGen / Agent Framework | Sequential / concurrent / handoff graphs; MCP as tools | **Yes** — YAML workflows we already have, rewritten |
-| oh-my-openagent | Orchestrator + cheap explore + librarian; don’t stop until todos done; truncate tool output | **Yes** — policies, not their agents |
-| ECC | Agent-first, TDD, security checklist, skills-on-demand, install/doctor/uninstall | **Yes** — we already have native CLI |
-| Superpowers / mattpocock/skills | Intent before code; small composable skills; TDD | **Yes** — original short skills |
-| spec-kit | Spec → plan → tasks → implement; no Python CLI in core | **Yes** — 4–5 markdown workflows |
-| gstack | Review that cites evidence; warn on destructive commands; PR body carries checks | **Yes** — guardrail + review skill |
-| agency-agents | Roster of *roles* (frontend, review, ops), not 170k-star dump | **Yes** — ~12 original role files |
-| Langflow | Visual graph of tools | **No in core** — optional later; MCP remains the API |
+| agentic-harness-engineering (AHE) | Fixed model; evolve *file-level harness parts*; evaluate → analyze → improve; traces distilled before the improver reads them | **Yes**: tiny loop over *our* traces, not their Python/E2B stack |
+| DeepSeek Harness / Cordis | Everything a **plugin** (tools, skills, session log, loop); append-only session log; enable/disable by config | **Yes**: our plugin table, not Cordis |
+| AutoGen / Agent Framework | Sequential / concurrent / handoff graphs; MCP as tools | **Yes**: YAML workflows we already have, rewritten |
+| oh-my-openagent | Orchestrator + cheap explore + librarian; don’t stop until todos done; truncate tool output | **Yes**: policies, not their agents |
+| ECC | Agent-first, TDD, security checklist, skills-on-demand, install/doctor/uninstall | **Yes**: we already have native CLI |
+| Superpowers / mattpocock/skills | Intent before code; small composable skills; TDD | **Yes**: original short skills |
+| spec-kit | Spec → plan → tasks → implement; no Python CLI in core | **Yes**: 4–5 markdown workflows |
+| gstack | Review that cites evidence; warn on destructive commands; PR body carries checks | **Yes**: guardrail + review skill |
+| agency-agents | Roster of *roles* (frontend, review, ops), not 170k-star dump | **Yes**: ~12 original role files |
+| Langflow | Visual graph of tools | **No in core**: optional later; MCP remains the API |
 | Orca | Fleet of bots / mobile | **Out of scope** for tiny |
 | ruflo | (not expanded) treat as generic workflow runner | Optional pack |
 
@@ -105,7 +105,7 @@ Keep data-driven install: one JSON map of client config paths (Kilo, OpenCode, A
 
 Hermes desktop is a full app (hundreds of MB). Tiny UI:
 
-- `ui/index.html` — single file, no bundler, talks to `GET /health`, `GET /metrics`, `GET /logs?n=200`, `POST /packs` (enable/disable).
+- `ui/index.html`, single file, no bundler, talks to `GET /health`, `GET /metrics`, `GET /logs?n=200`, `POST /packs` (enable/disable).
 - Open with the OS browser or `skeinlet ui` (serves the file from the MCP HTTP port under `/ui/`).
 - Shows: process RSS, CPU %, uptime, pack toggles, log tail, copy-paste MCP snippet.
 
@@ -239,50 +239,50 @@ skeinlet doctor
 
 ## 6. Implementation phases
 
-### Phase 0 — Spike (1–2 days)
+### Phase 0, Spike (1–2 days)
 
 - Empty Go MCP: `initialize`, `tools/list`, `tools/call` echo, HTTP `/health`.
 - Connect **one** client (Hermes or OpenCode).
 - Measure binary size and RSS. **Go/no-go** on runtime B.
 
-### Phase 1 — Catalog + router (3–5 days)
+### Phase 1, Catalog + router (3–5 days)
 
 - `index.json` + sqlite FTS.
 - Port *behavior* of `classifyQuery` / `STACK_MAP` as original code (rewrite).
 - Core markdown set. `du -sh` **must be < 5 MiB**.
 
-### Phase 2 — Native CLI (2 days)
+### Phase 2, Native CLI (2 days)
 
 - Reuse install.sh *ideas*: `--dir`, locator, uninstall.sh.
 - `start|stop|status|doctor|packs`.
 
-### Phase 3 — Control UI + metrics (2 days)
+### Phase 3, Control UI + metrics (2 days)
 
 - `/metrics` from `/proc/self/stat` (Linux/WSL) or `GetProcessMemoryInfo`.
 - HTML UI.
 
-### Phase 4 — Self-improve + traces (3 days)
+### Phase 4, Self-improve + traces (3 days)
 
 - jsonl traces.
 - `improve_propose` produces a unified diff of one skill file.
 - User applies via UI or `skeinlet improve apply`.
 
-### Phase 5 — Client matrix (2 days)
+### Phase 5, Client matrix (2 days)
 
 - unified.json for documented clients only.
 - Unknown clients (xkcode, Command Code, Grok Build): add when a public schema exists; until then HTTP URL snippet.
 
-### Phase 6 — Optional packs (ongoing)
+### Phase 6, Optional packs (ongoing)
 
 - One pack per domain, each with CLEAN-ROOM record: sources consulted, original files, license.
 - Social/trading packs: legal/ToS section in the pack README.
 
-### Phase 7 — Gate
+### Phase 7, Gate
 
 - `du -sh` core < 5 MiB
 - RSS measurement script
 - `validate-catalog` equivalent
-- similarity scan vs consulted repos (jscpd / copydetect) — **release blocker if high**
+- similarity scan vs consulted repos (jscpd / copydetect), **release blocker if high**
 - secret scan
 
 ---
@@ -291,7 +291,7 @@ skeinlet doctor
 
 | User ask | Tiny edition |
 |----------|----------------|
-| Auto orchestrate | Yes — router + workflows |
+| Auto orchestrate | Yes, router + workflows |
 | Auto research | Plans research; **client** fetches the web |
 | Self-improvement | Trace → propose pack diffs |
 | Desktop UI | One HTML page + CLI |

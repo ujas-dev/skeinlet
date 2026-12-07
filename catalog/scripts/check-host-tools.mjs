@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/** check-host-tools.mjs — report which optional host tools are present (original, stdlib-only). */
+/** check-host-tools.mjs, report which optional host tools are present (original, stdlib-only). */
 import { spawnSync } from "node:child_process";
 const tools = {
   ffmpeg: "video/audio edit", ffprobe: "media probe", blender: "3D/render",

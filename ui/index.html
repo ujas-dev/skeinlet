@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>skeinlet — command deck</title>
+<title>skeinlet, command deck</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI2NCIgaGVpZ2h0PSI2NCIgdmlld0JveD0iMCAwIDY0IDY0IiByb2xlPSJpbWciIGFyaWEtbGFiZWw9InNrZWlubGV0Ij4KICA8ZGVmcz4KICAgIDxsaW5lYXJHcmFkaWVudCBpZD0iZiIgeDE9IjAiIHkxPSIwIiB4Mj0iNjQiIHkyPSI2NCIgZ3JhZGllbnRVbml0cz0idXNlclNwYWNlT25Vc2UiPgogICAgICA8c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiMzOGJkZjgiLz4KICAgICAgPHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjYTc4YmZhIi8+CiAgICA8L2xpbmVhckdyYWRpZW50PgogICAgPGxpbmVhckdyYWRpZW50IGlkPSJmciIgeDE9IjY0IiB5MT0iMCIgeDI9IjAiIHkyPSI2NCIgZ3JhZGllbnRVbml0cz0idXNlclNwYWNlT25Vc2UiPgogICAgICA8c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNhNzhiZmEiLz4KICAgICAgPHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMzhiZGY4Ii8+CiAgICA8L2xpbmVhckdyYWRpZW50PgogIDwvZGVmcz4KICA8cmVjdCB3aWR0aD0iNjQiIGhlaWdodD0iNjQiIHJ4PSIxNCIgZmlsbD0iIzA3MDgwYyIvPgogIDxyZWN0IHg9IjMiIHk9IjMiIHdpZHRoPSI1OCIgaGVpZ2h0PSI1OCIgcng9IjEyIiBmaWxsPSJub25lIiBzdHJva2U9InVybCgjZikiIHN0cm9rZS1vcGFjaXR5PSIuMzgiLz4KICA8ZyBmaWxsPSJub25lIiBzdHJva2Utd2lkdGg9IjYiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+CiAgICA8cGF0aCBkPSJNMjAuNSAxMSBDIDQ1IDIxIDIwLjUgNDMgNDUgNTMiIHN0cm9rZT0idXJsKCNmKSIvPgogICAgPHBhdGggZD0iTTQzLjUgMTEgQyAxOSAyMSA0My41IDQzIDE5IDUzIiBzdHJva2U9InVybCgjZnIpIi8+CiAgPC9nPgo8L3N2Zz4K">
 <meta name="theme-color" content="#07080c">
 <style>
@@ -252,7 +252,7 @@ pre.logs{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.72rem;back
     </div>
     <div class="sparkbox">
       <div class="lbl">CPU · live</div>
-      <div class="big" id="sp-cpu">—</div>
+      <div class="big" id="sp-cpu">, </div>
       <canvas id="sp-spark"></canvas>
     </div>
     <nav id="nav"></nav>
@@ -268,7 +268,7 @@ pre.logs{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.72rem;back
       <div class="top-actions">
         <button class="kbtn" onclick="palette.open()">⌘K <span class="mut">search</span> <kbd>⌘K</kbd></button>
         <button class="kbtn" id="theme-btn" onclick="prefs.toggleTheme()" title="Toggle theme">◐</button>
-        <span class="pill" id="hdr-pill"><span class="sdot" style="width:7px;height:7px"></span> <span id="hdr-status">—</span></span>
+        <span class="pill" id="hdr-pill"><span class="sdot" style="width:7px;height:7px"></span> <span id="hdr-status">, </span></span>
       </div>
     </header>
 
@@ -279,8 +279,8 @@ pre.logs{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.72rem;back
         <div class="sub">Live telemetry, catalog composition and system health for the running skeinlet MCP server.</div>
         <div class="gauges" id="ov-gauges"></div>
         <div class="grid g2" style="margin-top:16px">
-          <div class="panel"><div class="ph"><b>CPU %</b><span class="now" id="ov-cpu-now">—</span></div><canvas class="chart" id="ov-cpu"></canvas></div>
-          <div class="panel"><div class="ph"><b>Memory MiB</b><span class="now" id="ov-mem-now">—</span></div><canvas class="chart" id="ov-mem"></canvas></div>
+          <div class="panel"><div class="ph"><b>CPU %</b><span class="now" id="ov-cpu-now">, </span></div><canvas class="chart" id="ov-cpu"></canvas></div>
+          <div class="panel"><div class="ph"><b>Memory MiB</b><span class="now" id="ov-mem-now">, </span></div><canvas class="chart" id="ov-mem"></canvas></div>
         </div>
         <div class="grid g2" style="margin-top:16px">
           <div class="panel"><div class="ph"><b>Catalog composition</b><span class="mut" id="ov-cat-total"></span></div>
@@ -289,7 +289,7 @@ pre.logs{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.72rem;back
               <div id="ov-legend" style="flex:1"></div>
             </div>
           </div>
-          <div class="panel"><div class="ph"><b>Activity — last 24 h</b><span class="mut" id="ov-act-total"></span></div>
+          <div class="panel"><div class="ph"><b>Activity, last 24 h</b><span class="mut" id="ov-act-total"></span></div>
             <div class="hm" id="ov-hm"></div>
             <div id="ov-act-modes" style="margin-top:12px"></div>
           </div>
@@ -310,7 +310,7 @@ pre.logs{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.72rem;back
       <!-- ===== PLAYGROUND ===== -->
       <section class="view" id="v-playground">
         <h1>Router Playground</h1>
-        <div class="sub">Type any request and watch the real <span class="code">route_user_query</span> + <span class="code">auto_orchestrate</span> tools classify it, pick a workflow, and assemble the agent/skill pipeline — live, no guessing.</div>
+        <div class="sub">Type any request and watch the real <span class="code">route_user_query</span> + <span class="code">auto_orchestrate</span> tools classify it, pick a workflow, and assemble the agent/skill pipeline, live, no guessing.</div>
         <div class="panel">
           <label>Your request</label>
           <textarea class="in" id="pg-query" style="min-height:90px" placeholder="e.g. Fix the login form crash and keep the existing logout button, then verify it.">fix the login form crash and keep the existing logout button, then verify it</textarea>
@@ -325,8 +325,8 @@ pre.logs{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.72rem;back
 
       <!-- ===== EVOLVE ===== -->
       <section class="view" id="v-evolve">
-        <h1>Evolve — Self-Improvement</h1>
-        <div class="sub">The harness proposes a new skill from your trace history via the real <span class="code">improve_propose</span> tool. You review, then apply it to the overlay — nothing is auto-applied.</div>
+        <h1>Evolve, Self-Improvement</h1>
+        <div class="sub">The harness proposes a new skill from your trace history via the real <span class="code">improve_propose</span> tool. You review, then apply it to the overlay, nothing is auto-applied.</div>
         <div class="grid g3" id="ev-stats" style="margin-bottom:16px"></div>
         <div class="panel">
           <div style="display:flex;gap:9px;flex-wrap:wrap;align-items:center">
@@ -353,7 +353,7 @@ pre.logs{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.72rem;back
       <!-- ===== CREATE ===== -->
       <section class="view" id="v-create">
         <h1>Create Pack</h1>
-        <div class="sub">Writes to <span class="code" id="add-overlay">—</span> and is live immediately — no restart.</div>
+        <div class="sub">Writes to <span class="code" id="add-overlay">, </span> and is live immediately, no restart.</div>
         <div class="toolbar">
           <span class="mut" style="font-size:.8rem">Template:</span>
           <button class="btn sm" onclick="creator.template('skill')">skill</button>
@@ -388,7 +388,7 @@ pre.logs{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.72rem;back
       <section class="view" id="v-clients">
         <h1>MCP Clients</h1>
         <div class="sub">Register the server into coding clients' config files. User keys are never overwritten.</div>
-        <div class="msg" style="margin:0 0 14px">HTTP: <span class="code" id="cl-url">—</span> &nbsp;·&nbsp; stdio: <span class="code" id="cl-stdio">—</span></div>
+        <div class="msg" style="margin:0 0 14px">HTTP: <span class="code" id="cl-url">, </span> &nbsp;·&nbsp; stdio: <span class="code" id="cl-stdio">, </span></div>
         <div class="toolbar"><button class="btn acc sm" onclick="clients.registerAll()">register all</button><button class="btn dng sm" onclick="clients.unregisterAll()">unregister all</button></div>
         <div class="tblcard"><table id="clients-table"></table></div>
       </section>
@@ -490,7 +490,7 @@ pre.logs{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.72rem;back
 
 <!-- Generic modal -->
 <div class="overlay" id="modal" onclick="if(event.target===this)modal.close()">
-  <div class="modal"><div class="mh"><b id="modal-title">—</b><span class="mut" id="modal-sub" style="font-size:.8rem"></span><button class="x" onclick="modal.close()">✕</button></div>
+  <div class="modal"><div class="mh"><b id="modal-title">, </b><span class="mut" id="modal-sub" style="font-size:.8rem"></span><button class="x" onclick="modal.close()">✕</button></div>
     <div class="mb" id="modal-body"></div><div class="mf" id="modal-foot"></div></div>
 </div>
 
@@ -503,8 +503,8 @@ const $ = (id) => document.getElementById(id);
 function esc(s){return String(s??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
 async function api(p,o){try{const r=await fetch(p,o);let d=null;try{d=await r.json()}catch{d=null}return{ok:r.ok,status:r.status,data:d}}catch(e){return{ok:false,status:0,data:null,error:String((e&&e.message)||e)}}}
 function toast(msg,type){const el=document.createElement("div");el.className="toast "+(type||"");el.textContent=msg;$("toasts").appendChild(el);setTimeout(()=>{el.style.opacity="0";el.style.transition="opacity .3s";setTimeout(()=>el.remove(),300)},3200);}
-function cls(x){return String(x==null?"—":x)}
-function copy(text,label){(async()=>{let ok=false;try{if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(String(text));ok=true;}}catch(_){/* clipboard denied */}toast(ok?("Copied "+(label||"text")):"Copy blocked — select the text manually",ok?"ok":"bad");})();}
+function cls(x){return String(x==null?", ":x)}
+function copy(text,label){(async()=>{let ok=false;try{if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(String(text));ok=true;}}catch(_){/* clipboard denied */}toast(ok?("Copied "+(label||"text")):"Copy blocked, select the text manually",ok?"ok":"bad");})();}
 const STATE={summary:null,samples:[],packs:null,tools:null,activity:null,proposal:null,pollMs:2000,timer:null};
 const NAV=[
   ["MONITOR",[["overview","◎","Overview"],["metrics","◈","Metrics"],["traces","⌁","Traces"]]],
@@ -654,13 +654,13 @@ const ui={
     // nav
     $("nav").innerHTML=NAV.map(([g,items])=>
       '<div class="navh">'+g+'</div>'+items.map(([v,ico,label])=>
-        '<div class="nitem" data-v="'+v+'" data-label="'+label+'"><span class="ico">'+ico+'</span>'+label+(v==="tools"?' <span class="badge" id="b-tools">—</span>':v==="catalog"?' <span class="badge" id="b-packs">—</span>':'')+'</div>').join("")
+        '<div class="nitem" data-v="'+v+'" data-label="'+label+'"><span class="ico">'+ico+'</span>'+label+(v==="tools"?' <span class="badge" id="b-tools">, </span>':v==="catalog"?' <span class="badge" id="b-packs">, </span>':'')+'</div>').join("")
     ).join("");
     document.querySelectorAll(".nitem").forEach(n=>n.addEventListener("click",()=>ui.show(n.dataset.v)));
     // prefs swatches
     $("swatches").innerHTML=ACCENTS.map(([c,n])=>'<div class="sw" data-c="'+c+'" title="'+n+'" style="background:'+c+'" onclick="prefs.setAccent(\''+c+'\')"></div>').join("");
     prefs.load();
-    // deep links: ?view=<view>&theme=<dark|light>&q=<query>&run=1 — makes views bookmarkable
+    // deep links: ?view=<view>&theme=<dark|light>&q=<query>&run=1, makes views bookmarkable
     const Q=new URLSearchParams(location.search);
     if(Q.get("theme"))prefs.setTheme(Q.get("theme"),true);
     const want=Q.get("view");
@@ -680,8 +680,8 @@ const ui={
     const r=await api("/api/summary"); if(r.ok){STATE.summary=r.data;} 
     const t=await api("/api/tools"); if(t.ok)STATE.tools=t.data.tools||[];
     const p=await api("/api/packs"); if(p.ok)STATE.packs=p.data.packs||[];
-    if($("b-tools"))$("b-tools").textContent=STATE.tools?STATE.tools.length:"—";
-    if($("b-packs"))$("b-packs").textContent=STATE.packs?STATE.packs.length:"—";
+    if($("b-tools"))$("b-tools").textContent=STATE.tools?STATE.tools.length:", ";
+    if($("b-packs"))$("b-packs").textContent=STATE.packs?STATE.packs.length:", ";
   },
   show(v){
     this.current=v;
@@ -730,14 +730,14 @@ const ui={
     if($("b-packs")&&d.counts&&d.counts.total!=null)$("b-packs").textContent=d.counts.total;
     if($("b-tools")&&d.tools!=null)$("b-tools").textContent=d.tools;
     if($("t-url"))$("t-url").textContent="http://"+d.host+":"+d.port+"/mcp";
-    if($("add-overlay"))$("add-overlay").textContent=(d.paths&&d.paths.overlay)||"—";
-    if($("sp-cpu"))$("sp-cpu").textContent=(this.last("cpu")??d.cpu_pct??"—")+"%";
+    if($("add-overlay"))$("add-overlay").textContent=(d.paths&&d.paths.overlay)||", ";
+    if($("sp-cpu"))$("sp-cpu").textContent=(this.last("cpu")??d.cpu_pct??", ")+"%";
   },
   renderLive(){
     const cpu=this.last("cpu"),rss=this.last("rss"),heap=this.last("heap");
-    if($("sp-cpu"))$("sp-cpu").textContent=(cpu??"—")+"%";
-    if($("ov-cpu-now"))$("ov-cpu-now").textContent=(cpu??"—")+" %";
-    if($("ov-mem-now"))$("ov-mem-now").textContent=(rss??"—")+" MiB";
+    if($("sp-cpu"))$("sp-cpu").textContent=(cpu??", ")+"%";
+    if($("ov-cpu-now"))$("ov-cpu-now").textContent=(cpu??", ")+" %";
+    if($("ov-mem-now"))$("ov-mem-now").textContent=(rss??", ")+" MiB";
     if($("sp-spark"))Charts.spark($("sp-spark"),STATE.samples.map(x=>x.cpu||0),getComputedStyle(document.documentElement).getPropertyValue("--accent").trim());
   },
   drawAll(){
@@ -769,7 +769,7 @@ const ui={
     const cs=getComputedStyle(document.documentElement);
     const acc=cs.getPropertyValue("--accent").trim(), warn=cs.getPropertyValue("--warn").trim(), ok=cs.getPropertyValue("--ok").trim();
     if(!el.dataset.built){
-      const g=(id,label)=>'<div class="gauge"><canvas id="'+id+'"></canvas><div class="gv"><b>—</b><span></span></div><div class="glbl">'+label+'</div></div>';
+      const g=(id,label)=>'<div class="gauge"><canvas id="'+id+'"></canvas><div class="gv"><b>, </b><span></span></div><div class="glbl">'+label+'</div></div>';
       el.innerHTML=g(prefix+"cpu","cpu")+g(prefix+"heap","heap")+g(prefix+"rss","rss");
       el.dataset.built="1";
     }
@@ -794,17 +794,17 @@ const ui={
     const d=STATE.summary||{};const ct=d.counts||{};
     const up=d.uptime_s||0;
     const fmt=up>3600?(up/3600).toFixed(1)+" h":Math.round(up/60)+" m";
-    const k=(k,v,u,cl)=>'<div class="kpi '+(cl||"")+'"><div class="k">'+k+'</div><div class="v">'+(v??"—")+'<span class="u">'+(u||"")+'</span></div></div>';
-    $("ov-kpis").innerHTML=k("status",d.status==="ok"?"healthy":"down","",d.status==="ok"?"ok":"bad")+k("uptime",fmt,"")+k("tools",d.tools??"—","")+k("packs",(ct.total)??"—","")+k("pid",d.pid??"—","")+k("node",(d.node||"—").replace("v",""),"");
+    const k=(k,v,u,cl)=>'<div class="kpi '+(cl||"")+'"><div class="k">'+k+'</div><div class="v">'+(v??", ")+'<span class="u">'+(u||"")+'</span></div></div>';
+    $("ov-kpis").innerHTML=k("status",d.status==="ok"?"healthy":"down","",d.status==="ok"?"ok":"bad")+k("uptime",fmt,"")+k("tools",d.tools??", ","")+k("packs",(ct.total)??", ","")+k("pid",d.pid??", ","")+k("node",(d.node||", ").replace("v",""),"");
   },
   async renderOverviewActivity(){
     if(!STATE.activity){const r=await api("/api/activity");if(r.ok)STATE.activity=r.data;}
     const a=STATE.activity;if(!a)return;
     if($("ov-act-total"))$("ov-act-total").textContent=a.total+" events";
     const max=Math.max(1,...a.hourly.map(h=>h.count));
-    if($("ov-hm"))$("ov-hm").innerHTML=a.hourly.map(h=>'<div class="bar" style="height:'+Math.max(3,(h.count/max)*100)+'%" title="'+h.hour+':00 — '+h.count+'"></div>').join("");
+    if($("ov-hm"))$("ov-hm").innerHTML=a.hourly.map(h=>'<div class="bar" style="height:'+Math.max(3,(h.count/max)*100)+'%" title="'+h.hour+':00, '+h.count+'"></div>').join("");
     const modes=Object.entries(a.byMode||{}).sort((x,y)=>y[1]-x[1]);
-    if($("ov-act-modes"))$("ov-act-modes").innerHTML=modes.length?modes.map(([m,n])=>'<span class="chip accent">'+esc(m)+' · '+n+'</span>').join(""):'<span class="mut">no routing activity yet — try the Playground</span>';
+    if($("ov-act-modes"))$("ov-act-modes").innerHTML=modes.length?modes.map(([m,n])=>'<span class="chip accent">'+esc(m)+' · '+n+'</span>').join(""):'<span class="mut">no routing activity yet, try the Playground</span>';
   }
 };
 
@@ -813,15 +813,15 @@ const metrics={
   renderTable(){
     const d=STATE.summary||{};const disk=d.disk||null;
     $("met-table").innerHTML="<tr><th>item</th><th>value</th></tr>"+
-      "<tr><td>node</td><td>"+esc(d.node||"—")+" · "+esc(d.platform||"—")+" · "+esc(d.arch||"—")+"</td></tr>"+
-      "<tr><td>pid / port</td><td>"+(d.pid??"—")+" · "+esc(d.host||"")+":"+(d.port??"—")+" ("+esc(d.transport||"")+")</td></tr>"+
-      "<tr><td>uptime</td><td>"+(d.uptime_s??"—")+" s</td></tr>"+
-      "<tr><td>heap used / total</td><td>"+(d.heap_mib??"—")+" / "+(d.heap_total_mib??"—")+" MiB</td></tr>"+
-      "<tr><td>external</td><td>"+(d.external_mib??"—")+" MiB</td></tr>"+
-      "<tr><td>disk on source</td><td>"+(disk?esc(disk.used_mib)+" / "+esc(disk.total_mib)+" MiB ("+esc(disk.use_pct)+"), "+esc(disk.free_mib)+" free":"—")+"</td></tr>"+
-      "<tr><td>catalog</td><td class='code'>"+esc(d.paths&&d.paths.catalog||"—")+"</td></tr>"+
-      "<tr><td>overlay</td><td class='code'>"+esc(d.paths&&d.paths.overlay||"—")+"</td></tr>"+
-      "<tr><td>state</td><td class='code'>"+esc(d.paths&&d.paths.state||"—")+"</td></tr>";
+      "<tr><td>node</td><td>"+esc(d.node||", ")+" · "+esc(d.platform||", ")+" · "+esc(d.arch||", ")+"</td></tr>"+
+      "<tr><td>pid / port</td><td>"+(d.pid??", ")+" · "+esc(d.host||"")+":"+(d.port??", ")+" ("+esc(d.transport||"")+")</td></tr>"+
+      "<tr><td>uptime</td><td>"+(d.uptime_s??", ")+" s</td></tr>"+
+      "<tr><td>heap used / total</td><td>"+(d.heap_mib??", ")+" / "+(d.heap_total_mib??", ")+" MiB</td></tr>"+
+      "<tr><td>external</td><td>"+(d.external_mib??", ")+" MiB</td></tr>"+
+      "<tr><td>disk on source</td><td>"+(disk?esc(disk.used_mib)+" / "+esc(disk.total_mib)+" MiB ("+esc(disk.use_pct)+"), "+esc(disk.free_mib)+" free":", ")+"</td></tr>"+
+      "<tr><td>catalog</td><td class='code'>"+esc(d.paths&&d.paths.catalog||", ")+"</td></tr>"+
+      "<tr><td>overlay</td><td class='code'>"+esc(d.paths&&d.paths.overlay||", ")+"</td></tr>"+
+      "<tr><td>state</td><td class='code'>"+esc(d.paths&&d.paths.state||", ")+"</td></tr>";
   }
 };
 
@@ -848,11 +848,11 @@ const playground={
         '<div class="arrow">→</div>'+
         '<div class="stage" style="flex:0 0 auto"><div class="sl">mode</div><span class="modebadge '+mode+'">'+esc(mode)+'</span></div>'+
         '<div class="arrow">→</div>'+
-        '<div class="stage"><div class="sl">workflow</div><span class="chip accent">'+esc(r.workflow||"—")+'</span></div>'+
+        '<div class="stage"><div class="sl">workflow</div><span class="chip accent">'+esc(r.workflow||", ")+'</span></div>'+
         '<div class="arrow">→</div>'+
-        '<div class="stage"><div class="sl">agents</div>'+(agents.length?agents.map(x=>'<span class="chip violet">'+esc(x)+'</span>').join(""):'<span class="mut">—</span>')+'</div>'+
+        '<div class="stage"><div class="sl">agents</div>'+(agents.length?agents.map(x=>'<span class="chip violet">'+esc(x)+'</span>').join(""):'<span class="mut">, </span>')+'</div>'+
         '<div class="arrow">→</div>'+
-        '<div class="stage"><div class="sl">skills</div>'+(skills.length?skills.map(x=>'<span class="chip">'+esc(x)+'</span>').join(""):'<span class="mut">—</span>')+'</div>'+
+        '<div class="stage"><div class="sl">skills</div>'+(skills.length?skills.map(x=>'<span class="chip">'+esc(x)+'</span>').join(""):'<span class="mut">, </span>')+'</div>'+
       '</div>'+
       '<div class="msg" style="margin-top:14px"><b>next:</b> '+esc(r.next||"answer with evidence-claims")+
       (a&&a.suggested&&a.suggested.length?'<br><b>suggested packs:</b> '+a.suggested.slice(0,8).map(x=>'<span class="chip">'+esc(x)+'</span>').join(""):"")+'</div>';
@@ -892,7 +892,7 @@ const evolve={
       '<div style="display:flex;gap:9px;margin:14px 0"><button class="btn acc" onclick="evolve.apply()">✓ Apply to overlay</button>'+
       '<button class="btn" onclick="copy(STATE.proposal.body,\'body\')">copy body</button></div>'+
       '<pre class="body">'+esc(d.body)+'</pre>';
-    toast("Proposal ready — review before applying");
+    toast("Proposal ready, review before applying");
   },
   async apply(){
     const d=STATE.proposal;if(!d)return;
@@ -930,7 +930,7 @@ const catalog={
     const dis=STATE.summary&&STATE.summary.disabled||[];
     const off=dis.indexOf(name)>=0||dis.indexOf(kind+":"+name)>=0;
     const body=r.data.body||"";
-    modal.open(kind+" — "+name, r.data.path||"",
+    modal.open(kind+", "+name, r.data.path||"",
       '<pre class="body">'+esc(body)+'</pre>',
       '<button class="btn '+(off?"acc":"dng")+'" onclick="catalog.toggle(\''+(off?'enable':'disable')+'\',\''+esc(name).replace(/'/g,"")+'\')">'+(off?"enable":"disable")+'</button>'+
       '<button class="btn" onclick="catalog.clone(\''+esc(kind)+'\',\''+esc(name).replace(/'/g,"")+'\')">clone → create</button>'+
@@ -976,7 +976,7 @@ const creator={
     if(!name||!body){res.innerHTML='<div class="msg bad">name and body are required</div>';return;}
     const r=await api("/api/action",{method:"POST",body:JSON.stringify({action:"pack_add",args:{kind:kind,name:name,description:desc,body:body}})});
     const ok=r.ok&&!(r.data&&r.data.ok===false);
-    res.innerHTML='<div class="msg '+(ok?"ok":"bad")+'">'+(ok?"✓ created "+esc(name)+" ("+esc(kind)+") — live in overlay":'✗ failed: '+esc((r.data&&r.data.result)||r.status))+'</div>';
+    res.innerHTML='<div class="msg '+(ok?"ok":"bad")+'">'+(ok?"✓ created "+esc(name)+" ("+esc(kind)+"), live in overlay":'✗ failed: '+esc((r.data&&r.data.result)||r.status))+'</div>';
     if(ok){toast("Pack created","ok");STATE.packs=null;ui.bootstrap();$("a-name").value="";$("a-desc").value="";$("a-body").value="";this.count();}
   },
   clear(){$("a-name").value="";$("a-desc").value="";$("a-body").value="";$("add-result").innerHTML="";this.count();}
@@ -990,7 +990,7 @@ const tools={
     const list=STATE.tools.filter(t=>t.name.toLowerCase().includes(f)||t.description.toLowerCase().includes(f));
     $("tools-kpi").innerHTML='<div class="kpi ok"><div class="k">total tools</div><div class="v">'+STATE.tools.length+'</div></div><div class="kpi"><div class="k">showing</div><div class="v">'+list.length+'</div></div>';
     $("tools-grid").innerHTML=list.map(t=>'<div class="toolcard" onclick="copy(\''+t.name+'\',\''+t.name+'\')"><b><span class="idx">'+t.index+'</span>'+esc(t.name)+'</b><p>'+esc(t.description)+'</p></div>').join("")||'<div class="mut">no tools match</div>';
-    if($("t-url"))$("t-url").textContent=STATE.summary?"http://"+STATE.summary.host+":"+STATE.summary.port+"/mcp":"—";
+    if($("t-url"))$("t-url").textContent=STATE.summary?"http://"+STATE.summary.host+":"+STATE.summary.port+"/mcp":", ";
   }
 };
 
@@ -998,7 +998,7 @@ const tools={
 const clients={
   async render(){
     const r=await api("/api/clients"); if(!r.ok)return;
-    $("cl-url").textContent=r.data.url||"—";
+    $("cl-url").textContent=r.data.url||", ";
     $("cl-stdio").textContent="node "+((r.data.stdio||["server.mjs"]).join(" "));
     const cs=r.data.clients||[];
     $("clients-table").innerHTML="<tr><th>client</th><th>config file</th><th>registered</th><th></th></tr>"+
@@ -1029,12 +1029,12 @@ const traces={
     const tmax=tl.length?tl[0][1]:1;
     $("tr-tools").innerHTML=tl.length?tl.map(([t,n])=>'<div style="display:flex;align-items:center;gap:9px;font-size:.8rem;margin:6px 0"><span class="code" style="min-width:150px">'+esc(t)+'</span><div style="flex:1;height:6px;background:var(--input);border-radius:99px;overflow:hidden"><div style="height:100%;width:'+(n/tmax*100)+'%;background:var(--accent)"></div></div><span class="mut">'+n+'</span></div>').join(""):'<span class="mut">no tool calls yet</span>';
     const hmax=Math.max(1,...a.hourly.map(h=>h.count));
-    $("tr-hm").innerHTML=a.hourly.map(h=>'<div class="bar" style="height:'+Math.max(3,(h.count/hmax)*100)+'%" title="'+h.hour+':00 — '+h.count+'"></div>').join("");
+    $("tr-hm").innerHTML=a.hourly.map(h=>'<div class="bar" style="height:'+Math.max(3,(h.count/hmax)*100)+'%" title="'+h.hour+':00, '+h.count+'"></div>').join("");
     $("tr-timeline").innerHTML=(a.recent||[]).slice().reverse().map(e=>{
       const t=(e.ts||"").slice(11,19); const label=e.tool||"event"; const extra=e.mode?(" · "+e.mode):(e.outcome?(" · "+e.outcome):"");
       const col=(modeColors[e.mode]||"var(--accent)");
       return '<div class="tl-item"><span class="dot" style="background:'+col+'"></span><span class="tt">'+esc(t)+'</span><span>'+esc(label)+'</span><span class="mut" style="font-size:.75rem">'+esc(extra)+'</span></div>';
-    }).join("")||'<div class="mut" style="padding:10px">no traces yet — route a request in the Playground</div>';
+    }).join("")||'<div class="mut" style="padding:10px">no traces yet, route a request in the Playground</div>';
   },
   async clear(){await api("/api/action",{method:"POST",body:JSON.stringify({action:"trace_clear",args:{}})});toast("Traces cleared","ok");STATE.activity=null;this.refresh();}
 };
@@ -1045,11 +1045,11 @@ const doctor={
     const res=await Promise.all([api("/api/summary"),api("/api/clients"),api("/api/git")]);
     const d=res[0].ok?res[0].data:{},cl=res[1].ok?(res[1].data.clients||[]):[],gi=res[2].ok?res[2].data:{};
     const checks=[];
-    checks.push(["node runtime",true,d.node||"—"]);
-    checks.push(["server process",d.status==="ok","pid "+(d.pid??"—")+" · uptime "+(d.uptime_s??"—")+"s"]);
+    checks.push(["node runtime",true,d.node||", "]);
+    checks.push(["server process",d.status==="ok","pid "+(d.pid??", ")+" · uptime "+(d.uptime_s??", ")+"s"]);
     checks.push(["catalog",((d.counts||{}).skills||0)>=16,((d.counts||{}).skills||0)+" skills · "+((d.counts||{}).agents||0)+" agents"]);
     checks.push(["port listening",!!d.port,(d.host||"?")+":"+(d.port||"?")+" ("+(d.transport||"?")+")"]);
-    checks.push(["overlay",!!(d.paths&&d.paths.overlay),(d.paths&&d.paths.overlay)||"—"]);
+    checks.push(["overlay",!!(d.paths&&d.paths.overlay),(d.paths&&d.paths.overlay)||", "]);
     checks.push(["git checkout",!!gi.repo,gi.repo?gi.branch+" @ "+gi.sha+(gi.dirty?" · "+gi.changed+" changed":" · clean"):"not a git checkout"]);
     checks.push(["disk",!!d.disk,d.disk?d.disk.free_mib+" MiB free ("+d.disk.use_pct+" used)":"n/a"]);
     checks.push(["external MCP clients",cl.some(c=>c.registered),cl.filter(c=>c.registered).length+" of "+cl.length+" registered"]);
@@ -1068,17 +1068,17 @@ const updater={
   async renderGit(){
     const r=await api("/api/git");if(!r.ok)return;const g=r.data;
     const k=(a,b)=>'<div class="kpi"><div class="k">'+a+'</div><div class="v" style="font-size:1rem">'+esc(b)+'</div></div>';
-    $("git-kpis").innerHTML=g.repo?k("branch",g.branch)+k("head",g.sha)+k("status",g.dirty?g.changed+" files changed":"clean")+k("vs upstream",g.ahead!=null?"up "+g.ahead+" / down "+(g.behind==null?"?":g.behind):"no upstream")+k("remote",(g.remote||"—").replace(/^https?:\/\//,"").slice(0,34)):k("git","not a checkout");
+    $("git-kpis").innerHTML=g.repo?k("branch",g.branch)+k("head",g.sha)+k("status",g.dirty?g.changed+" files changed":"clean")+k("vs upstream",g.ahead!=null?"up "+g.ahead+" / down "+(g.behind==null?"?":g.behind):"no upstream")+k("remote",(g.remote||", ").replace(/^https?:\/\//,"").slice(0,34)):k("git","not a checkout");
   },
   async gitPull(){
     $("upd-result").innerHTML='<div class="msg">pulling and restarting…</div>';
     const r=await api("/api/action",{method:"POST",body:JSON.stringify({action:"git_update",args:{}})});
     const ok=r.ok&&r.data&&r.data.ok!==false;
-    $("upd-result").innerHTML='<div class="msg '+(ok?"ok":"bad")+'">'+(ok?"✓ pulled — server restarting; reconnecting…":"✗ "+esc((r.data&&r.data.result)||"update failed"))+'</div>';
+    $("upd-result").innerHTML='<div class="msg '+(ok?"ok":"bad")+'">'+(ok?"✓ pulled, server restarting; reconnecting…":"✗ "+esc((r.data&&r.data.result)||"update failed"))+'</div>';
     setTimeout(()=>{ui.startPolling();updater.renderGit();},4000);
   },
   async restart(){await api("/api/action",{method:"POST",body:JSON.stringify({action:"server_restart",args:{}})});$("upd-result").innerHTML='<div class="msg">restarting…</div>';setTimeout(()=>ui.startPolling(),4000);},
-  async stop(){await api("/api/action",{method:"POST",body:JSON.stringify({action:"server_stop",args:{}})});$("upd-result").innerHTML='<div class="msg bad">server stopped — restart with <span class="code">skeinlet start</span></div>';}
+  async stop(){await api("/api/action",{method:"POST",body:JSON.stringify({action:"server_stop",args:{}})});$("upd-result").innerHTML='<div class="msg bad">server stopped, restart with <span class="code">skeinlet start</span></div>';}
 };
 
 /* ============================ views: config ============================ */
@@ -1086,7 +1086,7 @@ const config={
   async render(){
     const r=await api("/api/summary");if(!r.ok)return;const d=r.data,p=d.paths||{};
     const rows=[["version",d.version],["node",d.node+" · "+d.platform+" · "+d.arch],["pid",d.pid],["listen",d.host+":"+d.port+" ("+d.transport+")"],["catalog",p.catalog],["overlay",p.overlay],["state",p.state],["source",p.source],["home",p.home],["tools exposed",d.tools],["disabled packs",(d.disabled||[]).join(", ")||"(none)"]];
-    $("cfg-table").innerHTML="<tr><th>key</th><th>value</th></tr>"+rows.map(rw=>"<tr><td class='mut' style='text-transform:uppercase;font-size:.7rem;letter-spacing:.5px'>"+esc(rw[0])+"</td><td class='code'>"+esc(rw[1]==null?"—":rw[1])+"</td></tr>").join("");
+    $("cfg-table").innerHTML="<tr><th>key</th><th>value</th></tr>"+rows.map(rw=>"<tr><td class='mut' style='text-transform:uppercase;font-size:.7rem;letter-spacing:.5px'>"+esc(rw[0])+"</td><td class='code'>"+esc(rw[1]==null?", ":rw[1])+"</td></tr>").join("");
   }
 };
 

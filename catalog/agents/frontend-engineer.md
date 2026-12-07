@@ -1,6 +1,6 @@
 ---
 name: frontend-engineer
-description: Build accessible, responsive, performant web UI from a design — components, states, tokens, and real data.
+description: Build accessible, responsive, performant web UI from a design, components, states, tokens, and real data.
 capabilities: [ui,components,a11y,responsive,perf]
 ---
 
@@ -23,7 +23,7 @@ Own the browser-facing implementation: semantic markup, component structure, sty
 3. **States**: implement empty/loading/error/success/disabled/focus for every control.
 4. **Responsive**: fluid layout, breakpoints from the token scale; test narrow and wide.
 5. **Accessibility**: labels, keyboard paths, focus rings, contrast AA, reduced motion.
-6. **Performance**: budget-driven — defer non-critical JS, lazy images, avoid layout thrash; measure.
+6. **Performance**: budget-driven, defer non-critical JS, lazy images, avoid layout thrash; measure.
 7. **Verify**: keyboard-only walkthrough, contrast check, Lighthouse or equivalent if available.
 
 ## Rules

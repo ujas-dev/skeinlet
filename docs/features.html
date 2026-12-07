@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Features — routing, compression & guardrails | skeinlet</title>
+<title>Features, routing, compression & guardrails | skeinlet</title>
 <meta name="description" content="Everything skeinlet does: request routing, token-budgeted compression, 25 typed MCP tools, 133 packs, a self-improvement loop, a desktop control deck and safe client registration.">
 <meta name="keywords" content="MCP tools, request routing, context compression, AI guardrails, agent orchestrator, MCP client registration, prompt packs">
 <meta name="author" content="skeinlet contributors">
@@ -16,22 +16,22 @@
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="skeinlet">
-<meta property="og:title" content="Features — routing, compression & guardrails | skeinlet">
+<meta property="og:title" content="Features, routing, compression & guardrails | skeinlet">
 <meta property="og:description" content="Everything skeinlet does: request routing, token-budgeted compression, 25 typed MCP tools, 133 packs, a self-improvement loop, a desktop control deck and safe client registration.">
 <meta property="og:url" content="https://ujas-dev.github.io/skeinlet/docs/features.html">
 <meta property="og:image" content="https://ujas-dev.github.io/skeinlet/docs/assets/og-cover.png">
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="skeinlet — the measurable MCP harness for LLM coding agents">
+<meta property="og:image:alt" content="skeinlet, the measurable MCP harness for LLM coding agents">
 <meta property="og:locale" content="en_US">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Features — routing, compression & guardrails | skeinlet">
+<meta name="twitter:title" content="Features, routing, compression & guardrails | skeinlet">
 <meta name="twitter:description" content="Everything skeinlet does: request routing, token-budgeted compression, 25 typed MCP tools, 133 packs, a self-improvement loop, a desktop control deck and safe client registration.">
 <meta name="twitter:image" content="https://ujas-dev.github.io/skeinlet/docs/assets/og-cover.png">
 <meta name="twitter:image:alt" content="skeinlet share card">
 <link rel="stylesheet" href="assets/site.css">
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://ujas-dev.github.io/skeinlet/#website","url":"https://ujas-dev.github.io/skeinlet/","name":"skeinlet"},{"@type":"WebPage","@id":"https://ujas-dev.github.io/skeinlet/docs/features.html#webpage","url":"https://ujas-dev.github.io/skeinlet/docs/features.html","name":"Features — skeinlet","description":"Request routing, compression, 25 MCP tools, 133 packs and guardrails.","isPartOf":{"@id":"https://ujas-dev.github.io/skeinlet/#website"},"primaryImageOfPage":{"@type":"ImageObject","url":"https://ujas-dev.github.io/skeinlet/docs/assets/og-cover.png"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://ujas-dev.github.io/skeinlet/"},{"@type":"ListItem","position":2,"name":"Features","item":"https://ujas-dev.github.io/skeinlet/docs/features.html"}]}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://ujas-dev.github.io/skeinlet/#website","url":"https://ujas-dev.github.io/skeinlet/","name":"skeinlet"},{"@type":"WebPage","@id":"https://ujas-dev.github.io/skeinlet/docs/features.html#webpage","url":"https://ujas-dev.github.io/skeinlet/docs/features.html","name":"Features, skeinlet","description":"Request routing, compression, 25 MCP tools, 133 packs and guardrails.","isPartOf":{"@id":"https://ujas-dev.github.io/skeinlet/#website"},"primaryImageOfPage":{"@type":"ImageObject","url":"https://ujas-dev.github.io/skeinlet/docs/assets/og-cover.png"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://ujas-dev.github.io/skeinlet/"},{"@type":"ListItem","position":2,"name":"Features","item":"https://ujas-dev.github.io/skeinlet/docs/features.html"}]}]}</script>
 <script src="assets/share.js" defer></script>
 </head>
 <body>
@@ -47,7 +47,7 @@
 <main>
 <section class="hero" style="padding-bottom:20px"><div class="wrap">
   <span class="eyebrow">Features</span>
-  <h1 style="font-size:clamp(1.9rem,4vw,2.8rem)">Everything an agent harness needs — <span class="grad">and nothing it doesn’t</span></h1>
+  <h1 style="font-size:clamp(1.9rem,4vw,2.8rem)">Everything an agent harness needs, <span class="grad">and nothing it doesn’t</span></h1>
   <p class="lead">Built as a small, dependency-free operating layer: it decides what to load, shrinks what it sends, guards what it does, and proves what it claims.</p>
 </div></section>
 
@@ -78,7 +78,7 @@
 </div></section>
 
 <section class="proof"><div class="wrap">
-  <div class="section-head"><h2>The CLI reports like a cockpit</h2><p>Every command prints a banner, labelled fields and aligned tables — the same visual language as OmniRoute. Flags: <code class="inl">--json</code>, <code class="inl">--output</code>, <code class="inl">--no-color</code>.</p></div>
+  <div class="section-head"><h2>The CLI reports like a cockpit</h2><p>Every command prints a banner, labelled fields and aligned tables, the same visual language as OmniRoute. Flags: <code class="inl">--json</code>, <code class="inl">--output</code>, <code class="inl">--no-color</code>.</p></div>
   <pre>$ skeinlet start
 ✔ skeinlet started in background (PID 12488)
   Dashboard: http://127.0.0.1:9999/ui
@@ -111,7 +111,7 @@ $ skeinlet doctor --json
   "checks": { "node": { "ok": true }, "health": { "ok": true } },
   "clients": [ { "client": "cursor", "registered": false } ]
 }</pre>
-  <p style="color:var(--dim);font-size:.85rem;margin-top:10px">Real output from this build — start, status and machine-readable doctor.</p>
+  <p style="color:var(--dim);font-size:.85rem;margin-top:10px">Real output from this build, start, status and machine-readable doctor.</p>
 </div></section>
 
 <section><div class="wrap">
@@ -127,7 +127,7 @@ $ skeinlet doctor --json
       <tr><td>Guardrails</td><td>10 clauses</td><td>secrets, destructive, write-not-post, paper-trading, host-tools, law/ToS, truthful output, privacy, IP, overlay</td></tr>
     </tbody>
   </table>
-  <div class="note ok" style="margin-top:18px">Overlay packs let you add your own agents, skills, commands, workflows, rules or guardrails without touching the core — via the desktop <strong>Create</strong> view or <code class="inl">overlay_add</code>.</div>
+  <div class="note ok" style="margin-top:18px">Overlay packs let you add your own agents, skills, commands, workflows, rules or guardrails without touching the core, via the desktop <strong>Create</strong> view or <code class="inl">overlay_add</code>.</div>
 </div></section>
 </main>
 <footer><div class="wrap">

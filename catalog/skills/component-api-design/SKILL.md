@@ -1,6 +1,6 @@
 ---
 name: component-api-design
-description: Design clean, composable component APIs — props, slots/children, states, and defaults that are hard to misuse.
+description: Design clean, composable component APIs, props, slots/children, states, and defaults that are hard to misuse.
 ---
 
 # Component Api Design

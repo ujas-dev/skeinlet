@@ -1,6 +1,6 @@
 ---
 name: api-design
-description: Design HTTP/RPC APIs — resources, methods, status codes, pagination, errors, and versioning.
+description: Design HTTP/RPC APIs, resources, methods, status codes, pagination, errors, and versioning.
 ---
 
 # Api Design

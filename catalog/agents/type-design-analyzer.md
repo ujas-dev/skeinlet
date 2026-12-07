@@ -1,6 +1,6 @@
 ---
 name: type-design-analyzer
-description: Use when reviewing type/interface design — invariants, illegal states, nullability, and encapsulation. Not for runtime logic bugs.
+description: Use when reviewing type/interface design, invariants, illegal states, nullability, and encapsulation. Not for runtime logic bugs.
 capabilities: [types,invariants,encapsulation,nullability]
 ---
 
@@ -31,7 +31,7 @@ Types are documentation the compiler enforces; weak types push errors to runtime
 ## Output contract
 findings[] (location, issue, precise type), verdict.
 
-## Red flags — stop and reconsider
+## Red flags, stop and reconsider
 - any/as to silence the compiler.
 - Booleans encoding multi-state.
 - Optional fields that are always required.

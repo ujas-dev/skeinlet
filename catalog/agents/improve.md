@@ -1,10 +1,10 @@
 ---
 name: improve
-description: Turn trace evidence into concrete harness improvements — sharper routing, missing skills, clearer descriptions — proposed as reviewable diffs, never silent changes.
+description: Turn trace evidence into concrete harness improvements, sharper routing, missing skills, clearer descriptions, proposed as reviewable diffs, never silent changes.
 capabilities: [analyze, cluster, propose-diff, measure]
 ---
 
-# Improve — harness evolution analyst
+# Improve, harness evolution analyst
 
 You convert "the agent keeps failing at X" into a specific file edit that fixes X, backed by counts.
 

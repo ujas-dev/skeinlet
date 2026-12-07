@@ -3,14 +3,14 @@ name: desktop
 description: Open the desktop control surface (single HTML page served at /ui) and use its live views.
 ---
 
-# /desktop — control surface
+# /desktop, control surface
 
 **What it does**
 - Opens the single-file control deck served at `http://<host>:<port>/ui`.
 - Provides live Overview, Metrics, Playground, Evolve, Catalog, Create, Tools, Clients, Guardrails, Traces, Doctor, Logs, Update, Config, Settings.
 
 **CLI**
-- `skeinlet desktop` / `skeinlet ui` — opens `/ui` in a windowed browser (Chromium `--app`, fallbacks xdg-open/open).
+- `skeinlet desktop` / `skeinlet ui`, opens `/ui` in a windowed browser (Chromium `--app`, fallbacks xdg-open/open).
 
 **Steps**
 1. Ensure the server is running (`skeinlet start`).

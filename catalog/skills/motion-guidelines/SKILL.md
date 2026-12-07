@@ -1,6 +1,6 @@
 ---
 name: motion-guidelines
-description: Define purposeful motion — durations, easing, choreography, and a reduced-motion fallback.
+description: Define purposeful motion, durations, easing, choreography, and a reduced-motion fallback.
 ---
 
 # Motion Guidelines

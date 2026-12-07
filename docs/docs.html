@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Docs — install, 25 MCP tools, architecture & packs | skeinlet</title>
+<title>Docs, install, 25 MCP tools, architecture & packs | skeinlet</title>
 <meta name="description" content="Install skeinlet, connect Claude Code, Cursor, Codex, Hermes or OpenCode, reference all 25 MCP tools, learn the architecture, packs and overlay, configuration and troubleshooting.">
 <meta name="keywords" content="MCP server install, Model Context Protocol tutorial, skeinlet docs, MCP tools reference, overlay packs, MCP client setup">
 <meta name="author" content="skeinlet contributors">
@@ -16,22 +16,22 @@
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="skeinlet">
-<meta property="og:title" content="Docs — install, 25 MCP tools, architecture & packs | skeinlet">
+<meta property="og:title" content="Docs, install, 25 MCP tools, architecture & packs | skeinlet">
 <meta property="og:description" content="Install skeinlet, connect Claude Code, Cursor, Codex, Hermes or OpenCode, reference all 25 MCP tools, learn the architecture, packs and overlay, configuration and troubleshooting.">
 <meta property="og:url" content="https://ujas-dev.github.io/skeinlet/docs/docs.html">
 <meta property="og:image" content="https://ujas-dev.github.io/skeinlet/docs/assets/og-cover.png">
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="skeinlet — the measurable MCP harness for LLM coding agents">
+<meta property="og:image:alt" content="skeinlet, the measurable MCP harness for LLM coding agents">
 <meta property="og:locale" content="en_US">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Docs — install, 25 MCP tools, architecture & packs | skeinlet">
+<meta name="twitter:title" content="Docs, install, 25 MCP tools, architecture & packs | skeinlet">
 <meta name="twitter:description" content="Install skeinlet, connect Claude Code, Cursor, Codex, Hermes or OpenCode, reference all 25 MCP tools, learn the architecture, packs and overlay, configuration and troubleshooting.">
 <meta name="twitter:image" content="https://ujas-dev.github.io/skeinlet/docs/assets/og-cover.png">
 <meta name="twitter:image:alt" content="skeinlet share card">
 <link rel="stylesheet" href="assets/site.css">
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://ujas-dev.github.io/skeinlet/#website","url":"https://ujas-dev.github.io/skeinlet/","name":"skeinlet"},{"@type":"WebPage","@id":"https://ujas-dev.github.io/skeinlet/docs/docs.html#webpage","url":"https://ujas-dev.github.io/skeinlet/docs/docs.html","name":"Docs — skeinlet","description":"Install, tools, architecture, packs/overlay and configuration.","isPartOf":{"@id":"https://ujas-dev.github.io/skeinlet/#website"},"primaryImageOfPage":{"@type":"ImageObject","url":"https://ujas-dev.github.io/skeinlet/docs/assets/og-cover.png"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://ujas-dev.github.io/skeinlet/"},{"@type":"ListItem","position":2,"name":"Docs","item":"https://ujas-dev.github.io/skeinlet/docs/docs.html"}]}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://ujas-dev.github.io/skeinlet/#website","url":"https://ujas-dev.github.io/skeinlet/","name":"skeinlet"},{"@type":"WebPage","@id":"https://ujas-dev.github.io/skeinlet/docs/docs.html#webpage","url":"https://ujas-dev.github.io/skeinlet/docs/docs.html","name":"Docs, skeinlet","description":"Install, tools, architecture, packs/overlay and configuration.","isPartOf":{"@id":"https://ujas-dev.github.io/skeinlet/#website"},"primaryImageOfPage":{"@type":"ImageObject","url":"https://ujas-dev.github.io/skeinlet/docs/assets/og-cover.png"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://ujas-dev.github.io/skeinlet/"},{"@type":"ListItem","position":2,"name":"Docs","item":"https://ujas-dev.github.io/skeinlet/docs/docs.html"}]}]}</script>
 <script src="assets/share.js" defer></script>
 </head>
 <body>
@@ -55,9 +55,9 @@
 
 <h2 id="requirements">Requirements</h2>
 <ul>
-  <li><strong>Node.js 20+</strong> (tested on Node 26). No npm packages — the server is Node stdlib only.</li>
+  <li><strong>Node.js 20+</strong> (tested on Node 26). No npm packages, the server is Node stdlib only.</li>
   <li>A local machine; the server binds <code class="inl">127.0.0.1</code> by default.</li>
-  <li>Optional host tools for certain skills (ffmpeg, Blender, Chromium, Whisper, rembg) — used only if present.</li>
+  <li>Optional host tools for certain skills (ffmpeg, Blender, Chromium, Whisper, rembg), used only if present.</li>
 </ul>
 
 <h2 id="install">Install &amp; run</h2>
@@ -126,7 +126,7 @@ ui/index.html     single-file control deck (no external assets)
 benchmarks/       routing-accuracy + token-savings harness
 catalog/scripts/  validate-packs, scan-secrets, check-host-tools</pre>
 
-<h2 id="packs">Packs &amp; overlay — explained</h2>
+<h2 id="packs">Packs &amp; overlay, explained</h2>
 <p><strong>A pack is one small Markdown file that teaches the agent one reusable behaviour.</strong> The core ships 133 of them; you can add your own without touching the core. That is the whole idea.</p>
 <table>
   <thead><tr><th>Kind</th><th>What it is</th><th>Example</th><th>Core → overlay path</th></tr></thead>
@@ -141,7 +141,7 @@ catalog/scripts/  validate-packs, scan-secrets, check-host-tools</pre>
 </table>
 
 <h3>Why “index first, body later” matters</h3>
-<p>Loading all 133 packs costs ~34,800 tokens. The server instead lists every pack as <em>name + one-line description</em> (~1,170 tokens), and only fetches a full body when a workflow step actually needs it. <code class="inl">compress_context</code> ranks that index against your request and trims it to the budget you set. That is where the token savings come from — not from deleting content.</p>
+<p>Loading all 133 packs costs ~34,800 tokens. The server instead lists every pack as <em>name + one-line description</em> (~1,170 tokens), and only fetches a full body when a workflow step actually needs it. <code class="inl">compress_context</code> ranks that index against your request and trims it to the budget you set. That is where the token savings come from, not from deleting content.</p>
 
 <h3>What “overlay” means (the part people miss)</h3>
 <p>Think of the core catalog as a read-only app and the <strong>overlay</strong> as your personal plugin folder. Your packs live in <code class="inl">~/.skeinlet/overlay</code>, are merged with the core at load time, and are tagged <code class="inl">source: overlay</code> wherever packs are listed. Core updates never overwrite them; deletes are reversible; and an overlay pack <strong>cannot weaken the guardrail charter</strong>.</p>
@@ -153,7 +153,7 @@ catalog/scripts/  validate-packs, scan-secrets, check-host-tools</pre>
   "name": "release-checklist",
   "body": "---\nname: release-checklist\ndescription: Gate a release on tests, secrets and changelog.\n---\n\n1. Run the full test suite.\n2. Scan for secrets.\n3. Update CHANGELOG.\n4. Tag only when all pass."
 }</pre>
-<p>It lands at <code class="inl">~/.skeinlet/overlay/skills/release-checklist/SKILL.md</code>, appears immediately in <strong>Catalog</strong> and in <code class="inl">search_catalog</code> with <code class="inl">source: overlay</code> — no restart. Disable it any time with <code class="inl">pack_disable</code> (disabled packs are hidden from listings, not deleted).</p>
+<p>It lands at <code class="inl">~/.skeinlet/overlay/skills/release-checklist/SKILL.md</code>, appears immediately in <strong>Catalog</strong> and in <code class="inl">search_catalog</code> with <code class="inl">source: overlay</code>, no restart. Disable it any time with <code class="inl">pack_disable</code> (disabled packs are hidden from listings, not deleted).</p>
 <div class="note">Rule of thumb: <strong>core = shared, read-only</strong> · <strong>overlay = yours, editable, safe to keep</strong>. If you find yourself editing <code class="inl">catalog/</code>, you want the overlay instead.</div>
 
 <h2 id="config">Configuration</h2>
@@ -165,8 +165,8 @@ catalog/scripts/  validate-packs, scan-secrets, check-host-tools</pre>
     <tr><td><code class="inl">CATALOG_DIR</code></td><td>./catalog</td><td>Core pack directory</td></tr>
     <tr><td><code class="inl">OVERLAY_DIR</code></td><td>~/.skeinlet/overlay</td><td>User packs</td></tr>
     <tr><td><code class="inl">STATE_DIR</code></td><td>~/.skeinlet/state</td><td>Traces/state</td></tr>
-    <tr><td><code class="inl">DISABLED_PACKS</code></td><td>—</td><td>Persist disabled pack names</td></tr>
-    <tr><td><code class="inl">SKEINLET_TOKEN</code></td><td>—</td><td>Require a bearer token from non-loopback clients</td></tr>
+    <tr><td><code class="inl">DISABLED_PACKS</code></td><td>, </td><td>Persist disabled pack names</td></tr>
+    <tr><td><code class="inl">SKEINLET_TOKEN</code></td><td>, </td><td>Require a bearer token from non-loopback clients</td></tr>
   </tbody>
 </table>
 <p>HTTP routes: <code class="inl">POST /mcp</code>, <code class="inl">GET /health</code>, <code class="inl">GET /ui</code>, and <code class="inl">GET /api/*</code> (summary, metrics, tools, packs, pack, clients, guardrails, git, logs, traces, activity) plus <code class="inl">POST /api/action</code>.</p>
@@ -182,7 +182,7 @@ node benchmarks/run.mjs                    <span class="c"># routing accuracy + 
   <li><strong>Port in use:</strong> set <code class="inl">PORT=9998</code> (666 is often taken; 9999 is the default).</li>
   <li><strong>UI stuck on “connecting…”:</strong> it self-heals now, but confirm the server is up with <code class="inl">curl 127.0.0.1:9999/health</code>.</li>
   <li><strong>Client can’t connect:</strong> verify <code class="inl">/mcp</code> responds and the client config points at the right port.</li>
-  <li><strong>Cross-origin errors:</strong> expected — CORS is same-origin only; use the local UI or a client, not a foreign website.</li>
+  <li><strong>Cross-origin errors:</strong> expected, CORS is same-origin only; use the local UI or a client, not a foreign website.</li>
 </ul>
 
 <div class="note ok" style="margin-top:22px">Prefer a guided tour? Open the desktop deck (<code class="inl">skeinlet desktop</code>) and use the <strong>Playground</strong> to route a request, then <strong>Evolve</strong> to see a proposal from traces.</div>

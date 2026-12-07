@@ -1,4 +1,4 @@
-# Clean-room record — tiny edition (research phase)
+# Clean-room record, tiny edition (research phase)
 
 **Date:** 2026-12-05  
 **Branch:** `tiny/clean-room`  

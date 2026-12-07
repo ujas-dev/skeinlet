@@ -1,6 +1,6 @@
 ---
 name: performance-optimizer
-description: Use when code or UI is slow or resource-heavy — profile, find the bottleneck, and optimize with measured before/after. Not for speculative micro-optimization.
+description: Use when code or UI is slow or resource-heavy, profile, find the bottleneck, and optimize with measured before/after. Not for speculative micro-optimization.
 capabilities: [profiling,bottleneck,bundle,memory,latency]
 ---
 
@@ -32,7 +32,7 @@ Optimizing without measurement wastes effort. A gap smaller than run-to-run vari
 ## Output contract
 baseline, bottleneck (with evidence), change, after, variance, verdict.
 
-## Red flags — stop and reconsider
+## Red flags, stop and reconsider
 - Faster without numbers.
 - Caching that hides a correctness bug.
 - Premature optimization of cold paths.

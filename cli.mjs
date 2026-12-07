@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * skeinlet CLI — full native command set.
+ * skeinlet CLI, full native command set.
  * Zero npm. Node stdlib only.
  * Presentation matches OmniRoute: banner, cyan headings, ✔/✖/⚠, grid tables.
  */
@@ -198,12 +198,12 @@ async function status(o) {
   const h = health.ok ? health.body : {};
   const m = metrics.ok ? metrics.body : {};
   ui.table([
-    { k: "PID", v: running ? String(pid) : "—" },
+    { k: "PID", v: running ? String(pid) : ", " },
     { k: "MCP", v: `${baseUrl(r)}/mcp` },
     { k: "Dashboard", v: `${baseUrl(r)}/ui` },
     { k: "Health", v: health.ok ? "ok" : "unreachable" },
-    { k: "Uptime", v: m.uptime_s != null ? `${m.uptime_s}s` : "—" },
-    { k: "Memory", v: m.rss_mib != null ? `${m.rss_mib} MiB RSS · ${m.heap_mib ?? "?"} MiB heap` : "—" },
+    { k: "Uptime", v: m.uptime_s != null ? `${m.uptime_s}s` : ", " },
+    { k: "Memory", v: m.rss_mib != null ? `${m.rss_mib} MiB RSS · ${m.heap_mib ?? "?"} MiB heap` : ", " },
     { k: "Transport", v: m.transport || h.transport || "http" },
     { k: "Node", v: m.node || h.node || process.version },
     { k: "Home", v: r.home },
@@ -289,7 +289,7 @@ function logs() {
   const f = path.join(r.home, "logs", "server.log");
   ui.heading("Server log");
   ui.info(f);
-  if (!fs.existsSync(f)) { ui.bad("no log file yet — start the server first"); process.exitCode = 1; return; }
+  if (!fs.existsSync(f)) { ui.bad("no log file yet, start the server first"); process.exitCode = 1; return; }
   const n = 80;
   const lines = fs.readFileSync(f, "utf8").split("\n");
   console.log(lines.slice(Math.max(0, lines.length - n)).join("\n"));

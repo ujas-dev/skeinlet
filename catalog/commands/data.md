@@ -3,7 +3,7 @@ name: data
 description: Build or change a data pipeline/dashboard with quality checks and a safe migration path.
 ---
 
-# /data — Build or change a data pipeline/dashboard with quality checks and a safe migration path.
+# /data, Build or change a data pipeline/dashboard with quality checks and a safe migration path.
 
 **What it does**
 - Models schema, builds idempotent jobs, adds quality checks, and plans safe migrations.
