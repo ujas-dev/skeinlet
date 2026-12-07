@@ -8,6 +8,13 @@
   ships the same tarball as a downloadable asset.
 
 ## Done
+- **Images are readable now**: every page loads medium-zoom 1.1.2 from jsDelivr
+  with an SRI hash; screenshots and the architecture diagram open at full size,
+  the nav logo and share card stay static, an "Open original" bar gives 100% in a
+  new tab, and Esc closes. Verified on the deployed site with the cache disabled.
+- **Actions pinned and Dependabot tuned**: checkout and setup-node pinned to
+  commit SHAs with version comments; Dependabot runs weekly, grouped, labelled
+  ci, so the next bump is one reviewed PR.
 - **Share widget re-verified end to end** (224/224 checks over 8 pages): copy
   post/link/tweet, all seven networks with correctly encoded URLs, Project home,
   Download image, LinkedIn first with an aria-label, no stale Tip paragraph.
