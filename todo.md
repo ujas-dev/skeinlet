@@ -8,6 +8,14 @@
   ships the same tarball as a downloadable asset.
 
 ## Done
+- **Share widget re-verified end to end** (224/224 checks over 8 pages): copy
+  post/link/tweet, all seven networks with correctly encoded URLs, Project home,
+  Download image, LinkedIn first with an aria-label, no stale Tip paragraph.
+- **OG cover rebuilt with real detail**: wordmark and badges, headline, four stat
+  cards, four capability rows, a terminal card (install, start, MCP and UI URLs,
+  benchmark) and a footer with the pack breakdown plus the project URL. Verified
+  by OCR of the generated PNG, and the flex layout was replaced with absolute
+  positioning because the footer was being dropped entirely.
 - **Share toolkit verified end to end** (selftest harness, 8 pages x 24 checks):
   copy post/link/tweet return the right text, all seven network URLs carry the
   correctly encoded canonical, Project home opens the site root in a new tab,
