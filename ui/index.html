@@ -403,14 +403,20 @@ pre.logs{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.72rem;back
       <!-- ===== TRACES ===== -->
       <section class="view" id="v-traces">
         <h1>Traces &amp; Activity</h1>
-        <div class="sub">Every routing decision and tool call recorded in <span class="code">state/traces.jsonl</span>, aggregated into modes, tools and an hourly heatmap.</div>
+        <div class="sub">Every tool call recorded in <span class="code">state/traces.jsonl</span> with <b>which client called</b>, over which transport, when, how long it took and its <b>estimated input/output tokens</b>. Token figures are payload estimates (bytes/4), not billed counts.</div>
         <div class="grid g3" id="tr-stats" style="margin-bottom:16px"></div>
         <div class="grid g2">
           <div class="panel"><div class="ph"><b>Routing modes</b></div><div id="tr-modes"></div></div>
           <div class="panel"><div class="ph"><b>Tool usage</b></div><div id="tr-tools"></div></div>
         </div>
+        <div class="grid g2">
+          <div class="panel"><div class="ph"><b>Callers, who is calling this server</b></div><div id="tr-clients"></div></div>
+          <div class="panel"><div class="ph"><b>Transports</b></div><div id="tr-vias"></div></div>
+        </div>
         <h2>Events per hour (UTC)</h2><div class="panel"><div class="hm" id="tr-hm" style="height:80px"></div></div>
-        <h2>Recent activity</h2><div class="panel"><div class="timeline" id="tr-timeline"></div></div>
+        <h2>Recent calls, full detail</h2>
+        <div class="tblcard"><table id="tr-table"></table></div>
+        <h2>Timeline</h2><div class="panel"><div class="timeline" id="tr-timeline"></div></div>
         <div class="toolbar" style="margin-top:16px">
           <button class="btn sm" onclick="traces.refresh()">↻ refresh</button>
           <button class="btn dng sm" onclick="traces.clear()">clear traces</button>
@@ -428,11 +434,16 @@ pre.logs{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.72rem;back
       <!-- ===== LOGS ===== -->
       <section class="view" id="v-logs">
         <h1>Logs</h1>
-        <div class="sub">Tail of the server log file.</div>
+        <div class="sub">Structured JSONL from <span class="code">state/server.log</span>. One line per HTTP request, tool call and client handshake, joined by <span class="code">rid</span>.</div>
         <div class="toolbar">
           <button class="btn sm" onclick="logs.fetch()">↻ refresh</button>
+          <select class="in" id="log-kind" onchange="logs.fetch()"><option value="">all kinds</option><option value="http">http requests</option><option value="tool">tool calls</option><option value="connect">client handshakes</option><option value="event">events</option><option value="rpc">rpc errors</option></select>
+          <select class="in" id="log-tool" onchange="logs.fetch()"><option value="">all tools</option></select>
+          <button class="btn sm" onclick="logs.mode=logs.mode==='table'?'text':'table';logs.render()">toggle table/text</button>
           <label style="margin:0;text-transform:none;letter-spacing:0;display:inline-flex;align-items:center;gap:6px"><input type="checkbox" id="log-follow" checked> follow</label>
         </div>
+        <div class="kpis" id="log-kpis" style="margin-bottom:12px"></div>
+        <div class="tblcard" id="log-table"></div>
         <pre class="logs" id="log-body">no log output yet</pre>
       </section>
 
@@ -1017,23 +1028,50 @@ const guardrails={async load(){const r=await api("/api/guardrails");if(r.ok)$("g
 /* ============================ views: traces ============================ */
 const traces={
   async refresh(){
-    const r=await api("/api/activity"); if(!r.ok)return;
-    const a=r.data; STATE.activity=a;
+    const [a, t] = await Promise.all([api("/api/activity"), api("/api/traces")]);
+    if(!a.ok||!t.ok)return;
+    const ag=a.data; STATE.activity=ag;
     const k=(k,v,u)=>'<div class="kpi"><div class="k">'+k+'</div><div class="v">'+v+'<span class="u">'+(u||"")+'</span></div></div>';
-    $("tr-stats").innerHTML=k("total events",a.total,"")+k("routing modes",Object.keys(a.byMode||{}).length,"")+k("distinct tools",Object.keys(a.byTool||{}).length,"");
+    const t0=ag.totals||{};
+    $("tr-stats").innerHTML=k("total calls",t0.calls,"")
+      +k("distinct tools",t0.distinct_tools,"")
+      +k("distinct clients",t0.distinct_clients,"")
+      +k("p50 / p95 ms",(t0.p50_ms||0)+" / "+(t0.p95_ms||0),"ms")
+      +k("est tokens in/out",(t0.est_tokens_in||0)+" / "+(t0.est_tokens_out||0),"")
+      +k("errors",t0.errors||0,"");
     const modeColors={SOLO:"#38bdf8",FIX:"#f87171",VERIFY:"#fbbf24",PIPELINE:"#a78bfa"};
-    const modes=Object.entries(a.byMode||{}).sort((x,y)=>y[1]-x[1]);
+    const modes=Object.entries(ag.byMode||{}).sort((x,y)=>y[1]-x[1]);
     const mtotal=modes.reduce((s,m)=>s+m[1],0)||1;
     $("tr-modes").innerHTML=modes.length?modes.map(([m,n])=>'<div style="margin:8px 0"><div style="display:flex;justify-content:space-between;font-size:.8rem;margin-bottom:4px"><span>'+esc(m)+'</span><span class="mut">'+n+'</span></div><div style="height:8px;background:var(--input);border-radius:99px;overflow:hidden"><div style="height:100%;width:'+(n/mtotal*100)+'%;background:'+(modeColors[m]||"#38bdf8")+'"></div></div></div>').join(""):'<span class="mut">no routing activity</span>';
-    const tl=Object.entries(a.byTool||{}).sort((x,y)=>y[1]-x[1]).slice(0,10);
+    const tl=Object.entries(ag.byTool||{}).sort((x,y)=>y[1]-x[1]).slice(0,10);
     const tmax=tl.length?tl[0][1]:1;
     $("tr-tools").innerHTML=tl.length?tl.map(([t,n])=>'<div style="display:flex;align-items:center;gap:9px;font-size:.8rem;margin:6px 0"><span class="code" style="min-width:150px">'+esc(t)+'</span><div style="flex:1;height:6px;background:var(--input);border-radius:99px;overflow:hidden"><div style="height:100%;width:'+(n/tmax*100)+'%;background:var(--accent)"></div></div><span class="mut">'+n+'</span></div>').join(""):'<span class="mut">no tool calls yet</span>';
-    const hmax=Math.max(1,...a.hourly.map(h=>h.count));
-    $("tr-hm").innerHTML=a.hourly.map(h=>'<div class="bar" style="height:'+Math.max(3,(h.count/hmax)*100)+'%" title="'+h.hour+':00, '+h.count+'"></div>').join("");
-    $("tr-timeline").innerHTML=(a.recent||[]).slice().reverse().map(e=>{
-      const t=(e.ts||"").slice(11,19); const label=e.tool||"event"; const extra=e.mode?(" · "+e.mode):(e.outcome?(" · "+e.outcome):"");
+    const clients=Object.entries(ag.byClient||{}).sort((x,y)=>y[1]-x[1]);
+    const cmax=clients.length?clients[0][1]:1;
+    $("tr-clients").innerHTML=clients.length?clients.map(([c,n])=>'<div style="display:flex;align-items:center;gap:9px;font-size:.8rem;margin:6px 0"><span class="code" style="min-width:150px">'+esc(c)+'</span><div style="flex:1;height:6px;background:var(--input);border-radius:99px;overflow:hidden"><div style="height:100%;width:'+(n/cmax*100)+'%;background:#22c55e"></div></div><span class="mut">'+n+'</span></div>').join(""):'<span class="mut">no clients yet</span>';
+    const vias=Object.entries(ag.byVia||{}).sort((x,y)=>y[1]-x[1]);
+    $("tr-vias").innerHTML=vias.length?vias.map(([v,n])=>'<div style="display:flex;align-items:center;gap:9px;font-size:.8rem;margin:6px 0"><span class="code" style="min-width:150px">'+esc(v)+'</span><div style="flex:1;height:6px;background:var(--input);border-radius:99px;overflow:hidden"><div style="height:100%;width:'+(n/vias.length*100)+'%;background:#6366f1"></div></div><span class="mut">'+n+'</span></div>').join(""):'<span class="mut">no transports yet</span>';
+    const hmax=Math.max(1,...ag.hourly.map(h=>h.count));
+    $("tr-hm").innerHTML=ag.hourly.map(h=>'<div class="bar" style="height:'+Math.max(3,(h.count/hmax)*100)+'%" title="'+h.hour+':00, '+h.count+'"></div>').join("");
+    // full-detail table from /api/traces raw events
+    const ev=t.data.traces||[];
+    const rows=ev.slice().reverse().map(e=>{
+      const ts=(e.ts||"").slice(11,19);
+      const label=e.tool||"event";
+      const cols=[ts,label,(e.client||"-"),(e.client_src||"-"),(e.via||"-"),
+        e.duration_ms!=null?e.duration_ms.toFixed(1)+"ms":"-",
+        (e.bytes_in!=null&&e.bytes_out!=null)?(e.bytes_in+"/"+e.bytes_out+"B"):"-",
+        e.est_tokens_in!=null&&e.est_tokens_out!=null?(e.est_tokens_in+"/"+e.est_tokens_out):"-",
+        e.mode||"-",e.isError?'<span class="mut bad" style="font-size:.75rem">ERROR</span>':'-',
+        esc((e.subject||e.error||"").slice(0,90))];
+      return '<tr>'+cols.map(c=>'<td class="mut">'+c+'</td>').join('')+'</tr>';
+    }).join("");
+    $("tr-table").innerHTML='<thead><tr><th class="mut">time</th><th>tool</th><th class="mut">client</th><th class="mut">client_src</th><th class="mut">via</th><th class="mut">dur</th><th class="mut">bytes in/out</th><th class="mut">tokens in/out</th><th class="mut">mode</th><th class="mut">error</th><th>subject / error</th></tr></thead><tbody>'+rows+'</tbody>';
+    $("tr-timeline").innerHTML=(ag.recent||[]).slice().reverse().map(e=>{
+      const ts=(e.ts||"").slice(11,19); const label=e.tool||"event";
+      const extra=e.mode?(" · "+e.mode):(e.outcome?(" · "+e.outcome):"");
       const col=(modeColors[e.mode]||"var(--accent)");
-      return '<div class="tl-item"><span class="dot" style="background:'+col+'"></span><span class="tt">'+esc(t)+'</span><span>'+esc(label)+'</span><span class="mut" style="font-size:.75rem">'+esc(extra)+'</span></div>';
+      return '<div class="tl-item"><span class="dot" style="background:'+col+'"></span><span class="tt">'+esc(ts)+'</span><span>'+esc(label)+'</span><span class="mut" style="font-size:.75rem">'+esc(extra)+'</span></div>';
     }).join("")||'<div class="mut" style="padding:10px">no traces yet, route a request in the Playground</div>';
   },
   async clear(){await api("/api/action",{method:"POST",body:JSON.stringify({action:"trace_clear",args:{}})});toast("Traces cleared","ok");STATE.activity=null;this.refresh();}
@@ -1060,8 +1098,48 @@ const doctor={
 
 /* ============================ views: logs ============================ */
 const logs={
-  async fetch(){const r=await api("/api/logs?n=300");const el=$("log-body");if(!r.ok){el.textContent="error loading log";return;}el.textContent=(r.data.lines||[]).join("\n")||"(empty log)";if($("log-follow").checked)el.scrollTop=el.scrollHeight;}
+  mode:"table",
+  async fetch(){
+    const kind=$("log-kind").value;
+    const tool=$("log-tool").value;
+    const qs=new URLSearchParams({kind,tool,limit:500});
+    const r=await api("/api/logs?"+qs.toString());
+    const el=$("log-body"); const tbl=$("log-table"); const kpis=$("log-kpis");
+    if(!r.ok){el.textContent="error loading log";tbl.innerHTML="";kpis.innerHTML="";return;}
+    const d=r.data||{};
+    const ents=d.entries||[];
+    const byKind=d.by_kind||{};
+    kpis.innerHTML=k("kind http",""+(byKind.http||0),"")+k("kind tool",""+(byKind.tool||0),"")
+      +k("kind connect",""+(byKind.connect||0),"")+k("kind event",""+(byKind.event||0),"")
+      +k("matched",d.matched||0,"")+k("total lines",d.total_lines||0,"");
+    // fill tool pick list from tool rows
+    const tools=[...new Set(ents.filter(e=>e.kind==="tool").map(e=>e.tool||"-"))].sort();
+    const sel=$("log-tool"); if(sel){
+      sel.innerHTML='<option value="">all tools</option>'+tools.map(x=>'<option value="'+esc(x)+'">'+esc(x)+'</option>').join("");
+    }
+    const rows=ents.map(e=>{
+      const t=e.ts?String(e.ts).slice(11,23):"-";
+      if(e.kind==="http"){
+        return '<tr><td class="mut">'+esc(t)+'</td><td class="mut">http</td><td class="code">'+esc(e.method)+'</td><td class="mut">'+esc(e.path)+'</td><td class="mut">'+esc(e.status)+'</td><td class="mut">'+e.dur_ms+'ms</td><td class="mut">'+(e.remote||"-")+'</td><td class="mut">'+esc((e.origin||"")).slice(0,60)+'</td><td class="mut">'+esc((e.ua||"")).slice(0,40)+'</td><td class="mut">'+esc(e.client||"-")+'</td></tr>';
+      }
+      if(e.kind==="tool"){
+        return '<tr><td class="mut">'+esc(t)+'</td><td class="code">tool</td><td class="mut">'+esc(e.tool)+'</td><td class="mut">'+esc(e.via||"-")+'</td><td class="mut">'+esc(e.client||"-")+'</td><td class="mut">'+e.duration_ms+'ms</td><td class="mut">'+e.bytes_in+'/'+e.bytes_out+'B</td><td class="mut">'+e.est_tokens_in+'/'+e.est_tokens_out+'tok</td><td class="mut">'+(e.isError?'<span class="mut bad" style="font-size:.75rem">ERROR</span>':'-')+'</td><td class="mut">'+esc(e.subject||"-")+'</td></tr>';
+      }
+      if(e.kind==="connect"){
+        return '<tr><td class="mut">'+esc(t)+'</td><td class="code">connect</td><td class="mut">'+esc(e.client||"-")+'</td><td class="mut">'+esc(e.client_src||"-")+'</td><td class="mut">'+esc(e.via||"-")+'</td><td class="mut" colspan="6">'+esc(e.declared_client||"-")+" v"+esc(e.declared_version||"-")+" proto="+esc(e.protocol_version||"-")+'</td></tr>';
+      }
+      if(e.kind==="event"){
+        return '<tr><td class="mut">'+esc(t)+'</td><td class="code">event</td><td class="mut" colspan="8">'+esc(e.evt||"")+' '+JSON.stringify(Object.fromEntries(Object.entries(e).filter(([k])=>!["ts","pid","kind","evt"].includes(k))))+'</td></tr>';
+      }
+      return '<tr><td class="mut">'+esc(t)+'</td><td class="code">'+esc(e.kind||"log")+'</td><td class="mut" colspan="8">'+JSON.stringify(e).slice(0,300)+'</td></tr>';
+    }).join("");
+    tbl.innerHTML='<thead><tr><th class="mut">time</th><th>kind</th><th class="mut">method/tool</th><th class="mut">via</th><th class="mut">client</th><th class="mut">dur</th><th class="mut">bytes</th><th class="mut">tokens</th><th class="mut">error</th><th>subject</th></tr></thead><tbody>'+rows+'</tbody>';
+    if(this.mode==="table"){tbl.style.display="";el.style.display="none";}
+    else{tbl.style.display="none";el.style.display="";el.textContent=(rows?ents.map(e=>JSON.stringify(e).slice(0,240)).join("\n"):"(empty log)")||"(empty log)";}
+    if($("log-follow").checked){const w=this.mode==="table"?tbl:el;if(w)w.scrollTop=w.scrollHeight;}
+  }
 };
+function k(k,v,u){return'<div class="kpi"><div class="k">'+k+'</div><div class="v">'+v+'<span class="u">'+(u||"")+'</span></div></div>';}
 
 /* ============================ views: update ============================ */
 const updater={

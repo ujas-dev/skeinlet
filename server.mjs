@@ -21,6 +21,7 @@ const DATA_SOURCE = process.env.SKEINLET_SOURCE || ROOT;
 const CATALOG = process.env.CATALOG_DIR || path.join(DATA_SOURCE, "catalog");
 const OVERLAY = process.env.OVERLAY_DIR || path.join(DATA_HOME, "overlay");
 const STATE = process.env.STATE_DIR || path.join(DATA_HOME, "state");
+const LOG_FILE = path.join(STATE, "server.log");
 const UI_FILE = path.join(ROOT, "ui", "index.html");
 const VERSION = (() => {
   try { return JSON.parse(fs.readFileSync(path.join(ROOT, "package.json"), "utf8")).version || "0.1.0"; }
@@ -191,31 +192,249 @@ function cpuPercent() {
 }
 
 function appendTrace(rec) {
-  mkdirp(STATE);
-  fs.appendFileSync(path.join(STATE, "traces.jsonl"), JSON.stringify({ ts: new Date().toISOString(), ...rec }) + "\n");
+  try {
+    mkdirp(STATE);
+    fs.appendFileSync(path.join(STATE, "traces.jsonl"), JSON.stringify({ ts: new Date().toISOString(), ...rec }) + "\n");
+  } catch { /* tracing must never break a call */ }
+}
+
+// Structured server log: one JSON object per line in STATE/server.log.
+// `kind` separates the line types: http | tool | event | connect | rpc.
+function appendLog(obj) {
+  try {
+    mkdirp(STATE);
+    fs.appendFileSync(LOG_FILE, JSON.stringify({ ts: new Date().toISOString(), pid: PID, ...obj }) + "\n");
+  } catch { /* best effort: never break a request over a log write */ }
+}
+
+function readJsonl(p) {
+  const t = read(p) || "";
+  const out = [];
+  for (const l of t.split("\n")) {
+    if (!l.trim()) continue;
+    try { out.push(JSON.parse(l)); } catch { out.push({ raw: l }); }
+  }
+  return out;
 }
 
 // Human-readable event stream: `skeinlet logs` shows mutations as they happen.
 function logEvent(evt, detail = {}) {
   const extra = Object.keys(detail).length ? " " + JSON.stringify(detail) : "";
   console.log(`[${new Date().toISOString()}] ${evt}${extra}`);
+  appendLog({ kind: "event", evt, ...detail });
 }
 
 // Every tool call is traceable; subject keeps the trace useful without dumping args.
 function traceSubject(args) {
-  return String(args.name || args.query || args.request || args.text || args.instruction || "").slice(0, 120);
+  return String(args.name || args.tool || args.query || args.request || args.text || args.instruction || args.action || args.loop_id || "").slice(0, 120);
 }
 
-const TRACE_SELF = new Set(["route_user_query", "loop_capture"]);   // these trace themselves
+const SECRET_RE = /(sk-|ghp_|xoxb?|AKIA|AIza|EAAC|eyJ)[A-Za-z0-9._\-]+/g;
+const LONG_ARG = /^(query|request|text|instruction|action|body|description|verbatim)$/;
+function scrub(v) {
+  if (typeof v === "string") return v.replace(SECRET_RE, "[redacted]");
+  if (Array.isArray(v)) return v.slice(0, 12).map(scrub);
+  if (v && typeof v === "object") {
+    const o = {};
+    for (const [k, x] of Object.entries(v)) o[k] = scrub(x);
+    return o;
+  }
+  return v;
+}
+function sanitizeArgs(args) {
+  if (!args || typeof args !== "object") return args;
+  const out = {};
+  for (const [k, v] of Object.entries(args)) {
+    const s = scrub(v);
+    out[k] = typeof s === "string" ? s.slice(0, LONG_ARG.test(k) ? 200 : 80) : s;
+  }
+  return out;
+}
+
+/* Who is talking to us? An MCP client names itself in `initialize`
+   (params.clientInfo); a browser page sends Origin/Referer; everything sends
+   User-Agent.
+
+   A real MCP client holds one connection, so per-connection memory is exact.
+   But HTTP clients that reconnect (curl, the dashboard, tests) get a new
+   ephemeral port every call, so we also remember the last clientInfo seen from
+   an address for a short window. Which of the three sources produced the label
+   is recorded as `client_src`, so nobody mistakes a UA guess for a declaration.
+   All of it is in-memory, bounded, FIFO-evicted, never persisted. */
+const CALLERS = new Map();
+const ADDR_CALLERS = new Map();
+const CALLER_CAP = 500;
+const CALLER_TTL_MS = 10 * 60 * 1000;
+let _ridSeq = 0;
+function nextRid() { return PID.toString(36) + "." + (++_ridSeq).toString(36); }
+function connKey(req) {
+  const s = (req && req.socket) || {};
+  return String(s.remoteAddress || "?") + ":" + String(s.remotePort || "?");
+}
+function evict(m) {
+  if (m.size > CALLER_CAP) { const oldest = m.keys().next().value; if (oldest) m.delete(oldest); }
+}
+function rememberCaller(key, addr, info) {
+  const client = String((info && info.name) || "").slice(0, 60);
+  const version = String((info && info.version) || "").slice(0, 40);
+  if (!client) return;
+  const rec = { client, client_version: version, seen: Date.now() };
+  if (key) { CALLERS.set(key, rec); evict(CALLERS); }
+  if (addr) { ADDR_CALLERS.set(addr, rec); evict(ADDR_CALLERS); }
+}
+const UA_TESTS = [
+  [/Electron/i, "electron"], [/PostmanRuntime/i, "postman"], [/Hermes/i, "hermes"],
+  [/opencode/i, "opencode"], [/cursor/i, "cursor"], [/windsurf/i, "windsurf"],
+  [/claude/i, "claude-code"], [/codex/i, "codex-cli"], [/curl\//i, "curl"],
+  [/wget\//i, "wget"], [/python-requests/i, "python-requests"], [/okhttp/i, "okhttp"],
+  [/axios/i, "axios"], [/Edg\//i, "edge"], [/Chrome\//i, "chrome"], [/Firefox\//i, "firefox"],
+  [/Safari\//i, "safari"], [/node/i, "node-http"],
+];
+function guessClient(ua) {
+  if (!ua) return "unknown";
+  for (const [re, nm] of UA_TESTS) if (re.test(ua)) return nm;
+  return String(ua.split(/[\/\s]/)[0] || "").slice(0, 30) || "unknown";
+}
+function callerCtx(req, via) {
+  const h = (req && req.headers) || {};
+  const ua = String(h["user-agent"] || "");
+  const key = req ? connKey(req) : "";
+  const remote = String((req && req.socket && req.socket.remoteAddress) || "");
+  const byConn = key ? CALLERS.get(key) : null;
+  const byAddr = remote ? ADDR_CALLERS.get(remote) : null;
+  const addrFresh = byAddr && Date.now() - byAddr.seen <= CALLER_TTL_MS;
+  const known = byConn || (addrFresh ? byAddr : null);
+  return {
+    via,
+    rid: "",
+    conn: key,
+    client: (known && known.client) || guessClient(ua),
+    client_version: (known && known.client_version) || "",
+    client_src: byConn ? "conn" : (addrFresh ? "addr" : (ua ? "ua" : "none")),
+    session_id: String(h["mcp-session-id"] || "").slice(0, 80),
+    remote,
+    origin: String(h.origin || ""),
+    referer: String(h.referer || "").slice(0, 140),
+    ua: ua.slice(0, 140),
+  };
+}
+
+// A typo'd or missing required argument used to be swallowed silently and the
+// tool answered anyway (wrong routing, empty verbatim). Now it is refused and
+// recorded, so the caller sees the contract instead of a plausible wrong answer.
+function validateArgs(name, args) {
+  const sch = TOOL_SCHEMAS[name];
+  if (!sch) return { missing: [], unknown: [] };
+  const a = args && typeof args === "object" ? args : {};
+  const missing = (sch.required || []).filter((k) => a[k] === undefined || a[k] === null || a[k] === "");
+  const props = Object.keys(sch.properties || {});
+  const unknown = props.length ? Object.keys(a).filter((k) => !props.includes(k)) : [];
+  return { missing, unknown };
+}
+
+const estTokens = (bytes) => Math.ceil(Number(bytes || 0) / 4);
+
+// The single place that measures, traces and logs a tool call, whichever door it
+// arrived through: MCP JSON-RPC, the dashboard action API, or stdio.
+function traceToolCall(name, args, ctx) {
+  const c = ctx || {};
+  const a = args && typeof args === "object" ? args : {};
+  const { missing, unknown } = validateArgs(name, a);
+  const t0 = process.hrtime.bigint();
+  const bytesIn = Buffer.byteLength(JSON.stringify(a));
+  let r;
+  let thrown = "";
+  if (missing.length) {
+    thrown = "missing required: " + missing.join(", ");
+    r = toolResult({ error: "missing required argument(s) for " + name, required: (TOOL_SCHEMAS[name] && TOOL_SCHEMAS[name].required) || [], got: Object.keys(a), note: "Argument names are exact. See inputSchema from tools/list." }, true);
+  } else {
+    try { r = callTool(name, a); }
+    catch (e) { thrown = String((e && e.message) || e); r = toolResult({ error: thrown }, true); }
+  }
+  const durMs = Math.round(Number(process.hrtime.bigint() - t0) / 1e5) / 10;
+  const text = r && r.content && r.content[0] ? String(r.content[0].text) : "";
+  const bytesOut = Buffer.byteLength(text);
+  const isError = !!(r && r.isError);
+  const rec = {
+    tool: name,
+    via: c.via || "mcp-http",
+    rid: c.rid || "",
+    client: c.client || "unknown",
+    client_version: c.client_version || "",
+    client_src: c.client_src || "none",
+    session_id: c.session_id || "",
+    remote: c.remote || "",
+    origin: c.origin || "",
+    referer: c.referer || "",
+    subject: traceSubject(a),
+    args: sanitizeArgs(a),
+    duration_ms: durMs,
+    bytes_in: bytesIn,
+    bytes_out: bytesOut,
+    est_tokens_in: estTokens(bytesIn),
+    est_tokens_out: estTokens(bytesOut),
+    isError,
+  };
+  if (unknown.length) rec.args_unknown = unknown;
+  if (missing.length) rec.args_missing = missing;
+  if (thrown) rec.error = thrown.slice(0, 200);
+  // Pull the plan fields out of the result so a trace line is queryable without
+  // parsing text: mode/workflow/skills for routing, decision for guardrails.
+  try {
+    const p = JSON.parse(text);
+    if (p && typeof p === "object" && !Array.isArray(p)) {
+      rec.result_keys = Object.keys(p).slice(0, 20);
+      if (p.mode) rec.mode = p.mode;
+      if (typeof p.workflow === "string") rec.workflow = p.workflow;
+      if (Array.isArray(p.skills)) {
+        rec.packs_loaded = p.skills.length;
+        if (typeof p.skills[0] === "string") rec.skills = p.skills.slice(0, 12);
+      }
+      if (typeof p.bundle_chars === "number") rec.bundle_chars = p.bundle_chars;
+      if (typeof p.est_tokens === "number") rec.budget_tokens_est = p.est_tokens;
+      if (typeof p.decision === "string") rec.decision = p.decision;
+      if (Array.isArray(p.hits)) rec.guardrail_hits = p.hits.length;
+      if (Array.isArray(p.results)) rec.matches = p.results.length;
+      if (p.loop_id) rec.loop_id = p.loop_id;
+      if (p.step_id) rec.step_id = p.step_id;
+      if (p.outcome) rec.outcome = p.outcome;
+    }
+  } catch { /* plain-text result, nothing to lift */ }
+  appendTrace(rec);
+  appendLog({
+    kind: "tool", rid: rec.rid, via: rec.via, client: rec.client, client_src: rec.client_src, tool: rec.tool,
+    duration_ms: durMs, bytes_in: bytesIn, bytes_out: bytesOut,
+    est_tokens_in: rec.est_tokens_in, est_tokens_out: rec.est_tokens_out,
+    mode: rec.mode || "", isError, error: rec.error || "", subject: rec.subject,
+  });
+  return r;
+}
+
+// Structured HTTP access line, fired from the response `finish` hook so every
+// route (including 401/403/404/204) is logged without touching its handler.
+function logAccess(req, res, rid, startedAt) {
+  appendLog({
+    kind: "http",
+    rid: rid || "",
+    method: req.method,
+    path: (req.url || "").split("?")[0],
+    status: res.statusCode,
+    dur_ms: Date.now() - startedAt,
+    remote: (req.socket && req.socket.remoteAddress) || "",
+    origin: req.headers.origin || "",
+    ua: String(req.headers["user-agent"] || "").slice(0, 140),
+    bytes: Number(res.getHeader("content-length") || 0) || undefined,
+  });
+}
 
 const TOOL_SCHEMAS = {
   route_user_query: { type: "object", properties: { query: { type: "string", description: "Full user text, verbatim" } }, required: ["query"] },
   auto_orchestrate: { type: "object", properties: { query: { type: "string" } }, required: ["query"] },
-  auto_orchestrate_execute: { type: "object", properties: { query: { type: "string" }, max_chars: { type: "number" } }, required: ["query"] },
-  search_catalog: { type: "object", properties: { query: { type: "string" }, limit: { type: "number" } }, required: ["query"] },
+  auto_orchestrate_execute: { type: "object", properties: { query: { type: "string" }, max_chars: { type: "number" }, skills: { type: "array", items: { type: "string" } }, workflow: { type: "string" } }, required: ["query"] },
+  search_catalog: { type: "object", properties: { query: { type: "string" }, q: { type: "string", description: "alias of query" }, limit: { type: "number" } }, required: ["query"] },
   get_pack: { type: "object", properties: { kind: { type: "string", enum: ["agent","skill","command","workflow","rule","guardrail","script"] }, name: { type: "string" } }, required: ["kind","name"] },
   compress_context: { type: "object", properties: { query: { type: "string" }, budget_tokens: { type: "number", minimum: 200, maximum: 8000, default: 1200 } } },
-  echo_instruction: { type: "object", properties: { query: { type: "string" } } },
+  echo_instruction: { type: "object", properties: { query: { type: "string" }, request: { type: "string" }, text: { type: "string" }, instruction: { type: "string" } } },
   guardrail_check: { type: "object", properties: { action: { type: "string" } }, required: ["action"] },
   pack_add: { type: "object", properties: { kind: { type: "string" }, name: { type: "string" }, description: { type: "string" }, body: { type: "string" } }, required: ["kind","name","body"] },
   pack_remove: { type: "object", properties: { kind: { type: "string" }, name: { type: "string" } }, required: ["kind","name"] },
@@ -224,6 +443,9 @@ const TOOL_SCHEMAS = {
   overlay_add: { type: "object", properties: { kind: { type: "string" }, name: { type: "string" }, body: { type: "string" } }, required: ["name","body"] },
   client_snippet: { type: "object", properties: { client: { type: "string" } } },
   loop_capture: { type: "object", properties: { loop_id: { type: "string" }, step_id: { type: "string" }, outcome: { type: "string" } } },
+  trace_read: { type: "object", properties: { limit: { type: "number", minimum: 1, maximum: 500, default: 50 } } },
+  trace_summary: { type: "object", properties: { group_by: { type: "string", enum: ["tool", "client", "via", "mode", "hour"], default: "tool" }, limit: { type: "number", minimum: 1, maximum: 200, default: 20 } } },
+  logs_read: { type: "object", properties: { kind: { type: "string", enum: ["http", "tool", "event", "connect", "rpc", "rpc_in"] }, tool: { type: "string" }, path_contains: { type: "string" }, min_dur_ms: { type: "number" }, limit: { type: "number", minimum: 1, maximum: 500, default: 50 } } },
 };
 
 function tools() {
@@ -244,8 +466,10 @@ function tools() {
     { name: "pack_add", description: "Add a new pack (agent/skill/command/workflow/rule/guardrail/script) to overlay. Inputs: kind, name, description, body." },
     { name: "pack_remove", description: "Remove a pack from overlay. Inputs: kind, name." },
     { name: "pack_list_detail", description: "List all packs with full details including descriptions and sources." },
-    { name: "trace_read", description: "Read trace events from state/traces.jsonl." },
+    { name: "trace_read", description: "Read parsed trace events from state/traces.jsonl (newest last, limit)." },
     { name: "trace_clear", description: "Clear all trace events." },
+    { name: "trace_summary", description: "Aggregate the audit trail: which client called, over which transport, when, latency p50/p95, estimated input/output tokens, error rate. group_by=tool|client|via|mode|hour." },
+    { name: "logs_read", description: "Read the structured server log (state/server.log), filtered by kind=http|tool|event|connect|rpc, tool, path_contains, min_dur_ms." },
     { name: "loop_capture", description: "Append a trace event." },
     { name: "improve_propose", description: "Propose an overlay skill from traces. Does not apply." },
     { name: "overlay_add", description: "Write a user pack into the overlay directory." },
@@ -283,7 +507,8 @@ function callTool(name, args = {}) {
       return toolResult({ verbatim: query, note: "Use this exact text; do not drop clauses." });
     case "route_user_query": {
       const c = classify(query);
-      appendTrace({ tool: name, mode: c.mode });
+      // Tracing (caller, latency, token estimate, mode, workflow) is done once,
+      // centrally, by traceToolCall() from the result below.
       return toolResult({ ...c, verbatim: query, next: c.mode === "SOLO" ? "answer with evidence-claims" : "auto_orchestrate_execute" });
     }
     case "auto_orchestrate": {
@@ -442,9 +667,110 @@ function callTool(name, args = {}) {
     }
     case "trace_read": {
       const p = path.join(STATE, "traces.jsonl");
-      const t = read(p) || "";
-      const lines = t.split("\n").filter(Boolean);
-      return toolResult({ traces: lines, count: lines.length, path: p });
+      const ev = readJsonl(p);
+      const limit = Math.min(Math.max(Number(args.limit) || 50, 1), 500);
+      return toolResult({
+        path: p, count: ev.length, showing: Math.min(limit, ev.length),
+        traces: ev.slice(-limit),
+      });
+    }
+    case "trace_summary": {
+      const p = path.join(STATE, "traces.jsonl");
+      const ev = readJsonl(p).filter((e) => e && typeof e === "object" && !e.raw);
+      const GROUPS = ["tool", "client", "via", "mode", "hour"];
+      const groupBy = GROUPS.includes(args.group_by) ? args.group_by : "tool";
+      const limit = Math.min(Math.max(Number(args.limit) || 20, 1), 200);
+      const sum = (field) => ev.reduce((n, e) => n + (Number(e[field]) || 0), 0);
+      const pct = (arr, q) => {
+        if (!arr.length) return 0;
+        const s = arr.slice().sort((a, b) => a - b);
+        return Math.round(s[Math.min(s.length - 1, Math.round(q * (s.length - 1)))] * 10) / 10;
+      };
+      const topCounts = (field, n) => {
+        const m = {};
+        for (const e of ev) { const k = String(e[field] || "unknown"); m[k] = (m[k] || 0) + 1; }
+        return Object.entries(m).sort((a, b) => b[1] - a[1]).slice(0, n)
+          .map(([key, calls]) => ({ key, calls }));
+      };
+      const keyOf = (e) => groupBy === "hour"
+        ? (typeof e.ts === "string" && e.ts.length >= 13 ? e.ts.slice(0, 13) + ":00Z" : "unknown")
+        : String(e[groupBy] || "unknown");
+      const groups = new Map();
+      for (const e of ev) {
+        const k = keyOf(e);
+        let g = groups.get(k);
+        if (!g) { g = { key: k, calls: 0, errors: 0, durs: [], tok_in: 0, tok_out: 0, b_in: 0, b_out: 0, last: "" }; groups.set(k, g); }
+        g.calls++;
+        if (e.isError) g.errors++;
+        if (typeof e.duration_ms === "number") g.durs.push(e.duration_ms);
+        g.tok_in += Number(e.est_tokens_in) || 0;
+        g.tok_out += Number(e.est_tokens_out) || 0;
+        g.b_in += Number(e.bytes_in) || 0;
+        g.b_out += Number(e.bytes_out) || 0;
+        if (e.ts) g.last = e.ts;
+      }
+      const label = groupBy === "hour" ? "hour" : groupBy;
+      const rows = [...groups.values()].sort((a, b) => b.calls - a.calls).slice(0, limit).map((g) => ({
+        [label]: g.key,
+        calls: g.calls,
+        errors: g.errors,
+        error_rate_pct: g.calls ? Math.round((g.errors / g.calls) * 1000) / 10 : 0,
+        p50_ms: pct(g.durs, 0.5),
+        p95_ms: pct(g.durs, 0.95),
+        max_ms: g.durs.length ? Math.max(...g.durs) : 0,
+        est_tokens_in: g.tok_in,
+        est_tokens_out: g.tok_out,
+        est_tokens_total: g.tok_in + g.tok_out,
+        bytes_in: g.b_in,
+        bytes_out: g.b_out,
+        last_seen: g.last,
+      }));
+      const allDur = ev.map((e) => e.duration_ms).filter((x) => typeof x === "number");
+      return toolResult({
+        group_by: groupBy,
+        path: p,
+        events: ev.length,
+        totals: {
+          calls: ev.length,
+          errors: ev.filter((e) => e.isError).length,
+          est_tokens_in: sum("est_tokens_in"),
+          est_tokens_out: sum("est_tokens_out"),
+          est_tokens_total: sum("est_tokens_in") + sum("est_tokens_out"),
+          bytes_in: sum("bytes_in"),
+          bytes_out: sum("bytes_out"),
+          p50_ms: pct(allDur, 0.5),
+          p95_ms: pct(allDur, 0.95),
+          distinct_clients: new Set(ev.map((e) => e.client).filter(Boolean)).size,
+          distinct_tools: new Set(ev.map((e) => e.tool).filter(Boolean)).size,
+          first_event: ev.length ? ev[0].ts : "",
+          last_event: ev.length ? ev[ev.length - 1].ts : "",
+        },
+        by_client: topCounts("client", 8),
+        by_via: topCounts("via", 8),
+        rows,
+        note: "Token figures are estimates (bytes/4 of the actual payload), not billed counts.",
+      });
+    }
+    case "logs_read": {
+      const alt = path.join(path.dirname(STATE), "logs", "server.log");
+      const target = fs.existsSync(LOG_FILE) ? LOG_FILE : alt;
+      const all = readJsonl(target).filter((e) => e && typeof e === "object" && !e.raw);
+      const kind = String(args.kind || "");
+      const tool = String(args.tool || "");
+      const pc = String(args.path_contains || "");
+      const minDur = Number(args.min_dur_ms) || 0;
+      const limit = Math.min(Math.max(Number(args.limit) || 50, 1), 500);
+      const rows = all.filter((e) =>
+        (!kind || e.kind === kind) &&
+        (!tool || e.tool === tool) &&
+        (!pc || String(e.path || "").includes(pc)) &&
+        (minDur <= 0 || (Number(e.duration_ms) || 0) >= minDur));
+      const byKind = {};
+      for (const e of all) { const k = e.kind || "other"; byKind[k] = (byKind[k] || 0) + 1; }
+      return toolResult({
+        file: target, total_lines: all.length, matched: rows.length,
+        by_kind: byKind, entries: rows.slice(-limit),
+      });
     }
     case "trace_clear": {
       const p = path.join(STATE, "traces.jsonl");
@@ -452,8 +778,7 @@ function callTool(name, args = {}) {
       return toolResult({ cleared: true, path: p });
     }
     case "loop_capture":
-      appendTrace({ tool: "loop_capture", loop_id: args.loop_id, step_id: args.step_id, outcome: args.outcome });
-      return toolResult({ recorded: true });
+      return toolResult({ recorded: true, loop_id: String(args.loop_id || ""), step_id: String(args.step_id || ""), outcome: String(args.outcome || "") });
     case "improve_propose": {
       const traces = read(path.join(STATE, "traces.jsonl")) || "";
       const n = traces.split("\n").filter(Boolean).length;
@@ -514,27 +839,40 @@ function callTool(name, args = {}) {
   }
 }
 
-function rpc(body) {
+function rpc(body, ctx) {
+  const c = ctx || {};
   const id = body?.id ?? 1;
   const method = body?.method;
   if (method === "initialize") {
+    const ci = (body.params && body.params.clientInfo) || {};
+    rememberCaller(c.conn, c.remote, ci);
+    const declared = String(ci.name || "");
+    if (declared) {
+      c.client = declared;
+      c.client_version = String(ci.version || "");
+      c.client_src = "declared";
+    }
+    appendLog({
+      kind: "connect", rid: c.rid || "", via: c.via || "mcp-http",
+      client: c.client || "unknown", client_src: c.client_src || "none",
+      client_version: c.client_version || "",
+      declared_client: declared, declared_version: String(ci.version || ""),
+      session_id: c.session_id || "", origin: c.origin || "", referer: c.referer || "", ua: c.ua || "",
+      protocol_version: String((body.params && body.params.protocolVersion) || ""),
+      capabilities: Object.keys((body.params && body.params.capabilities) || {}).slice(0, 12),
+    });
     return { jsonrpc: "2.0", id, result: { protocolVersion: "2024-11-05", capabilities: { tools: {} }, serverInfo: { name: "skeinlet", version: VERSION }, instructions: "Call route_user_query or auto_orchestrate FIRST with the full user text. Do not drop words. Use compress_context before loading many packs. Overlay is for user-added packs." } };
   }
   if (method === "notifications/initialized" || method === "notifications/cancelled") return null;
   if (method === "tools/list") return { jsonrpc: "2.0", id, result: { tools: tools().map((t) => ({ name: t.name, description: t.description, inputSchema: TOOL_SCHEMAS[t.name] || { type: "object", additionalProperties: true } })) } };
   if (method === "tools/call") {
-    const name = body.params?.name;
-    const args = body.params?.arguments || {};
-    try {
-      const r = callTool(name, args);
-      if (!TRACE_SELF.has(name)) appendTrace({ tool: name, subject: traceSubject(args), isError: !!(r && r.isError) });
-      return { jsonrpc: "2.0", id, result: r };
-    } catch (e) {
-      return { jsonrpc: "2.0", id, result: { content: [{ type: "text", text: JSON.stringify({ error: String((e && e.message) || e) }) }], isError: true } };
-    }
+    const name = String((body.params && body.params.name) || "");
+    const args = (body.params && body.params.arguments) || {};
+    return { jsonrpc: "2.0", id, result: traceToolCall(name, args, c) };
   }
   if (method === "ping") return { jsonrpc: "2.0", id, result: {} };
   if (method === "server/discover") return { jsonrpc: "2.0", id, result: { serverInfo: { name: "skeinlet", version: VERSION }, tools: tools().map((t) => t.name), agentCount: catalog().agents.length, skillCount: catalog().skills.length } };
+  appendLog({ kind: "rpc", rid: c.rid || "", via: c.via || "mcp-http", client: c.client || "unknown", method: String(method || ""), isError: true, error: "method not found" });
   return { jsonrpc: "2.0", id, error: { code: -32601, message: "Method not found: " + method } };
 }
 
@@ -590,6 +928,12 @@ function handle(req, res) {
   const remote = (req.socket && req.socket.remoteAddress) || "";
   const loopback = remote === "127.0.0.1" || remote === "::1" || remote === "::ffff:127.0.0.1";
   const trustedLocal = sameOrigin || (!origin && loopback);
+
+  /* Access log: one rid per request ties the HTTP line to the tool lines that
+     inherit it, so you can follow a call from socket to tool in one grep. */
+  const rid = nextRid();
+  const reqStart = Date.now();
+  res.on("finish", () => logAccess(req, res, rid, reqStart));
 
   /* Local-only MCP server reachable from a browser page (desktop app,
      GitHub Pages demo, etc.). Chrome requires Access-Control-Allow-Private-
@@ -821,13 +1165,31 @@ function handle(req, res) {
   if (pathname === "/api/logs" && req.method === "GET") {
     const url = new URL(req.url || "", `http://${req.headers.host}`);
     const n = Math.min(Number(url.searchParams.get("n")) || 200, 2000);
-    const file = path.join(STATE, "server.log");
+    const kind = url.searchParams.get("kind") || "";
+    const tool = url.searchParams.get("tool") || "";
+    const file = LOG_FILE;
     const alt = path.join(path.dirname(STATE), "logs", "server.log");
     const target = fs.existsSync(file) ? file : alt;
     const text = read(target) || "";
-    const lines = text.split("\n").filter(Boolean);
+    const rawLines = text.split("\n").filter(Boolean);
+    const parsed = [];
+    for (const l of rawLines) { try { parsed.push(JSON.parse(l)); } catch { parsed.push({ kind: "raw", msg: l }); } }
+    const rows = parsed.filter((e) =>
+      (!kind || e.kind === kind) && (!tool || e.tool === tool));
+    // `lines` stays human-readable for the tail view; `entries` is the structured
+    // form the dashboard renders as a table.
+    const lines = rows.slice(-n).map((e) => {
+      const t = String(e.ts || "").slice(11, 23);
+      if (e.kind === "http") return `${t} http  ${e.method} ${e.path} -> ${e.status} ${e.dur_ms}ms (${e.client || "?"})`;
+      if (e.kind === "tool") return `${t} tool  ${e.tool} ${e.duration_ms}ms in=${e.bytes_in}B out=${e.bytes_out}B ~${(e.est_tokens_in || 0) + (e.est_tokens_out || 0)}tok ${e.client || "?"}${e.isError ? " ERROR " + (e.error || "") : ""}`;
+      if (e.kind === "connect") return `${t} hello ${e.client} ${e.client_version || ""} via ${e.via} proto=${e.protocol_version || "?"}`;
+      if (e.kind === "event") return `${t} event ${e.evt} ${JSON.stringify(Object.fromEntries(Object.entries(e).filter(([k]) => !["ts","pid","kind","evt"].includes(k))))}`;
+      return `${t} ${e.kind || "log"} ${JSON.stringify(e).slice(0, 300)}`;
+    });
+    const byKind = {};
+    for (const e of parsed) { const k = e.kind || "other"; byKind[k] = (byKind[k] || 0) + 1; }
     res.writeHead(200, { "Content-Type": "application/json" });
-    res.end(JSON.stringify({ file: target, total: lines.length, lines: lines.slice(-n) }));
+    res.end(JSON.stringify({ file: target, total: parsed.length, matched: rows.length, by_kind: byKind, kinds: ["http","tool","connect","event","rpc","rpc_in","action","raw"], lines, entries: rows.slice(-n) }));
     return;
   }
   if (pathname === "/api/traces" && req.method === "GET") {
@@ -845,16 +1207,42 @@ function handle(req, res) {
     const lines = text.split("\n").filter(Boolean);
     const events = [];
     for (const l of lines) { try { events.push(JSON.parse(l)); } catch { /* skip malformed */ } }
-    const byMode = {}, byTool = {}, hourly = {};
+    const byMode = {}, byTool = {}, byClient = {}, byVia = {}, hourly = {};
+    let tokIn = 0, tokOut = 0, errs = 0;
+    const durs = [];
     for (const e of events) {
       if (e.mode) byMode[e.mode] = (byMode[e.mode] || 0) + 1;
       if (e.tool) byTool[e.tool] = (byTool[e.tool] || 0) + 1;
+      if (e.client) byClient[e.client] = (byClient[e.client] || 0) + 1;
+      if (e.via) byVia[e.via] = (byVia[e.via] || 0) + 1;
+      tokIn += Number(e.est_tokens_in) || 0;
+      tokOut += Number(e.est_tokens_out) || 0;
+      if (e.isError) errs++;
+      if (typeof e.duration_ms === "number") durs.push(e.duration_ms);
       if (typeof e.ts === "string" && e.ts.length >= 13) { const h = e.ts.slice(11, 13); hourly[h] = (hourly[h] || 0) + 1; }
     }
+    const pct = (q) => {
+      if (!durs.length) return 0;
+      const s = durs.slice().sort((a, b) => a - b);
+      return Math.round(s[Math.min(s.length - 1, Math.round(q * (s.length - 1)))] * 10) / 10;
+    };
     const hours = [];
     for (let i = 0; i < 24; i++) { const hh = String(i).padStart(2, "0"); hours.push({ hour: hh, count: hourly[hh] || 0 }); }
     res.writeHead(200, { "Content-Type": "application/json" });
-    res.end(JSON.stringify({ total: events.length, byMode, byTool, hourly: hours, recent: events.slice(-40) }));
+    res.end(JSON.stringify({
+      total: events.length, byMode, byTool, byClient, byVia, hourly: hours,
+      totals: {
+        errors: errs,
+        est_tokens_in: tokIn,
+        est_tokens_out: tokOut,
+        est_tokens_total: tokIn + tokOut,
+        p50_ms: pct(0.5), p95_ms: pct(0.95),
+        distinct_clients: Object.keys(byClient).length,
+        first_event: events.length ? events[0].ts : "",
+        last_event: events.length ? events[events.length - 1].ts : "",
+      },
+      recent: events.slice(-40),
+    }));
     return;
   }
   if (pathname === "/api/action" && req.method === "POST") {
@@ -864,21 +1252,29 @@ function handle(req, res) {
       let body = {};
       try { body = JSON.parse(Buffer.concat(chunks).toString() || "{}"); } catch { /* ignore */ }
       const action = String(body.action || "");
+      /* Dashboard calls used to bypass the audit trail entirely: callTool() ran
+         with no trace, so a pack created from the UI was invisible. Now every
+         dispatched action goes through traceToolCall with via=dashboard-api and
+         the same rid as the HTTP line, so UI and MCP traffic are comparable. */
+      const actx = callerCtx(req, "dashboard-api");
+      actx.rid = rid;
+      const disp = (nm, ar) => traceToolCall(nm, ar || {}, actx);
       let result = null;
-      if (action === "pack_add") result = callTool("pack_add", body.args || {});
-      else if (action === "pack_remove") result = callTool("pack_remove", body.args || {});
-      else if (action === "pack_enable") result = callTool("pack_enable", body.args || {});
-      else if (action === "pack_disable") result = callTool("pack_disable", body.args || {});
+      if (action === "pack_add") result = disp("pack_add", body.args);
+      else if (action === "pack_remove") result = disp("pack_remove", body.args);
+      else if (action === "pack_enable") result = disp("pack_enable", body.args);
+      else if (action === "pack_disable") result = disp("pack_disable", body.args);
       else if (action === "client_register") {
         const results = regAll({ url: `http://${HOST}:${PORT}/mcp`, stdioArgs: [path.join(ROOT, "server.mjs")], only: (body.args && body.args.clients) || null, uninstall: !!(body.args && body.args.uninstall) });
         result = toolResult({ results, ok: results.every((r) => r.ok) });
+        logEvent("client_register", { rid, client: actx.client, uninstall: !!(body.args && body.args.uninstall), only: (body.args && body.args.clients) || "all", ok: results.every((r) => r.ok) });
       }
-      else if (action === "trace_clear") result = callTool("trace_clear", {});
-      else if (["route_user_query","auto_orchestrate","auto_orchestrate_execute","search_catalog","compress_context","improve_propose","echo_instruction","guardrail_check"].includes(action)) result = callTool(action, body.args || {});
-      else if (action === "server_stop") { result = toolResult({ stopping: true }); setTimeout(() => { try { process.kill(PID, "SIGTERM"); } catch { /* */ } }, 150); }
-      else if (action === "server_restart") { result = toolResult({ restarting: true }); setTimeout(() => { try { process.kill(PID, "SIGTERM"); } catch { /* */ } }, 150); }
-      else if (action === "git_update") result = gitUpdate();
-      else { res.writeHead(400, { "Content-Type": "application/json" }); res.end(JSON.stringify({ ok: false, error: "unknown action " + action })); return; }
+      else if (action === "trace_clear") result = disp("trace_clear", {});
+      else if (["route_user_query","auto_orchestrate","auto_orchestrate_execute","search_catalog","compress_context","improve_propose","echo_instruction","guardrail_check","trace_read","trace_summary","logs_read","get_pack","list_packs","server_stats"].includes(action)) result = disp(action, body.args);
+      else if (action === "server_stop") { result = toolResult({ stopping: true }); logEvent("server_stop", { rid, client: actx.client }); setTimeout(() => { try { process.kill(PID, "SIGTERM"); } catch { /* */ } }, 150); }
+      else if (action === "server_restart") { result = toolResult({ restarting: true }); logEvent("server_restart", { rid, client: actx.client }); setTimeout(() => { try { process.kill(PID, "SIGTERM"); } catch { /* */ } }, 150); }
+      else if (action === "git_update") { result = gitUpdate(); logEvent("git_update", { rid, client: actx.client, ok: !(result && result.isError) }); }
+      else { appendLog({ kind: "action", rid, via: "dashboard-api", client: actx.client, action, isError: true, error: "unknown action" }); res.writeHead(400, { "Content-Type": "application/json" }); res.end(JSON.stringify({ ok: false, error: "unknown action " + action })); return; }
       const text = result && result.content && result.content[0] ? result.content[0].text : "";
       res.writeHead(200, { "Content-Type": "application/json" });
       res.end(JSON.stringify({ ok: !(result && result.isError), action, result: text }));
@@ -895,15 +1291,19 @@ function handle(req, res) {
     res.writeHead(204); res.end(); return;
   }
   if ((pathname === "/mcp" || pathname === "/") && req.method === "POST") {
+    const mctx = callerCtx(req, "mcp-http");
+    mctx.rid = rid;
     const chunks = [];
     req.on("data", (c) => chunks.push(c));
     req.on("end", () => {
+      const raw = Buffer.concat(chunks).toString();
+      appendLog({ kind: "rpc_in", rid, via: "mcp-http", client: mctx.client, bytes: Buffer.byteLength(raw) });
       let body;
-      try { body = JSON.parse(Buffer.concat(chunks).toString() || "{}"); }
-      catch { res.writeHead(200, { "Content-Type": "application/json" }); res.end(JSON.stringify({ jsonrpc: "2.0", id: null, error: { code: -32700, message: "Parse error" } })); return; }
+      try { body = JSON.parse(raw || "{}"); }
+      catch { appendLog({ kind: "rpc", rid, via: "mcp-http", client: mctx.client, isError: true, error: "parse error" }); res.writeHead(200, { "Content-Type": "application/json" }); res.end(JSON.stringify({ jsonrpc: "2.0", id: null, error: { code: -32700, message: "Parse error" } })); return; }
       let out;
-      try { out = rpc(body); }
-      catch (e) { res.writeHead(200, { "Content-Type": "application/json" }); res.end(JSON.stringify({ jsonrpc: "2.0", id: body?.id ?? null, error: { code: -32603, message: "Internal error: " + ((e && e.message) || e) } })); return; }
+      try { out = rpc(body, mctx); }
+      catch (e) { appendLog({ kind: "rpc", rid, via: "mcp-http", client: mctx.client, method: String(body?.method || ""), isError: true, error: String((e && e.message) || e).slice(0, 200) }); res.writeHead(200, { "Content-Type": "application/json" }); res.end(JSON.stringify({ jsonrpc: "2.0", id: body?.id ?? null, error: { code: -32603, message: "Internal error: " + ((e && e.message) || e) } })); return; }
       if (!out) { res.writeHead(202); res.end(); return; }
       res.writeHead(200, { "Content-Type": "application/json", "Accept": "application/json, text/event-stream" });
       res.end(JSON.stringify(out));
@@ -936,7 +1336,7 @@ if (TRANSPORT === "stdio") {
   inp.on("line", (line) => {
     if (!line.trim()) return;
     try {
-      const out = rpc(JSON.parse(line));
+      const out = rpc(JSON.parse(line), { via: "stdio", client: "stdio", client_src: "transport", rid: nextRid() });
       if (out) process.stdout.write(JSON.stringify(out) + "\n");
     } catch (e) {
       process.stdout.write(JSON.stringify({ jsonrpc: "2.0", id: null, error: { code: -32700, message: String(e.message) } }) + "\n");
