@@ -773,6 +773,7 @@ function callTool(name, args = {}) {
       });
     }
     case "trace_clear": {
+      mkdirp(STATE);
       const p = path.join(STATE, "traces.jsonl");
       fs.writeFileSync(p, "");
       return toolResult({ cleared: true, path: p });
@@ -807,11 +808,10 @@ function callTool(name, args = {}) {
       mkdirp(OVERLAY);
       let dest;
       if (kind === "skill") { dest = path.join(OVERLAY, "skills", n, "SKILL.md"); mkdirp(path.dirname(dest)); }
-      else {
-        const folder = kind === "agent" ? "agents" : kind === "command" ? "commands" : kind === "rule" ? "rules" : "workflows";
-        mkdirp(path.join(OVERLAY, folder));
-        dest = path.join(OVERLAY, folder, n + (kind === "workflow" ? ".yaml" : ".md"));
-      }
+      else if (kind === "workflow") { dest = path.join(OVERLAY, "workflows", n + ".yaml"); mkdirp(path.join(OVERLAY, "workflows")); }
+      else if (kind === "guardrail") { dest = path.join(OVERLAY, "guardrails.md"); }
+      else if (kind === "script") { dest = path.join(OVERLAY, "scripts", n + ".sh"); mkdirp(path.join(OVERLAY, "scripts")); }
+      else { const folder = kind === "agent" ? "agents" : kind === "command" ? "commands" : "rules"; dest = path.join(OVERLAY, folder, n + ".md"); mkdirp(path.join(OVERLAY, folder)); }
       const checked = safeJoin(OVERLAY, path.relative(OVERLAY, dest));
       if (!checked) return toolResult({ error: "path" }, true);
       fs.writeFileSync(checked, body);
@@ -981,6 +981,51 @@ function handle(req, res) {
   if ((pathname === "/metrics" || pathname === "/status") && req.method === "GET") {
     res.writeHead(200, { "Content-Type": "application/json" });
     res.end(metricsText());
+    return;
+  }
+  if (pathname === "/doctor" && req.method === "GET") {
+    const c = catalog();
+    const mem = process.memoryUsage();
+    const disk = diskInfo();
+    const git = gitInfo();
+    const pidPath = path.join(DATA_HOME, "skeinlet.pid");
+    let pid = 0;
+    try { pid = Number(fs.readFileSync(pidPath, "utf8") || "0"); } catch { pid = 0; }
+    const alive = pid > 0 && process.pid === pid;
+    const skillDir = path.join(CATALOG, "skills");
+    let skills = 0;
+    try { skills = fs.readdirSync(skillDir).length; } catch { skills = 0; }
+    const probe = probeClients();
+    const checks = [
+      { name: "node", ok: Number(process.versions.node.split(".")[0]) >= 18, detail: process.version },
+      { name: "home", ok: fs.existsSync(DATA_HOME), detail: DATA_HOME },
+      { name: "source", ok: fs.existsSync(path.join(ROOT, "server.mjs")), detail: ROOT },
+      { name: "catalog", ok: skills >= 16, detail: skills + " skills" },
+      { name: "pid", ok: !!(pid && alive), detail: pid || "none" },
+      { name: "health", ok: true, detail: "ok" },
+      { name: "port", ok: true, detail: String(PORT) },
+      { name: "disk", ok: true, detail: disk ? disk.free_mib + " MiB free (" + disk.use_pct + " used)" : "n/a" },
+    ];
+    const out = {
+      ok: checks.every((x) => x.ok),
+      checks,
+      clients: probe,
+      port: PORT,
+      host: HOST,
+      transport: TRANSPORT,
+      version: VERSION,
+      uptime_s: Math.round((Date.now() - started) / 1000),
+      rss_mib: rss(),
+      heap_mib: Math.round(mem.heapUsed / 1048576),
+      cpu_pct: cpuPercent(),
+      counts: { agents: c.agents.length, skills: c.skills.length, commands: c.commands.length, workflows: c.workflows.length, rules: c.rules.length },
+      overlay: OVERLAY,
+      disabled: [...disabled],
+      disk,
+      git,
+    };
+    res.writeHead(200, { "Content-Type": "application/json" });
+    res.end(JSON.stringify(out));
     return;
   }
   if (pathname === "/stats" && req.method === "GET") {
@@ -1232,6 +1277,8 @@ function handle(req, res) {
     res.end(JSON.stringify({
       total: events.length, byMode, byTool, byClient, byVia, hourly: hours,
       totals: {
+        calls: events.length,
+        distinct_tools: Object.keys(byTool).length,
         errors: errs,
         est_tokens_in: tokIn,
         est_tokens_out: tokOut,
@@ -1310,6 +1357,24 @@ function handle(req, res) {
     });
     return;
   }
+  /* Static assets for the control deck (screenshots, diagrams) served from
+     docs/assets so medium-zoom and share previews have real files to open. */
+  if (pathname.startsWith("/docs/assets") && req.method === "GET") {
+    const rel = path.join(ROOT, pathname);
+    try {
+      if (!fs.existsSync(rel) || !fs.statSync(rel).isFile()) throw new Error("not a file");
+    } catch {
+      res.writeHead(404, { "Content-Type": "application/json" });
+      res.end(JSON.stringify({ error: "asset not found" }));
+      return;
+    }
+    const ext = path.extname(rel).toLowerCase();
+    const type = { ".png": "image/png", ".svg": "image/svg+xml", ".jpg": "image/jpeg", ".webp": "image/webp" }[ext] || "application/octet-stream";
+    res.writeHead(200, { "Content-Type": type, "Cache-Control": "public, max-age=31536000, immutable" });
+    res.end(fs.readFileSync(rel));
+    return;
+  }
+
   res.writeHead(404, { "Content-Type": "application/json" });
   res.end(JSON.stringify({ error: "not found" }));
 }

@@ -65,7 +65,8 @@ nav{padding:8px 8px;flex:1;overflow-y:auto}
 /* ---------- Main ---------- */
 .wrap{flex:1;display:flex;flex-direction:column;height:100%;min-width:0}
 header.top{display:flex;align-items:center;gap:16px;padding:13px 26px;border-bottom:1px solid var(--border);
-  background:color-mix(in srgb,var(--bg) 60%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+  background:color-mix(in srgb,var(--bg) 60%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+  position:sticky;top:0;z-index:50}
 header.top .crumb{font-size:1.05rem;font-weight:600;letter-spacing:-.2px}
 header.top .crumb span{color:var(--dim);font-weight:400}
 .top-actions{margin-left:auto;display:flex;align-items:center;gap:9px}
@@ -241,6 +242,28 @@ pre.logs{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.72rem;back
 ::-webkit-scrollbar{width:10px;height:10px}
 ::-webkit-scrollbar-thumb{background:var(--border2);border-radius:6px;border:2px solid var(--bg)}
 ::-webkit-scrollbar-track{background:transparent}
+
+/* ---------- Share widget ---------- */
+.share{margin:24px 0 8px;max-width:960px;border:1px solid var(--border);background:var(--card);border-radius:var(--radius);padding:22px}
+.share h2{font-size:1.2rem;letter-spacing:-.3px;margin-bottom:4px}
+.share .sub{color:var(--muted);font-size:.86rem;margin-bottom:14px}
+.share textarea{width:100%;min-height:140px;background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:10px;padding:12px 14px;font:inherit;font-size:.86rem;line-height:1.5;resize:vertical}
+.share .row{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px;align-items:center}
+.share .sbtn{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--border2);background:var(--input);color:var(--text);border-radius:9px;padding:8px 13px;font-size:.82rem;font-weight:600;cursor:pointer;font-family:inherit}
+.share .sbtn:hover{border-color:var(--accent)}
+.share .sbtn.primary{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#04121f;border-color:transparent;font-weight:700;box-shadow:0 4px 18px var(--glow)}
+.share .sbtn.primary:hover{filter:brightness(1.08)}
+.share .tags{color:var(--dim);font-size:.74rem;margin-top:14px;line-height:1.7}
+.share .tags b{color:var(--accent2);font-weight:600}
+.share .toast{color:var(--ok);font-size:.82rem}
+
+/* image zoom: screenshots open at full size (medium-zoom) */
+main img[data-zoomable]{cursor:zoom-in}
+
+/* medium-zoom ships z-index auto, so the sticky header (z-index 50) painted over
+   the top of the opened image. Lift the overlay above every page layer. */
+.medium-zoom-overlay{z-index:1000}
+.medium-zoom-image--opened{z-index:1001;cursor:zoom-out}
 </style>
 </head>
 <body>
@@ -295,6 +318,7 @@ pre.logs{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.72rem;back
           </div>
         </div>
         <div class="kpis" id="ov-kpis" style="margin-top:16px"></div>
+        <div class="share" id="ov-share"></div>
       </section>
 
       <!-- ===== METRICS ===== -->
@@ -305,6 +329,13 @@ pre.logs{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.72rem;back
         <h2>CPU %</h2><div class="panel"><canvas class="chart tall" id="m-cpu"></canvas></div>
         <h2>Memory MiB</h2><div class="panel"><canvas class="chart tall" id="m-mem"></canvas></div>
         <h2>Runtime</h2><div class="tblcard"><table id="met-table"></table></div>
+        <div style="margin-top:18px">
+          <h2>Reference screenshots</h2>
+          <div class="grid g2" style="margin-top:10px">
+            <div><img src="/docs/assets/shot-metrics.png" alt="Metrics view" data-zoomable style="width:100%;height:auto;border-radius:10px;display:block;border:1px solid var(--border)"></div>
+            <div><img src="/docs/assets/shot-overview.png" alt="Overview view" data-zoomable style="width:100%;height:auto;border-radius:10px;display:block;border:1px solid var(--border)"></div>
+          </div>
+        </div>
       </section>
 
       <!-- ===== PLAYGROUND ===== -->
@@ -334,6 +365,13 @@ pre.logs{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.72rem;back
             <span class="mut" id="ev-hint">Reads <span class="code">state/traces.jsonl</span></span>
           </div>
           <div id="ev-out"></div>
+        </div>
+        <div style="margin-top:18px">
+          <h2>Reference screenshots</h2>
+          <div class="grid g2" style="margin-top:10px">
+            <div><img src="/docs/assets/shot-playground.png" alt="Playground view" data-zoomable style="width:100%;height:auto;border-radius:10px;display:block;border:1px solid var(--border)"></div>
+            <div><img src="/docs/assets/shot-traces.png" alt="Traces view" data-zoomable style="width:100%;height:auto;border-radius:10px;display:block;border:1px solid var(--border)"></div>
+          </div>
         </div>
       </section>
 
@@ -420,6 +458,13 @@ pre.logs{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.72rem;back
         <div class="toolbar" style="margin-top:16px">
           <button class="btn sm" onclick="traces.refresh()">↻ refresh</button>
           <button class="btn dng sm" onclick="traces.clear()">clear traces</button>
+        </div>
+        <div style="margin-top:18px">
+          <h2>Reference screenshots</h2>
+          <div class="grid g2" style="margin-top:10px">
+            <div><img src="/docs/assets/shot-traces.png" alt="Traces view" data-zoomable style="width:100%;height:auto;border-radius:10px;display:block;border:1px solid var(--border)"></div>
+            <div><img src="/docs/assets/shot-catalog.png" alt="Catalog view" data-zoomable style="width:100%;height:auto;border-radius:10px;display:block;border:1px solid var(--border)"></div>
+          </div>
         </div>
       </section>
 
@@ -1167,6 +1212,153 @@ const config={
     $("cfg-table").innerHTML="<tr><th>key</th><th>value</th></tr>"+rows.map(rw=>"<tr><td class='mut' style='text-transform:uppercase;font-size:.7rem;letter-spacing:.5px'>"+esc(rw[0])+"</td><td class='code'>"+esc(rw[1]==null?", ":rw[1])+"</td></tr>").join("");
   }
 };
+
+/* ============================ medium-zoom (pinned 1.1.2, jsDelivr, SRI) ============================ */
+/* Loads medium-zoom from jsDelivr with an integrity hash. If the CDN is blocked
+   or offline, images simply stay static: nothing throws. */
+(function(){
+  var SRC = "https://cdn.jsdelivr.net/npm/medium-zoom@1.1.2/dist/medium-zoom.min.js";
+  var SRI = "sha384-kRRREbu8lthVytGQVverh9PZPe8fRyg3vK2wO1w0kyeSqE7UfEdXhV/fWfaW/h3A";
+  function boot(){
+    var s = document.createElement("script");
+    s.src = SRC; s.async = true; s.integrity = SRI;
+    s.crossOrigin = "anonymous"; s.referrerPolicy = "no-referrer";
+    s.onload = function(){
+      if (typeof window.mediumZoom !== "function") return;
+      var imgs = [].slice.call(document.querySelectorAll("main img[data-zoomable]"));
+      if (!imgs.length) return;
+      imgs.forEach(function(img){
+        if (!img.getAttribute("data-zoom-src")) img.setAttribute("data-zoom-src", img.currentSrc || img.src);
+        if (!img.getAttribute("title")) img.setAttribute("title", "Click to enlarge");
+      });
+      window.mediumZoom(imgs, {
+        margin: 28,
+        background: "rgba(4,6,10,.94)"
+      });
+    };
+    s.onerror = function(){ /* offline or blocked: images stay static */ };
+    document.head.appendChild(s);
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
+  else boot();
+})();
+
+/* ============================ share widget ============================ */
+(function(){
+  "use strict";
+  if (window.__skeinletShareLoaded) return;
+  window.__skeinletShareLoaded = true;
+  var HOME = "https://ujas-dev.github.io/skeinlet/";
+  var REPO = "https://github.com/ujas-dev/skeinlet";
+  function meta(sel, attr){
+    var el = document.querySelector(sel);
+    return el ? (el.getAttribute(attr || "content") || "").trim() : "";
+  }
+  function ready(fn){
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", fn);
+    else fn();
+  }
+  ready(function(){
+    var canonical = (document.querySelector('link[rel="canonical"]') || {}).href || HOME;
+    var url = canonical.replace(/#.*$/, "");
+    var title = meta('meta[property="og:title"]') || document.title;
+    var desc = meta('meta[property="og:description"]') || meta('meta[name="description"]') || "";
+    var image = meta('meta[property="og:image"]') || "";
+    var tags = ["MCP","AIAgents","LLM","DeveloperTools","OpenSource","ContextEngineering","Claude Code","Cursor"];
+    var tagLine = tags.map(function(t){ return "#" + t; }).join(" ");
+    var post = "skeinlet: a local, zero-dependency MCP harness for coding agents.\n\n"
+      + "→ routes requests to a workflow\n"
+      + "→ compresses context (~96.6% smaller)\n"
+      + "→ guardrails with allow/confirm/deny\n"
+      + "→ 25 tools · 133 packs · MIT\n\n"
+      + HOME + "\n\n" + tagLine;
+    var tweet = "skeinlet: a local, zero-dependency MCP harness for coding agents.\n\n"
+      + "→ routes requests to a workflow\n"
+      + "→ compresses context (~96.6% smaller)\n"
+      + "→ guardrails with allow/confirm/deny\n"
+      + "→ 25 tools, 133 packs, MIT\n\n"
+      + HOME + "\n\n#MCP #AIAgents #LLM";
+    if (tweet.length > 278) tweet = tweet.slice(0, 275) + "\u2026";
+    var enc = encodeURIComponent;
+    var links = {
+      linkedin: "https://www.linkedin.com/sharing/share-offsite/?url=" + enc(url),
+      x: "https://twitter.com/intent/tweet?text=" + enc(tweet),
+      reddit: "https://www.reddit.com/submit?url=" + enc(url) + "&title=" + enc(title),
+      hn: "https://news.ycombinator.com/submitlink?u=" + enc(url) + "&t=" + enc(title),
+      facebook: "https://www.facebook.com/sharer/sharer.php?u=" + enc(url),
+      whatsapp: "https://api.whatsapp.com/send?text=" + enc(title + " " + url),
+      telegram: "https://t.me/share/url?url=" + enc(url) + "&text=" + enc(title),
+      email: "mailto:?subject=" + enc(title) + "&body=" + enc(post)
+    };
+    var sec = document.getElementById("ov-share");
+    if (!sec) return;
+    sec.innerHTML = ''
+      + '<h2>Share skeinlet</h2>'
+      + '<p class="sub">A ready-to-post draft with keywords and hashtags. Copy it, or use a network button.</p>'
+      + '<textarea id="skeinletShareText" readonly aria-label="Suggested post text"></textarea>'
+      + '<div class="row">'
+      + '<button class="sbtn primary" data-copy="post">Copy post</button>'
+      + '<button class="sbtn" data-copy="link">Copy link</button>'
+      + '<button class="sbtn" data-copy="tweet">Copy tweet</button>'
+      + '<a class="sbtn" href="' + HOME + '" target="_blank" rel="noopener">Project home</a>'
+      + '<a class="sbtn" data-net="linkedin" target="_blank" rel="noopener" aria-label="Share skeinlet on LinkedIn">LinkedIn</a>'
+      + '<a class="sbtn" data-net="x" target="_blank" rel="noopener" aria-label="Share skeinlet on X">X / Twitter</a>'
+      + '<a class="sbtn" data-net="reddit" target="_blank" rel="noopener" aria-label="Share skeinlet on Reddit">Reddit</a>'
+      + '<a class="sbtn" data-net="hn" target="_blank" rel="noopener" aria-label="Share skeinlet on Hacker News">Hacker News</a>'
+      + '<a class="sbtn" data-net="whatsapp" target="_blank" rel="noopener" aria-label="Share skeinlet on WhatsApp">WhatsApp</a>'
+      + '<a class="sbtn" data-net="telegram" target="_blank" rel="noopener" aria-label="Share skeinlet on Telegram">Telegram</a>'
+      + '<a class="sbtn" data-net="email" aria-label="Share skeinlet by email">Email</a>'
+      + (image ? '<button class="sbtn" type="button" data-dl>Download image</button>' : '')
+      + '<span class="toast" id="skeinletShareToast" role="status" aria-live="polite"></span>'
+      + '</div>'
+      + '<p class="tags">Keywords: <b>MCP server, Model Context Protocol, AI agents, LLM harness, context compression, token reduction, guardrails, Claude Code, Cursor, Codex</b><br>Hashtags: <b>' + tagLine.replace(/</g, "") + '</b></p>';
+    var ta = sec.querySelector("#skeinletShareText");
+    var toast = sec.querySelector("#skeinletShareToast");
+    ta.value = post;
+    function say(msg){
+      toast.textContent = msg;
+      clearTimeout(say._t);
+      say._t = setTimeout(function(){ toast.textContent = ""; }, 2600);
+    }
+    function copy(text, label){
+      function fallback(){
+        try { ta.focus(); ta.select(); var ok = document.execCommand("copy"); say(ok ? label + " copied" : "Select the text and copy manually"); } catch(e){ say("Select the text and copy manually"); }
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function(){ say(label + " copied"); }, fallback);
+      } else fallback();
+    }
+    sec.querySelectorAll("[data-net]").forEach(function(a){
+      a.setAttribute("href", links[a.getAttribute("data-net")] || "#");
+    });
+    sec.addEventListener("click", function(e){
+      var dl = e.target.closest("[data-dl]");
+      if (dl) {
+        if (image) {
+          say("Preparing image…");
+          fetch(image, { mode: "cors", credentials: "omit" })
+            .then(function(r){ if (!r.ok) throw new Error("HTTP " + r.status); return r.blob(); })
+            .then(function(blob){
+              var objUrl = URL.createObjectURL(blob);
+              var a = document.createElement("a");
+              a.href = objUrl; a.download = "skeinlet-og.png"; a.rel = "noopener"; a.style.display = "none";
+              document.body.appendChild(a); a.click(); a.remove();
+              setTimeout(function(){ URL.revokeObjectURL(objUrl); }, 5000);
+              say("Image downloaded");
+            })
+            .catch(function(){ window.open(image, "_blank", "noopener"); say("Opened the image in a new tab"); });
+        }
+        return;
+      }
+      var b = e.target.closest("[data-copy]");
+      if (!b) return;
+      var what = b.getAttribute("data-copy");
+      if (what === "post") copy(post, "Post");
+      else if (what === "link") copy(url, "Link");
+      else if (what === "tweet") copy(tweet, "Tweet");
+    });
+  });
+})();
 
 /* ============================ boot ============================ */
 ui.init();

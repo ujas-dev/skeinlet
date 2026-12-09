@@ -1,0 +1,46 @@
+name: Good first issue
+description: A small, self-contained task for new contributors.
+title: "[good first issue] "
+labels: ["good first issue"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for picking this up! This is a good first issue: small, self-contained, and a safe way to make your first skeinlet contribution. Comment to claim it before you start, so no one duplicates the work.
+  - type: textarea
+    id: what
+    attributes:
+      label: What needs to be done
+      description: A clear, concise description of the task.
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Why it matters
+      description: Who benefits and what changes once this is done.
+    validations:
+      required: true
+  - type: textarea
+    id: how
+    attributes:
+      label: Suggested approach
+      description: Files to touch, commands to run, any gotchas.
+    validations:
+      required: true
+  - type: textarea
+    id: verification
+    attributes:
+      label: How to verify
+      description: Commands to run and expected output (e.g. `node test.mjs`, `node catalog/scripts/validate-packs.mjs`).
+    validations:
+      required: true
+  - type: checkboxes
+    id: constraints
+    attributes:
+      label: Constraints acknowledged
+      options:
+        - label: Can be implemented with the Node standard library only.
+          required: true
+        - label: Written in original words or code, not copied from another repository (clean-room).
+          required: true

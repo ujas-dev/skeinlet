@@ -1,29 +1,78 @@
-# Contributing
+# Contributing to skeinlet
 
-Thanks for helping improve skeinlet.
+Thanks for helping improve skeinlet. This guide walks you from first clone to first merged PR.
 
-## Ground rules
-- **Clean-room.** Implement capabilities in original words and code. Do not copy another
-  repository's prompt text, skill wording, or source. See `CLEAN-ROOM-POLICY.md`.
-- **Zero dependencies in core.** Node stdlib only. New dependencies need explicit approval.
-- **Evidence over adjectives.** Cite command + exit code + output for any claim.
+## Before you start
 
-## Add a pack
-- User packs belong in the **overlay** (`~/.skeinlet/overlay`), not the core catalog.
-- Core pack layout: `catalog/agents/<name>.md`, `catalog/skills/<name>/SKILL.md`,
-  `catalog/commands/<name>.md`, `catalog/workflows/<name>.yaml`, `catalog/rules/<name>.md`.
-- Frontmatter needs `name` and `description` (workflows need a top-level `description:`).
+- Read the [Code of Conduct](CODE_OF_CONDUCT.md). By participating you agree to it.
+- skeinlet is **zero-dependency** (Node standard library only) and **clean-room**: implement capabilities in original words and code. Do not copy another repository's prompt text, skill wording, or source. See `CLEAN-ROOM-POLICY.md`.
 
-## Before you open a PR
+## 1. Set up
+
+```bash
+git clone https://github.com/ujas-dev/skeinlet.git
+cd skeinlet
+node --version   # must be >=20
+```
+
+Run the validation gates. All must pass before a PR is reviewed:
+
 ```bash
 node catalog/scripts/validate-packs.mjs   # all packs have frontmatter + descriptions
-node catalog/scripts/scan-secrets.mjs .    # no secrets
-node test.mjs                              # smoke tests
-node benchmarks/run.mjs                    # routing accuracy + token savings
+node catalog/scripts/scan-secrets.mjs .   # no secrets
+node test.mjs                             # smoke tests (25 tools)
+node benchmarks/run.mjs                   # routing accuracy + token savings
 ```
-- Keep diffs small and focused; one concern per PR.
-- Use conventional commits (`feat:`, `fix:`, `docs:`, `test:`).
-- Describe the problem and paste the verification output.
 
-## Code of conduct
-By participating you agree to the `CODE_OF_CONDUCT.md`.
+## 2. Find a good first issue
+
+Look for issues labeled `good first issue`. Typical good first issues for skeinlet:
+
+- Adding a new overlay pack (agent, skill, command, workflow, rule) in original words
+- Improving documentation or README examples
+- Adding a CLI flag or a small `server.mjs` tool
+- Fixing a typo or broken link in docs
+
+If you want to propose a new capability, open a [feature request](https://github.com/ujas-dev/skeinlet/issues/new?template=feature_request.yml) and get maintainer feedback before writing code.
+
+Comment on the issue to claim it before you start, so no one duplicates the work.
+
+## 3. Make your change
+
+- Fork the repo, create a branch from `main`: `git checkout -b your-change`
+- Keep the diff small and focused: one concern per PR.
+- Write commits with conventional messages: `feat:`, `fix:`, `docs:`, `test:`, `chore:`.
+- If you add or edit a pack, include frontmatter (`name`, `description`).
+- If you change behaviour, update `CHANGELOG.md`.
+- No em dashes in repo text (matching the rest of the repo).
+
+## 4. Verify before you open a PR
+
+```bash
+node catalog/scripts/validate-packs.mjs
+node catalog/scripts/scan-secrets.mjs .
+node scripts/check-site.mjs      # if you touched docs
+node test.mjs
+node benchmarks/run.mjs
+```
+
+Paste the **real command output** (exit codes included) in your PR. Evidence over adjectives.
+
+## 5. Open the PR
+
+- Use the pull request template (`.github/pull_request_template.md`).
+- State the problem, then the change. One concern per PR.
+- Paste verification output.
+- A maintainer will review; be prepared to address review comments.
+
+## What happens after merge
+
+Your PR is squash-merged into `main`. CI runs on every push and PR. Releases cut from `main` as tarballs and (eventually) npm.
+
+## Questions?
+
+- Usage questions: [GitHub Discussions](https://github.com/ujas-dev/skeinlet/discussions).
+- Bugs / features: open an issue (see templates in `.github/ISSUE_TEMPLATE/`).
+- Security: report privately per `SECURITY.md`, never as a public issue.
+
+See also `GOVERNANCE.md` (maintainer roles, decision making) and `COMMUNITY.md` (chat strategy, where to get help). Release targets and growth metrics are in [ROADMAP.md](ROADMAP.md).
