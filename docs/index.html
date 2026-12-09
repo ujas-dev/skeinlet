@@ -3,825 +3,541 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>skeinlet, the measurable MCP harness for LLM coding agents</title>
-<meta name="description" content="A local, zero-dependency MCP server that routes requests, compresses context to a token budget, enforces guardrails, and measures the result. 25 tools, 133 original packs, MIT.">
-<meta name="keywords" content="MCP server, Model Context Protocol, AI agents, LLM harness, context compression, token reduction, Claude Code, Cursor, Codex, AI coding assistant, open source developer tools, agent framework">
+<title>skeinlet — the measurable MCP harness for LLM coding agents</title>
+
+<meta name="description" content="skeinlet is a local, zero-dependency MCP server that routes requests to the right packs, compresses context to a token budget, enforces guardrails, and measures its own routing accuracy and token savings. 133 original packs · 25 typed MCP tools · MIT.">
+<meta name="keywords" content="MCP server, Model Context Protocol, AI agents, LLM harness, context compression, token reduction, Claude Code, Cursor, Codex, OpenCode, Hermes, AI coding assistant, open source developer tools, agent framework, self-benchmarked, clean-room">
 <meta name="author" content="skeinlet contributors">
-<meta name="robots" content="index,follow,max-image-preview:large">
-<link rel="canonical" href="https://ujas-dev.github.io/skeinlet/">
+<meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1">
 <meta name="theme-color" content="#07080c">
 <meta name="color-scheme" content="dark light">
 <meta name="application-name" content="skeinlet">
-<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
-<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="skeinlet">
-<meta property="og:title" content="skeinlet, the measurable MCP harness for LLM coding agents">
-<meta property="og:description" content="A local, zero-dependency MCP server that routes requests, compresses context to a token budget, enforces guardrails, and measures the result. 25 tools, 133 original packs, MIT.">
+<meta property="og:title" content="skeinlet — the measurable MCP harness for LLM coding agents">
+<meta property="og:description" content="skeinlet is a local, zero-dependency MCP server that routes requests to the right packs, compresses context to a token budget, enforces guardrails, and measures its own routing accuracy and token savings. 133 original packs · 25 typed MCP tools · MIT.">
 <meta property="og:url" content="https://ujas-dev.github.io/skeinlet/">
 <meta property="og:image" content="https://ujas-dev.github.io/skeinlet/assets/og-cover.png">
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="skeinlet, the measurable MCP harness for LLM coding agents">
+<meta property="og:image:alt" content="skeinlet — the measurable MCP harness for LLM coding agents">
 <meta property="og:locale" content="en_US">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="skeinlet, the measurable MCP harness for LLM coding agents">
-<meta name="twitter:description" content="A local, zero-dependency MCP server that routes requests, compresses context to a token budget, enforces guardrails, and measures the result. 25 tools, 133 original packs, MIT.">
+<meta name="twitter:title" content="skeinlet — the measurable MCP harness for LLM coding agents">
+<meta name="twitter:description" content="skeinlet is a local, zero-dependency MCP server that routes requests to the right packs, compresses context to a token budget, enforces guardrails, and measures its own routing accuracy and token savings.">
 <meta name="twitter:image" content="https://ujas-dev.github.io/skeinlet/assets/og-cover.png">
 <meta name="twitter:image:alt" content="skeinlet share card">
+<link rel="canonical" href="https://ujas-dev.github.io/skeinlet/">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": "https://ujas-dev.github.io/skeinlet/#website",
+      "url": "https://ujas-dev.github.io/skeinlet/",
+      "name": "skeinlet",
+      "description": "A local, zero-dependency MCP harness for LLM coding agents. Routes requests, compresses context, enforces guardrails, and measures accuracy/token savings."
+    },
+    {
+      "@type": "WebPage",
+      "@id": "https://ujas-dev.github.io/skeinlet/#webpage",
+      "url": "https://ujas-dev.github.io/skeinlet/",
+      "name": "skeinlet",
+      "description": "A local, zero-dependency MCP harness for LLM coding agents. Routes requests, compresses context, enforces guardrails, and measures accuracy/token savings.",
+      "inLanguage": "en",
+      "isPartOf": { "@id": "https://ujas-dev.github.io/skeinlet/#website" },
+      "primaryImageOfPage": {
+        "@type": "ImageObject",
+        "url": "https://ujas-dev.github.io/skeinlet/assets/og-cover.png",
+        "width": 1200,
+        "height": 630
+      }
+    },
+    {
+      "@type": "SoftwareApplication",
+      "@id": "https://ujas-dev.github.io/skeinlet/#app",
+      "name": "skeinlet",
+      "applicationCategory": "DeveloperApplication",
+      "operatingSystem": "Linux, macOS, Windows (WSL)",
+      "description": "Local MCP server that routes requests, compresses context to a token budget, enforces guardrails, and ships a reproducible benchmark.",
+      "url": "https://ujas-dev.github.io/skeinlet/",
+      "codeRepository": "https://github.com/ujas-dev/skeinlet",
+      "license": "https://opensource.org/licenses/MIT",
+      "programmingLanguage": "JavaScript",
+      "softwareVersion": "0.1.0",
+      "image": "https://ujas-dev.github.io/skeinlet/assets/og-cover.png"
+    }
+  ]
+}
+</script>
+
 <style>
 :root{
-  --bg:#07080c; --bg2:#0b0d13; --side:#0a0c11; --panel:#111420; --card:#12151f;
+  --bg:#07080c; --bg2:#0b0d13; --panel:#111420; --card:#12151f;
   --border:#1f2433; --border2:#2a3145; --text:#e9ecf2; --muted:#7d8598; --dim:#59627a;
   --accent:#38bdf8; --accent2:#a78bfa; --ok:#4ade80; --warn:#fbbf24; --danger:#f87171;
-  --input:#151927; --glow:rgba(56,189,248,.35); --radius:14px;
+  --input:#151927; --glow:rgba(56,189,248,.35); --radius:16px;
+  --shadow:0 20px 40px -10px rgba(0,0,0,.5);
 }
 html[data-theme="light"]{
-  --bg:#eef1f7; --bg2:#e6eaf2; --side:#f7f9fc; --panel:#ffffff; --card:#ffffff;
-  --border:#dfe4ee; --border2:#ccd4e2; --text:#141a26; --muted:#5e6779; --dim:#8a93a5;
-  --input:#f1f4fa; --glow:rgba(2,132,199,.25);
+  --bg:#f8fafc; --bg2:#ffffff; --panel:#f1f5f9; --card:#ffffff;
+  --border:#e2e8f0; --border2:#cbd5e1; --text:#0f172a; --muted:#64748b; --dim:#94a3b8;
+  --accent:#0ea5e9; --accent2:#8b5cf6; --ok:#22c55e; --warn:#eab308; --danger:#ef4444;
+  --input:#f8fafc; --glow:rgba(14,165,233,.2); --shadow:0 20px 40px -10px rgba(0,0,0,.1);
 }
+
 *{box-sizing:border-box;margin:0;padding:0}
-html,body{height:100%}
+html{
+  overflow-y:scroll;
+  scroll-behavior:smooth;
+  font-size:14px;
+}
 body{
   background:
-    radial-gradient(1200px 600px at 12% -10%, color-mix(in srgb, var(--accent) 10%, transparent), transparent 60%),
-    radial-gradient(900px 500px at 100% 0%, color-mix(in srgb, var(--accent2) 9%, transparent), transparent 55%),
+    radial-gradient(1400px 700px at 10% -10%, color-mix(in srgb, var(--accent) 8%, transparent), transparent 55%),
+    radial-gradient(1000px 600px at 110% 0%, color-mix(in srgb, var(--accent2) 7%, transparent), transparent 50%),
     var(--bg);
   color:var(--text);
   font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
-  overflow-y:auto; -webkit-font-smoothing:antialiased; font-size:14px;
+  min-height:100vh;
+  line-height:1.6;
+  -webkit-font-smoothing:antialiased;
 }
-a{color:var(--accent);text-decoration:none}
-a:hover{text-decoration:underline}
-code.inl{background:var(--input);padding:0 4px;border-radius:6px;font-size:.87rem;border:1px solid var(--border)}
-pre{background:var(--input);border:1px solid var(--border);border-radius:10px;padding:14px 16px;overflow-x:auto;line-height:1.5}
+a{color:var(--accent);text-decoration:none;transition:color 0.2s}
+a:hover{color:var(--accent2);text-decoration:underline}
+code.inl{background:var(--input);padding:0 5px;border-radius:6px;font-size:.87rem;border:1px solid var(--border)}
+pre{background:var(--input);border:1px solid var(--border);border-radius:12px;padding:16px 18px;overflow-x:auto;line-height:1.5;margin:12px 0}
 .c{color:var(--dim)}
 .grad{background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;color:transparent}
-.app{display:flex;height:100vh;overflow:hidden}
-/* ---------- Sidebar ---------- */
-aside{
-  width:238px;min-width:238px;background:color-mix(in srgb,var(--side) 82%,transparent);
-  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
-  border-right:1px solid var(--border);display:flex;flex-direction:column;height:100%;
+.section{position:relative;padding:96px 24px;max-width:1200px;margin:0 auto;scroll-margin-top:90px}
+.section h2{font-size:clamp(2rem,4vw,3rem);margin-bottom:10px;letter-spacing:-.5px;line-height:1.1}
+.section p.lead{font-size:clamp(1.1rem,2vw,1.4rem);color:var(--muted);max-width:700px;margin-bottom:30px;line-height:1.7}
+.eyebrow{font-size:.75rem;letter-spacing:1.6px;text-transform:uppercase;color:var(--accent);font-weight:700;display:block;margin-bottom:12px}
+
+.navbar{
+  position:fixed;top:0;left:0;right:0;height:72px;
+  background:color-mix(in srgb, var(--bg) 70%, transparent);
+  backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+  border-bottom:1px solid var(--border);z-index:100;
+  display:flex;align-items:center;justify-content:space-between;padding:0 28px;
 }
-.brand{padding:18px 18px 14px;display:flex;align-items:center;gap:11px;border-bottom:1px solid var(--border)}
-.brand .mark{width:30px;height:30px;border-radius:8px;display:block;flex-shrink:0;box-shadow:0 0 18px var(--glow)}
-.brand b{font-size:1.02rem;letter-spacing:-.3px;display:block}
-.brand small{color:var(--muted);font-size:.68rem;letter-spacing:.4px}
-nav{padding:8px 8px;flex:1;overflow-y:auto}
-.navh{color:var(--dim);font-size:.62rem;text-transform:uppercase;letter-spacing:1px;padding:13px 10px 5px;font-weight:600}
-.nitem{display:flex;align-items:center;gap:11px;padding:8px 10px;border-radius:10px;cursor:pointer;color:var(--muted);font-size:.88rem;border:1px solid transparent;margin-bottom:1px;transition:background .14s,color .14s;user-select:none}
-.nitem:hover{background:color-mix(in srgb,var(--accent) 8%,transparent);color:var(--text)}
-.nitem.active{background:color-mix(in srgb,var(--accent) 14%,transparent);color:var(--accent);border-color:color-mix(in srgb,var(--accent) 32%,transparent)}
-.nitem .ico{width:22px;height:22px;display:grid;place-items:center;border-radius:6px;background:var(--input);font-size:.8rem;flex-shrink:0}
-.nitem.active .ico{background:color-mix(in srgb,var(--accent) 22%,transparent)}
-.nitem .badge{margin-left:auto;background:var(--input);color:var(--muted);font-size:.68rem;padding:1px 7px;border-radius:99px;font-variant-numeric:tabular-nums}
-/* ---------- Main content ---------- */
-.wrap{flex:1;overflow-y:auto;background:var(--bg2)}
-header.top{
-  display:flex;align-items:center;gap:16px;padding:14px 26px;border-bottom:1px solid var(--border);
-  background:color-mix(in srgb,var(--bg) 60%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
-  position:sticky;top:0;z-index:50
-}
-.crumb{font-size:1.05rem;font-weight:600;letter-spacing:-.2px}
-.top-actions{margin-left:auto;display:flex;align-items:center;gap:9px}
-.kbtn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--border2);background:var(--input);color:var(--text);border-radius:9px;padding:7px 11px;font-size:.82rem;font-weight:600;cursor:pointer;font-family:inherit}
-.kbtn:hover{border-color:var(--accent)}
-.kbtn .mut{color:var(--dim);font-weight:400;font-size:.78rem}
-.pill{display:flex;align-items:center;gap:6px}
-.sdot{width:7px;height:7px;border-radius:50%;background:var(--ok)}
-/* ---------- Views ---------- */
-main{padding:26px 30px 40px;max-width:1200px;margin:0 auto}
-section.view{display:none}
-section.view.active{display:block}
-section.view h1{font-size:clamp(1.9rem,4vw,2.8rem);margin-bottom:6px;letter-spacing:-.4px}
-.sub{color:var(--muted);font-size:.9rem;margin-bottom:18px;line-height:1.55}
-section.view .hero{margin-bottom:34px}
-section.view .hero h1{margin-bottom:10px}
-.eyebrow{font-size:.78rem;letter-spacing:1px;text-transform:uppercase;color:var(--dim);margin-bottom:8px;display:block}
-.lead{font-size:1.05rem;line-height:1.6;color:var(--text);max-width:720px}
-.cta{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
-.btn{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--border2);background:var(--input);color:var(--text);border-radius:9px;padding:9px 16px;font-size:.88rem;font-weight:600;cursor:pointer;font-family:inherit}
-.btn:hover{border-color:var(--accent)}
-.btn.acc{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#04121f;border-color:transparent;font-weight:700;box-shadow:0 4px 18px var(--glow)}
-.btn.acc:hover{filter:brightness(1.08)}
+.navbar .brand{display:flex;align-items:center;gap:12px;text-decoration:none}
+.navbar .brand svg{width:26px;height:26px;filter:drop-shadow(0 0 10px var(--glow))}
+.navbar .brand div b{font-size:1.05rem;letter-spacing:-.3px}
+.navbar .brand div small{color:var(--muted);font-size:.65rem;letter-spacing:.4px}
+.nav-links{display:flex;gap:0;align-items:center}
+.nav-links a{color:var(--muted);font-size:.86rem;padding:8px 14px;border-radius:10px;border:1px solid transparent;margin:0 2px;font-weight:500;transition:all 0.3s;text-decoration:none}
+.nav-links a:hover{background:var(--input);color:var(--text);border-color:var(--border2)}
+.nav-links a.active{color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,transparent);border-color:color-mix(in srgb,var(--accent) 30%,transparent)}
+.nav-actions{display:flex;align-items:center;gap:10px}
+.btn{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--border2);background:var(--input);color:var(--text);border-radius:10px;padding:10px 18px;font-size:.86rem;font-weight:600;cursor:pointer;transition:all 0.3s;text-decoration:none}
+.btn:hover{border-color:var(--accent);color:var(--accent)}
+.btn.acc{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#04121f;border-color:transparent;font-weight:700;box-shadow:0 10px 24px var(--glow)}
+.btn.acc:hover{filter:brightness(1.1);transform:translateY(-1px)}
 .btn.ghost{background:transparent}
-.btn.dng{border-color:var(--danger);color:var(--danger)}
-.btn.sm{padding:6px 11px;font-size:.78rem}
-/* grid/layout helpers */
-.grid{display:grid;gap:16px}
-.g2{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
-.g3{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
-.panel{border:1px solid var(--border);background:var(--panel);border-radius:var(--radius);padding:16px}
-.cards{display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(270px,1fr))}
-.card{border:1px solid var(--border);background:var(--panel);border-radius:var(--radius);padding:18px 20px}
-.card .ico{font-size:1.6rem;margin-bottom:10px;display:block}
-.card h3{font-size:1.02rem;margin-bottom:8px}
-.card p{color:var(--muted);font-size:.88rem;line-height:1.5;margin:0}
-.card ul{color:var(--muted);font-size:.86rem;line-height:1.55;margin:0;padding-left:18px}
+.theme-btn{width:36px;height:36px;display:grid;place-items:center;border-radius:10px;border:1px solid var(--border2);background:var(--input);color:var(--text);cursor:pointer;font-size:1rem}
+.theme-btn:hover{border-color:var(--accent)}
+.mobile-menu{display:none;background:var(--input);border:1px solid var(--border2);border-radius:10px;width:36px;height:36px;grid-place-items:center;cursor:pointer}
+
+.hero{padding-top:130px;text-align:center;position:relative}
+.hero .badge{display:inline-flex;align-items:center;gap:8px;background:color-mix(in srgb,var(--accent) 15%,transparent);border:1px solid color-mix(in srgb,var(--accent) 40%,transparent);color:var(--accent);padding:8px 16px;border-radius:50px;font-size:.8rem;font-weight:700;margin-bottom:24px}
+.hero h1{font-size:clamp(2.5rem,6vw,4.2rem);line-height:1.05;margin-bottom:20px;letter-spacing:-1px}
+.hero p.sub{font-size:clamp(1.05rem,2vw,1.35rem);color:var(--muted);max-width:640px;margin:0 auto 32px;line-height:1.8}
+.hero-visual{margin-top:50px;position:relative}
+.hero-visual img{width:100%;max-width:700px;border-radius:20px;border:1px solid var(--border);display:block;margin:0 auto;box-shadow:0 20px 40px -10px rgba(0,0,0,.5)}
+.hero-stats{display:flex;justify-content:center;gap:30px;margin-top:50px;flex-wrap:wrap}
+.stat{display:flex;flex-direction:column;align-items:center;text-align:center}
+.stat .v{font-size:2rem;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-1px}
+.stat .k{font-size:.72rem;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-top:6px}
+
+.grid{display:grid;gap:22px;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));margin-top:30px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:26px;transition:all 0.3s;position:relative;overflow:hidden}
+.card::before{content:"";position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--accent),transparent);opacity:.5}
+.card:hover{transform:translateY(-4px);border-color:var(--border2);box-shadow:0 20px 40px -10px rgba(0,0,0,.5)}
+.card .ico{font-size:1.8rem;display:block;margin-bottom:14px}
+.card h3{font-size:1.05rem;margin-bottom:10px}
+.card p{color:var(--muted);font-size:.88rem;line-height:1.6;margin:0}
+.card ul{color:var(--muted);font-size:.86rem;line-height:1.6;margin:12px 0 0 18px}
 .card ul li{margin-bottom:6px}
-.kpis{display:flex;gap:10px;flex-wrap:wrap}
-.kpi{background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:12px 16px;min-width:150px}
-.kpi .k{font-size:.68rem;letter-spacing:.7px;text-transform:uppercase;color:var(--dim);margin-bottom:4px}
-.kpi .v{font-size:1.15rem;font-variant-numeric:tabular-nums;font-weight:700}
-.tblcard{border:1px solid var(--border);background:var(--panel);border-radius:var(--radius);overflow:hidden}
-table{width:100%;border-collapse:collapse}
-th,td{padding:10px 12px;text-align:left;border-bottom:1px solid var(--border);font-size:.86rem}
-th{color:var(--dim);font-size:.72rem;text-transform:uppercase;letter-spacing:.6px}
-tr:last-child td{border-bottom:none}
-td.us{color:var(--accent)}
+
+.proof-grid{display:grid;gap:20px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));margin-top:30px}
+.proofcard{background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);padding:26px}
+.proofcard .big{font-size:2.2rem;font-weight:900;font-variant-numeric:tabular-nums;letter-spacing:-1px;color:var(--accent)}
+.proofcard .lbl{color:var(--muted);font-size:.88rem;margin-top:8px;line-height:1.5}
+.proofcard .how{font-size:.78rem;color:var(--dim);margin-top:8px;line-height:1.4}
+
+.tbl{width:100%;border-collapse:collapse;margin-top:20px}
+.tbl th,.tbl td{padding:12px 14px;text-align:left;border-bottom:1px solid var(--border);font-size:.86rem}
+.tbl th{color:var(--dim);font-size:.72rem;text-transform:uppercase;letter-spacing:.7px}
+.tbl tr:last-child td{border-bottom:none}
+.tbl tr:hover{background:color-mix(in srgb,var(--input) 50%,transparent)}
+td.us{color:var(--accent);font-weight:600}
 td.yes{color:var(--ok)}
 td.no{color:var(--danger)}
-.note{border-left:3px solid var(--border2);background:color-mix(in srgb,var(--input) 60%,transparent);border-radius:8px;padding:12px 16px;margin:16px 0;color:var(--muted);font-size:.86rem;line-height:1.5}
-.note.ok{border-left-color:var(--ok)}
-.note.warn{border-left-color:var(--warn)}
-.tbl{width:100%;border-collapse:collapse;margin-top:16px}
-.tbl th,.tbl td{padding:10px 12px;border-bottom:1px solid var(--border);font-size:.86rem;text-align:left}
-.tbl th{color:var(--dim);font-size:.72rem;text-transform:uppercase;letter-spacing:.6px}
-.section-head{margin:28px 0 14px}
-.section-head h2{font-size:1.3rem;margin-bottom:4px}
-.faq details{border:1px solid var(--border);border-radius:10px;margin-bottom:8px;overflow:hidden}
-.faq summary{background:var(--panel);padding:12px 16px;font-weight:600;cursor:pointer;list-style:none}
+
+.faq{margin-top:30px;max-width:800px;margin-left:auto;margin-right:auto}
+.faq details{border:1px solid var(--border);border-radius:12px;margin-bottom:10px;overflow:hidden;background:var(--card)}
+.faq summary{background:var(--panel);padding:16px 20px;font-weight:600;cursor:pointer;list-style:none;transition:all 0.2s}
+.faq summary:hover{background:color-mix(in srgb,var(--input) 60%,transparent)}
 .faq summary::-webkit-details-marker{display:none}
-.faq summary::after{content:"▸";float:right;color:var(--dim)}
+.faq summary::after{content:"▸";float:right;color:var(--accent);font-size:.9rem}
 .faq details[open] summary::after{content:"▾"}
-.faq p{margin:12px 16px;color:var(--muted);font-size:.88rem;line-height:1.5}
-.faq p a{color:var(--accent)}
-.prose{color:var(--muted);font-size:.88rem;line-height:1.6}
-.prose h3{font-size:1.05rem;margin:18px 0 8px;color:var(--text)}
-.prose h2{font-size:1.25rem;margin:24px 0 10px;color:var(--text)}
-.prose ul{margin:10px 0 18px 20px;color:var(--muted);font-size:.88rem;line-height:1.55}
-.prose ul li{margin-bottom:6px}
-.prose pre{margin:12px 0}
-.hero-grid{display:grid;grid-template-columns:1fr 340px;gap:30px;align-items:center}
-.hero-grid .hero-shot img{width:100%;border-radius:12px;border:1px solid var(--border);display:block}
-.stats{display:flex;gap:20px;flex-wrap:wrap}
-.stat{display:flex;flex-direction:column}
-.stat .v{font-size:1.5rem;font-weight:700;font-variant-numeric:tabular-nums}
-.stat .k{font-size:.72rem;color:var(--muted);text-transform:uppercase;letter-spacing:.6px}
-.proof{margin-top:34px}
-.proof-grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
-.proofcard{border:1px solid var(--border);background:var(--panel);border-radius:var(--radius);padding:18px 20px}
-.proofcard .big{font-size:2rem;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-1px}
-.proofcard .lbl{color:var(--muted);font-size:.86rem;margin-top:6px;line-height:1.4}
-.proofcard .how{font-size:.78rem;color:var(--dim);margin-top:6px;line-height:1.4}
-.gallery{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}
-.gallery > div{border:1px solid var(--border);border-radius:10px;overflow:hidden;background:var(--panel)}
-.gallery img{width:100%;height:auto;display:block}
-.cap{font-size:.8rem;color:var(--dim);padding:10px 12px;border-top:1px solid var(--border)}
-.fg{display:flex;gap:10px;flex-wrap:wrap}
-.fw{flex:1}
-.toolbar{display:flex;gap:9px;flex-wrap:wrap;align-items:center;margin-bottom:16px}
-.in{background:var(--input);border:1px solid var(--border);border-radius:9px;color:var(--text);padding:8px 11px;font:inherit;font-size:.86rem}
-.in:focus{border-color:var(--accent);outline:none}
-/* ---------- Share widget ---------- */
-.share{margin:24px 0 8px;max-width:960px;border:1px solid var(--border);background:var(--card);border-radius:var(--radius);padding:22px}
-.share h2{font-size:1.2rem;letter-spacing:-.3px;margin-bottom:4px}
-.share .sub{color:var(--muted);font-size:.86rem;margin-bottom:14px}
-.share textarea{width:100%;min-height:140px;background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:10px;padding:12px 14px;font:inherit;font-size:.86rem;line-height:1.5;resize:vertical}
-.share .row{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px;align-items:center}
-.share .sbtn{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--border2);background:var(--input);color:var(--text);border-radius:9px;padding:8px 13px;font-size:.82rem;font-weight:600;cursor:pointer;font-family:inherit}
-.share .sbtn:hover{border-color:var(--accent)}
-.share .sbtn.primary{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#04121f;border-color:transparent;font-weight:700;box-shadow:0 4px 18px var(--glow)}
+.faq details[open] summary{border-bottom:1px solid var(--border);background:var(--card)}
+.faq p{margin:16px 20px;color:var(--muted);font-size:.88rem;line-height:1.6}
+
+.cta-wrap{background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 12%,transparent),color-mix(in srgb,var(--accent2) 12%,transparent));border:1px solid color-mix(in srgb,var(--accent) 30%,transparent);border-radius:var(--radius);padding:50px 32px;text-align:center;margin-top:60px}
+.cta-wrap h2{font-size:clamp(1.8rem,3vw,2.4rem);margin-bottom:14px}
+.cta-wrap p{color:var(--muted);max-width:560px;margin:0 auto 28px;font-size:1.05rem}
+.cta-group{display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
+
+footer{border-top:1px solid var(--border);margin-top:80px;padding:60px 24px}
+.foot-grid{display:grid;gap:30px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));max-width:1200px;margin:0 auto 40px}
+.foot-grid .brand{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.foot-grid .brand svg{width:22px;height:22px}
+.foot-grid .brand b{font-size:.95rem}
+.foot-grid h4{font-size:.75rem;letter-spacing:1.2px;text-transform:uppercase;color:var(--dim);margin-bottom:14px}
+.foot-grid a{display:block;color:var(--muted);font-size:.86rem;text-decoration:none;margin-bottom:8px;transition:color 0.2s}
+.foot-grid a:hover{color:var(--accent)}
+.foot-bottom{display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between;color:var(--dim);font-size:.74rem;border-top:1px solid var(--border);padding-top:26px}
+
+/* ============ Share widget (shared assets/share.js injects .share before footer) ============ */
+.share{margin:24px auto;max-width:960px;border:1px solid var(--border);background:var(--card);border-radius:var(--radius);padding:24px}
+.share h2{font-size:1.3rem;margin-bottom:6px}
+.share .sub{color:var(--muted);font-size:.9rem;margin-bottom:16px}
+.share textarea{width:100%;min-height:158px;background:var(--input);color:var(--text);border:1px solid var(--border);border-radius:12px;padding:14px 16px;font:inherit;font-size:.9rem;line-height:1.5;resize:vertical}
+.share .row{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px;align-items:center}
+.share .sbtn{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--border2);background:var(--input);color:var(--text);border-radius:10px;padding:9px 14px;font-size:.86rem;font-weight:600;cursor:pointer;font-family:inherit;text-decoration:none}
+.share .sbtn:hover{border-color:var(--accent);color:var(--accent)}
+.share .sbtn.primary{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#04121f;border-color:transparent}
 .share .sbtn.primary:hover{filter:brightness(1.08)}
-.share .tags{color:var(--dim);font-size:.74rem;margin-top:14px;line-height:1.7}
+.share .tags{color:var(--dim);font-size:.8rem;margin-top:16px;line-height:1.7}
 .share .tags b{color:var(--accent2);font-weight:600}
-.share .toast{color:var(--ok);font-size:.82rem}
-/* ---------- image zoom ---------- */
+.share .toast{color:var(--ok);font-size:.84rem}
+
+/* image zoom: screenshots and diagrams open at full size (medium-zoom) */
 main img[data-zoomable]{cursor:zoom-in}
 .medium-zoom-overlay{z-index:1000}
 .medium-zoom-image--opened{z-index:1001;cursor:zoom-out}
-/* ---------- footer ---------- */
-footer{border-top:1px solid var(--border);margin-top:40px;padding:30px 0}
-footer .wrap{max-width:1200px;margin:0 auto;padding:0 30px}
-.foot-grid{display:grid;gap:24px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));margin-bottom:24px}
-.foot-grid .brand{display:flex;align-items:center;gap:10px;margin-bottom:12px}
-.foot-grid .brand .mark{width:24px;height:24px;box-shadow:none}
-.foot-grid .brand b{font-size:.95rem}
-.foot-grid h4{font-size:.8rem;letter-spacing:.7px;text-transform:uppercase;color:var(--dim);margin-bottom:10px}
-.foot-grid a{display:block;color:var(--muted);font-size:.86rem;text-decoration:none;margin-bottom:6px}
-.foot-grid a:hover{color:var(--accent);text-decoration:none}
-.foot-bottom{display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between;color:var(--dim);font-size:.74rem;border-top:1px solid var(--border);padding-top:16px}
-/* ---------- responsive ---------- */
+.zoom-bar{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);z-index:1002;background:rgba(10,12,20,.92);border:1px solid var(--border2);border-radius:99px;padding:7px 10px 7px 16px;font-size:.82rem;color:var(--muted);display:flex;gap:10px;align-items:center}
+.zoom-bar a{color:var(--accent);font-weight:600}
+
+.toast-msg{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--panel);border:1px solid var(--border);color:var(--text);padding:10px 18px;border-radius:10px;box-shadow:0 20px 40px -10px rgba(0,0,0,.5);font-size:.86rem;z-index:1000;opacity:0;transition:opacity .3s,transform .3s;pointer-events:none}
+.toast-msg.show{opacity:1;transform:translateX(-50%) translateY(-4px)}
+
 @media (max-width:900px){
-  .app{flex-direction:column;height:auto}
-  aside{width:100%;height:auto;border-right:none;border-bottom:1px solid var(--border)}
-  nav{display:none;padding:10px}
-  .nav-open nav{display:block}
-  .wrap{flex:1;padding:16px 16px 40px;max-width:100%;overflow-y:auto}
-  header.top{padding:12px 16px}
-  main{padding:0}
-  .hero-grid{grid-template-columns:1fr}
-  .hero-grid .hero-shot{order:-1}
-  .kpi{flex:1}
-  .stats{flex-direction:column}
+  .navbar{padding:0 20px}
+  .nav-links{display:none}
+  .nav-links.open{display:flex;position:absolute;top:72px;left:0;right:0;flex-direction:column;align-items:stretch;background:var(--bg);padding:12px 16px;border-bottom:1px solid var(--border)}
+  .nav-links.open a{margin:4px 0}
+  .mobile-menu{display:grid}
+  .section{padding:72px 20px}
+  .hero{padding-top:110px}
+  .hero-stats{gap:20px}
+  .stat .v{font-size:1.5rem}
+  footer{padding:40px 20px}
 }
-/* ---------- toast ---------- */
-.toast-msg{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--panel);border:1px solid var(--border);color:var(--text);padding:10px 16px;border-radius:9px;box-shadow:0 8px 24px rgba(0,0,0,.3);font-size:.86rem;z-index:2000;pointer-events:none;opacity:0;transition:opacity .2s}
-.toast-msg.show{opacity:1}
 </style>
 </head>
 <body>
-<div class="app">
-  <aside>
-    <div class="brand">
-      <svg class="mark" viewBox="0 0 64 64" width="30" height="30" aria-hidden="true"><defs><linearGradient id="sklg" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#38bdf8"/><stop offset="1" stop-color="#a78bfa"/></linearGradient></defs><rect width="64" height="64" rx="15" fill="url(#sklg)"/><g fill="none" stroke="#06101c" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 11 C 45 21 20.5 43 45 53"/><path d="M43.5 11 C 19 21 43.5 43 19 53" opacity=".72"/></g></svg>
-      <div><b>skeinlet</b><small>DOCS HUB</small></div>
+
+<nav class="navbar">
+  <a class="brand" href="#home">
+    <svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="sklg2" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#38bdf8"/><stop offset="1" stop-color="#a78bfa"/></linearGradient></defs><rect width="64" height="64" rx="15" fill="url(#sklg2)"/><g fill="none" stroke="#06101c" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 11 C 45 21 20.5 43 45 53"/><path d="M43.5 11 C 19 21 43.5 43 19 53" opacity=".72"/></g></svg>
+    <div><b>skeinlet</b><small>MCP HARNESS</small></div>
+  </a>
+  <div class="nav-links">
+    <a href="#home">Home</a>
+    <a href="#features">Features</a>
+    <a href="#benchmarks">Benchmarks</a>
+    <a href="#compare">Compare</a>
+    <a href="#docs">Docs</a>
+    <a href="#security">Security</a>
+    <a href="#faq">FAQ</a>
+    <a href="https://github.com/ujas-dev/skeinlet" target="_blank" class="btn acc">GitHub</a>
+  </div>
+  <div class="nav-actions">
+    <button class="theme-btn" id="theme-btn" onclick="prefs.toggleTheme()" title="Toggle theme" aria-label="Toggle theme">◐</button>
+    <button class="mobile-menu" id="mobile-menu" onclick="document.querySelector('.nav-links').classList.toggle('open')" aria-label="Toggle navigation">≡</button>
+  </div>
+</nav>
+
+<main>
+
+<section class="section" id="home">
+  <div class="hero">
+    <span class="eyebrow">● Zero-dependency · Self-measured · Local-first</span>
+    <h1>Give every LLM a <span class="grad">sharper harness</span>.</h1>
+    <p class="sub">skeinlet is an MCP server that routes requests to the right packs, compresses context to a token budget, enforces guardrails, and <strong>measures its own routing accuracy and token savings</strong>. 133 original packs. 25 typed MCP tools. No npm. Nothing to install.</p>
+    <div style="display:flex;gap:14px;justify-content:center;flex-wrap:wrap">
+      <a class="btn acc" href="#features">Explore features →</a>
+      <a class="btn ghost" href="#docs">Read the docs →</a>
+      <a class="btn" href="#benchmarks">See the benchmarks →</a>
     </div>
-    <nav id="nav"></nav>
-  </aside>
+    <div class="hero-visual">
+      <img src="assets/shot-overview.png" alt="skeinlet Command Deck dashboard showing CPU, memory, catalog and activity gauges" data-zoomable style="width:100%;max-width:650px;border-radius:20px;border:1px solid var(--border)">
+    </div>
+    <div class="hero-stats">
+      <div class="stat"><div class="v">133</div><div class="k">original packs</div></div>
+      <div class="stat"><div class="v">25</div><div class="k">typed MCP tools</div></div>
+      <div class="stat"><div class="v">96.6%</div><div class="k">smaller context index</div></div>
+      <div class="stat"><div class="v">96.2%</div><div class="k">routing accuracy</div></div>
+    </div>
+  </div>
+</section>
 
-  <div class="wrap">
-    <header class="top">
-      <div class="crumb" id="crumb">Overview</div>
-      <div class="top-actions">
-        <button class="kbtn" id="theme-btn" onclick="prefs.toggleTheme()" title="Toggle theme">◐</button>
-      </div>
-    </header>
+<section class="section" id="features">
+  <span class="eyebrow">Features</span>
+  <h2>Everything an agent harness needs, <span class="grad">and nothing it doesn't</span></h2>
+  <p class="lead">Built as a small, dependency-free operating layer: it decides what to load, shrinks what it sends, guards what it does, and proves what it claims.</p>
+  <div class="grid">
+    <div class="card"><div class="ico">↯</div><h3>Smart request routing</h3><p><code class="inl">route_user_query</code> maps your full request to a mode (SOLO/FIX/VERIFY/PIPELINE), a workflow, and the exact packs to load — so the agent stops guessing.</p></div>
+    <div class="card"><div class="ico">◈</div><h3>Token-budgeted compression</h3><p><code class="inl">compress_context</code> returns a relevance-ranked index sized to a token budget you set. Measured ~96.6% smaller than loading every pack body.</p></div>
+    <div class="card"><div class="ico">⚙</div><h3>25 typed MCP tools</h3><p>Every tool ships a real JSON inputSchema. Routing, packs, traces, clients, guardrails — consistent envelopes with isError on failure.</p></div>
+    <div class="card"><div class="ico">☰</div><h3>133 original packs</h3><p>Agents, skills, commands, workflows, rules and guardrails — clean-room authored, versioned, served as an index with lazy bodies.</p></div>
+    <div class="card"><div class="ico">✦</div><h3>Self-improvement loop</h3><p><code class="inl">improve_propose</code> reads trace history and proposes a new skill. You review, then apply to the overlay — nothing auto-merges.</p></div>
+    <div class="card"><div class="ico">▣</div><h3>Desktop Command Deck</h3><p>A single-file UI at <code class="inl">/ui</code> with 15 views, dark/light themes, and a ⌘K palette. Watch metrics, route live, manage clients.</p></div>
+    <div class="card"><div class="ico">⛨</div><h3>Guardrails with decisions</h3><p>A 10-clause charter plus <code class="inl">guardrail_check</code> returning allow/confirm/deny so your agent can branch before acting.</p></div>
+    <div class="card"><div class="ico">⇄</div><h3>Safe client registration</h3><p>Merge skeinlet into Hermes, OpenCode, Cursor, Claude Code, Continue, Copilot, Windsurf or Codex without ever overwriting your keys.</p></div>
+    <div class="card"><div class="ico">⌁</div><h3>Safe by default</h3><p>Loopback-only binding, same-origin CORS, cross-site blocking, optional bearer token — plus zero npm dependencies.</p></div>
+  </div>
+</section>
 
-    <main id="main">
-      <!-- ===== OVERVIEW (index.html) ===== -->
-      <section class="view active" id="v-overview">
-        <div class="hero">
-          <span class="eyebrow">● Zero-dependency MCP harness</span>
-          <h1>Give every LLM a <span class="grad">sharper harness</span>, and a smaller context bill.</h1>
-          <p class="lead">skeinlet is a local MCP server that routes a request to the right packs, compresses context to a token budget, and <strong>measures its own routing accuracy and token savings</strong>. 133 original packs. 25 tools. One control deck. No npm.</p>
-          <div class="cta">
-            <a class="btn acc" onclick="app.show('docs')">Get started →</a>
-            <a class="btn ghost" onclick="app.show('benchmarks')">See the benchmarks</a>
-            <a class="btn ghost" href="https://github.com/ujas-dev/skeinlet" target="_blank">Star on GitHub</a>
-          </div>
-        </div>
-        <div class="stats" style="margin-top:40px">
-          <div class="stat"><div class="v">133</div><div class="k">original packs</div></div>
-          <div class="stat"><div class="v">25</div><div class="k">MCP tools</div></div>
-          <div class="stat"><div class="v">96.6<span>%</span></div><div class="k">smaller context index</div></div>
-          <div class="stat"><div class="v">96.2<span>%</span></div><div class="k">routing accuracy</div></div>
-        </div>
-        <section class="proof">
-          <div class="section-head"><h2>Evidence, not adjectives</h2><p>Every number below is produced by the project's own harness on this catalog. Run it yourself.</p></div>
-          <div class="proof-grid">
-            <div class="proofcard"><div class="big">96.6%</div><div class="lbl">smaller context index vs. full catalog</div><div class="how">34,832 → 1,174 tokens · <code class="inl">compress_context</code> at 1,200-token budget</div></div>
-            <div class="proofcard"><div class="big">96.2%</div><div class="lbl">routing accuracy (25/26 labeled queries)</div><div class="how">SOLO / FIX / VERIFY / PIPELINE · one real miss kept in the set</div></div>
-            <div class="proofcard"><div class="big">59.3%</div><div class="lbl">avg fewer tokens per task</div><div class="how">vs. loading the recommended packs in full · 3 representative tasks</div></div>
-          </div>
-          <div class="cta" style="margin-top:22px"><a class="btn acc" onclick="app.show('benchmarks')">Full evidence &amp; methodology →</a></div>
-        </section>
-        <section>
-          <div class="section-head"><h2>See it run</h2><p>Real screenshots of the desktop control deck, captured from the running server.</p></div>
-          <div class="gallery">
-            <div><img src="assets/shot-playground.png" alt="Router Playground showing a request routed into a mode, workflow, agents and skills pipeline" data-zoomable style="width:100%;height:auto;border-radius:10px;display:block;border:1px solid var(--border)"><div class="cap">Router Playground, live pipeline from real <code class="inl">route_user_query</code></div></div>
-            <div><img src="assets/shot-catalog.png" alt="Pack catalog table with kind, description, source and active state" data-zoomable style="width:100%;height:auto;border-radius:10px;display:block;border:1px solid var(--border)"><div class="cap">Catalog, 133 packs, filter, drawer, enable/disable</div></div>
-            <div><img src="assets/shot-traces.png" alt="Traces view with mode distribution, hourly heatmap and activity timeline" data-zoomable style="width:100%;height:auto;border-radius:10px;display:block;border:1px solid var(--border)"><div class="cap">Traces &amp; activity, mode/tool distribution + timeline</div></div>
-            <div><img src="assets/shot-overview-light.png" alt="Light theme overview with gauges and charts" data-zoomable style="width:100%;height:auto;border-radius:10px;display:block;border:1px solid var(--border)"><div class="cap">Light &amp; dark themes, six accent presets</div></div>
-          </div>
-        </section>
-        <section>
-          <div class="section-head"><h2>How it compares</h2><p>An honest, dimension-by-dimension comparison against prompt-pack repos, generic MCP tool servers, and context-management tools.</p></div>
-          <div class="cta"><a class="btn acc" onclick="app.show('compare')">Comparison table →</a><a class="btn ghost" onclick="app.show('docs')">Read the docs</a></div>
-        </section>
-        <section>
-          <div class="section-head"><h2>Install in one minute</h2><p>Node 20+. Nothing to install from npm; it is stdlib only.</p></div>
-          <pre><span class="c"># clone and run</span>
-git clone https://github.com/ujas-dev/skeinlet.git
+<section class="section" id="benchmarks">
+  <span class="eyebrow">Benchmarks & Evidence</span>
+  <h2>Numbers you can <span class="grad">reproduce</span></h2>
+  <p class="lead">skeinlet ships its own benchmark. Run <code class="inl">node benchmarks/run.mjs</code> against this catalog — nothing is hardcoded, it's measured each run.</p>
+  <div class="proof-grid">
+    <div class="proofcard"><div class="big">96.6%</div><div class="lbl">context index smaller than full catalog</div><div class="how">34,832 → 1,174 tokens at a 1,200-token budget</div></div>
+    <div class="proofcard"><div class="big">96.2%</div><div class="lbl">routing accuracy (25/26)</div><div class="how">labeled SOLO/FIX/VERIFY/PIPELINE set — one real miss kept</div></div>
+    <div class="proofcard"><div class="big">59.3%</div><div class="lbl">avg per-task token reduction</div><div class="how">recommended packs fully loaded vs compressed index</div></div>
+  </div>
+  <div class="grid">
+    <div class="card"><div class="ico">🧪</div><h3>MCP server: 79/79</h3><p>Every tool + all 133 packs load with body and description; pack lifecycle (add → disable → enable → remove) across all 7 kinds.</p></div>
+    <div class="card"><div class="ico">▣</div><h3>Desktop app: 15/15 views</h3><p>Every page, button and form exercised — routing, search, evolve, catalog, create, clients, traces, doctor, logs, update, config, settings.</p></div>
+    <div class="card"><div class="ico">✅</div><h3>0 console errors</h3><p>No unhandled rejections or failed requests during the UI sweep; clipboard denials degrade to a toast instead of throwing.</p></div>
+    <div class="card"><div class="ico">🔒</div><h3>Security: 9/9</h3><p>Cross-origin preflight blocked (403), token 401/200, same-origin trust, cross-site 403 — verified with SKEINLET_TOKEN set.</p></div>
+  </div>
+  <div class="cta-wrap">
+    <h2>Verify it yourself</h2>
+    <p>One command. No network. No keys.</p>
+    <pre>node benchmarks/run.mjs</pre>
+    <div class="cta-group" style="justify-content:center;margin-top:20px">
+      <a class="btn acc" href="#docs">Read the docs →</a>
+      <a class="btn ghost" href="#compare">See how it compares →</a>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="compare">
+  <span class="eyebrow">Comparison</span>
+  <h2>Why choose <span class="grad">skeinlet</span></h2>
+  <p class="lead">Most agent tooling is one of three things: a folder of prompt snippets, a thin MCP tool server, or manual context juggling. skeinlet combines routing, compression, guardrails and self-measurement in one local, dependency-free server.</p>
+  <table class="tbl">
+    <thead>
+      <tr><th>Capability</th><th class="us">skeinlet</th><th>Prompt-pack repos</th><th>Generic MCP tool server</th><th>Manual context</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Self-benchmarked accuracy &amp; token savings</td><td class="us yes">✔ built-in harness</td><td class="no">✘</td><td class="no">✘</td><td class="no">✘</td></tr>
+      <tr><td>Token-budgeted context compression</td><td class="us yes">✔ ranked + budget</td><td class="no">✘ copy-paste</td><td class="no">✘</td><td>manual</td></tr>
+      <tr><td>Request → mode/workflow/packs routing</td><td class="us yes">✔</td><td class="no">✘</td><td class="no">✘</td><td class="no">✘</td></tr>
+      <tr><td>Explicit guardrail decision (allow/confirm/deny)</td><td class="us yes">✔</td><td>prose only</td><td class="no">✘</td><td class="no">✘</td></tr>
+      <tr><td>Local visual control deck</td><td class="us yes">✔ /ui</td><td class="no">✘</td><td class="no">✘</td><td class="no">✘</td></tr>
+      <tr><td>Zero npm dependencies</td><td class="us yes">✔ stdlib</td><td>n/a</td><td class="no">often many</td><td class="yes">✔</td></tr>
+      <tr><td>Documented clean-room provenance</td><td class="us yes">✔ PROVENANCE.md</td><td class="no">unclear</td><td class="no">unclear</td><td class="no">n/a</td></tr>
+      <tr><td>User overlay packs (no core edits)</td><td class="us yes">✔</td><td class="yes">✔ files</td><td class="no">✘</td><td class="yes">✔</td></tr>
+      <tr><td>Traces + self-improvement loop</td><td class="us yes">✔ propose → gate → apply</td><td class="no">✘</td><td>partial</td><td class="no">✘</td></tr>
+      <tr><td>Typed tool input schemas</td><td class="us yes">✔</td><td class="no">n/a</td><td>varies</td><td class="no">n/a</td></tr>
+    </tbody>
+  </table>
+  <div class="grid" style="margin-top:30px">
+    <div class="card"><div class="ico">★</div><h3>Proof, not promises</h3><p>A shipped benchmark measures routing accuracy and token savings on your own catalog — verify claims instead of trusting a README.</p></div>
+    <div class="card"><div class="ico">◈</div><h3>Real token economics</h3><p>~97% smaller index and ~59% fewer tokens per task versus loading packs in full, with numbers you can reproduce.</p></div>
+    <div class="card"><div class="ico">⛨</div><h3>Safety you can branch on</h3><p>guardrail_check returns allow/confirm/deny; the server blocks cross-site requests and off-loopback access without a token.</p></div>
+    <div class="card"><div class="ico">▣</div><h3>An actual control surface</h3><p>A desktop deck to watch metrics, route requests live, browse the catalog, and manage clients — not just a CLI and a folder of markdown.</p></div>
+    <div class="card"><div class="ico">☰</div><h3>133 original packs</h3><p>Agents, skills, commands, workflows, rules and guardrails across engineering, design, media, research and social — clean-room authored.</p></div>
+    <div class="card"><div class="ico">⇄</div><h3>Zero-dependency, local-first</h3><p>No npm install, no lockfile, no vendored runtimes. One Node process on loopback.</p></div>
+  </div>
+</section>
+
+<section class="section" id="docs">
+  <span class="eyebrow">Documentation</span>
+  <h2>Get productive in <span class="grad">minutes</span></h2>
+  <p class="lead">Everything you need to install skeinlet, connect your client, and understand the tools, packs and configuration.</p>
+
+  <h3 style="margin-top:32px;margin-bottom:10px">1. Install &amp; run</h3>
+  <pre>git clone https://github.com/ujas-dev/skeinlet.git
 cd skeinlet
-bash install.sh              <span class="c"># default home ~/.skeinlet, port 9999</span>
+bash install.sh                 # default home ~/.skeinlet, port 9999
 skeinlet start
-skeinlet desktop          <span class="c"># opens the /ui control deck</span>
+skeinlet doctor                 # health checks
+skeinlet desktop                # opens http://127.0.0.1:9999/ui</pre>
 
-<span class="c"># or run directly</span>
-TRANSPORT=http PORT=9999 node server.mjs
-<span class="c"># add to any MCP client:  http://127.0.0.1:9999/mcp</span></pre>
-          <div class="cta" style="margin-top:20px"><a class="btn acc" onclick="app.show('docs')">Full install &amp; client setup →</a></div>
-        </section>
-        <section style="text-align:center;padding:24px 0">
-          <h2 style="font-size:clamp(1.7rem,4vw,2.6rem);letter-spacing:-1px;margin-bottom:14px">Ship a harness your agents can trust.</h2>
-          <p style="color:var(--muted);max-width:560px;margin:0 auto 22px">Open source (MIT), clean-room provenance, local by default, and measured end to end.</p>
-          <div class="cta" style="justify-content:center"><a class="btn acc" onclick="app.show('docs')">Get started →</a><a class="btn ghost" href="https://github.com/ujas-dev/skeinlet" target="_blank">GitHub</a></div>
-        </section>
-        <div class="share" id="ov-share"></div>
-      </section>
+  <h3 style="margin-top:24px;margin-bottom:10px">2. Connect a client</h3>
+  <p>Point any MCP client at the HTTP endpoint, or let skeinlet merge a stdio entry into a client's config (it never overwrites your keys):</p>
+  <pre>http://127.0.0.1:9999/mcp</pre>
+  <table class="tbl">
+    <thead><tr><th>Client</th><th>Config file</th></tr></thead>
+    <tbody>
+      <tr><td>Hermes</td><td><code class="inl">~/.hermes/config.yaml</code></td></tr>
+      <tr><td>Cursor</td><td><code class="inl">~/.cursor/mcp.json</code></td></tr>
+      <tr><td>Claude Code</td><td><code class="inl">~/.claude.json</code></td></tr>
+      <tr><td>OpenCode</td><td><code class="inl">~/.config/opencode/opencode.jsonc</code></td></tr>
+      <tr><td>Continue / Copilot / Windsurf / Codex</td><td>see lib/clients.mjs</td></tr>
+    </tbody>
+  </table>
 
-      <!-- ===== FEATURES (features.html) ===== -->
-      <section class="view" id="v-features">
-        <div class="hero" style="padding-bottom:20px">
-          <span class="eyebrow">Features</span>
-          <h1>Everything an agent harness needs, <span class="grad">and nothing it doesn't</span></h1>
-          <p class="lead">Built as a small, dependency-free operating layer: it decides what to load, shrinks what it sends, guards what it does, and proves what it claims.</p>
-        </div>
-        <section style="padding-top:20px">
-          <div class="cards">
-            <div class="card"><div class="ico">↯</div><h3>Request routing</h3><p><code class="inl">route_user_query</code> maps the full request to a mode and workflow; <code class="inl">auto_orchestrate</code> lists the exact agents and skills to load.</p><ul><li>Modes: SOLO / FIX / VERIFY / PIPELINE</li><li>Weighted, plural-aware classifier</li><li>Echoes the verbatim request</li></ul></div>
-            <div class="card"><div class="ico">◈</div><h3>Token-budgeted compression</h3><p><code class="inl">compress_context</code> returns a relevance-ranked index that fits a token budget you set, then you load only the bodies you need.</p><ul><li><code class="inl">budget_tokens</code> + <code class="inl">est_tokens</code></li><li>Ranks by query relevance first</li><li>≈97% smaller than the full catalog</li></ul></div>
-            <div class="card"><div class="ico">⚙</div><h3>25 MCP tools, typed</h3><p>Every tool ships a real JSON <code class="inl">inputSchema</code>, so clients validate before calling and errors come back as data, never crashes.</p><ul><li>Routing, packs, traces, clients, guardrails</li><li>Consistent tool-result envelope</li><li><code class="inl">isError</code> on failure</li></ul></div>
-            <div class="card"><div class="ico">☰</div><h3>133 original packs</h3><p>Clean-room authored catalog across six kinds, served as an index + lazy bodies.</p><ul><li>37 agents · 59 skills · 20 commands</li><li>10 workflows · 7 rules · guardrails</li><li>Overlay for your own packs</li></ul></div>
-            <div class="card"><div class="ico">✦</div><h3>Self-improvement loop</h3><p><code class="inl">improve_propose</code> reads the trace history and proposes a skill; you review and apply it to the overlay. Nothing auto-merges.</p><ul><li>Traces every routing/tool call</li><li>Propose → gate → apply → re-measure</li><li>Model fixed; harness evolves</li></ul></div>
-            <div class="card"><div class="ico">▣</div><h3>Desktop Command Deck</h3><p>A single-file UI at <code class="inl">/ui</code> with 15 views, a ⌘K palette, dark/light themes and six accent presets.</p><ul><li>Overview, Metrics, Traces</li><li>Playground, Evolve, Catalog, Create</li><li>Tools, Clients, Guardrails, Doctor, Logs, Update, Config, Settings</li></ul></div>
-            <div class="card"><div class="ico">⛨</div><h3>Guardrails with decisions</h3><p>A 10-clause charter plus <code class="inl">guardrail_check</code> that returns an explicit verdict you can branch on.</p><ul><li><code class="inl">decision: allow | confirm | deny</code></li><li>Secrets, destructive, write-not-post, paper-trading, ToS</li><li>Library scan blocks secrets at release</li></ul></div>
-            <div class="card"><div class="ico">⇄</div><h3>Client registration</h3><p>Merge skeinlet into a coding client's config without ever overwriting your keys.</p><ul><li>Hermes, OpenCode, Cursor, Claude Code</li><li>Continue, Copilot, Windsurf, Codex</li><li>Safe merge, data-driven</li></ul></div>
-            <div class="card"><div class="ico">⌁</div><h3>Safe by default</h3><p>Localhost-only binding, same-origin CORS, cross-site blocking, and an optional bearer token for non-loopback clients.</p><ul><li>Zero npm dependencies</li><li>No secrets in repo (scanned)</li><li>Reversible, reviewable changes</li></ul></div>
-          </div>
-        </section>
-        <section class="proof">
-          <div class="section-head"><h2>How a request flows</h2><p>A request never loads the whole catalog. It routes, plans, compresses, then pulls only what it needs.</p></div>
-          <pre>user text (verbatim)
-  │
-  ▼  route_user_query          → mode · workflow · skills
-  ▼  auto_orchestrate          → agents · required_skills · suggestions
-  ▼  compress_context          → relevance-ranked index within budget_tokens
-  ▼  get_pack(kind,name)        → only the bodies actually needed
-  ▼  workflow executes          → plan → TDD → review → verify (approval gates)
-  ▼  loop_capture / improve_propose  → traces feed the next improvement</pre>
-        </section>
-        <section class="proof">
-          <div class="section-head"><h2>The CLI reports like a cockpit</h2><p>Every command prints a banner, labelled fields and aligned tables, the same visual language as OmniRoute. Flags: <code class="inl">--json</code>, <code class="inl">--output</code>, <code class="inl">--no-color</code>.</p></div>
-          <pre>$ skeinlet start
-✔ skeinlet started in background (PID 12488)
-  Dashboard: http://127.0.0.1:9999/ui
-  MCP:       http://127.0.0.1:9999/mcp
-  Health:    http://127.0.0.1:9999/health
-  Transport: http
-  Home:      ~/.skeinlet
-
-$ skeinlet status
-✔ skeinlet is running (PID 12488)
--------------+---------------------------------
-|| Field      | Value                          |
--------------+---------------------------------
-|| PID        | 12488                          |
-|| MCP        | http://127.0.0.1:9999/mcp      |
-|| Dashboard  | http://127.0.0.1:9999/ui       |
-|| Health     | http://127.0.0.1:9999/health   |
-|| Uptime     | 14s                            |
-|| Memory     | 64 MiB RSS · 9 MiB heap        |
-|| Transport  | http                           |
-|| Node       | v26.13.1                       |
--------------+---------------------------------
-
-Catalog
-  agents 37 · skills 59 · commands 20 · workflows 10 · rules 7
-
-$ skeinlet doctor --json
-{
-  "ok": true,
-  "checks": { "node": { "ok": true }, "health": { "ok": true } },
-  "clients": [ { "client": "cursor", "registered": false } ]}</pre>
-          <p style="color:var(--dim);font-size:.85rem;margin-top:10px">Real output from this build, start, status and machine-readable doctor.</p>
-        </section>
-        <section>
-          <div class="section-head"><h2>Packs at a glance</h2><p>Original content, verified by <code class="inl">catalog/scripts/validate-packs.mjs</code>.</p></div>
-          <table class="tbl">
-            <thead><tr><th>Kind</th><th>Count</th><th>Examples</th></tr></thead>
-            <tbody>
-              <tr><td>Agents</td><td>37</td><td>orchestrator, implementer, verifier, reviewer, security, a11y-architect, performance-optimizer, harness-optimizer…</td></tr>
-              <tr><td>Skills</td><td>59</td><td>route-and-plan, tdd-loop, verify-before-done, compress/evidence, design-system, ffmpeg, deep-research, social IG/LI/YT…</td></tr>
-              <tr><td>Commands</td><td>20</td><td>/plan /implement /review /verify /improve /ship /design /social /video /research /market /infra /data…</td></tr>
-              <tr><td>Workflows</td><td>10</td><td>spec-to-code, fix-defect, verify-loop, improve-harness, design-to-code, social-campaign, video-pipeline…</td></tr>
-              <tr><td>Rules</td><td>7</td><td>discipline, security, testing, api-conventions, coding-style, content-and-ip, data-privacy</td></tr>
-              <tr><td>Guardrails</td><td>10 clauses</td><td>secrets, destructive, write-not-post, paper-trading, host-tools, law/ToS, truthful output, privacy, IP, overlay</td></tr>
-            </tbody>
-          </table>
-          <div class="note ok" style="margin-top:18px">Overlay packs let you add your own agents, skills, commands, workflows, rules or guardrails without touching the core, via the desktop <strong>Create</strong> view or <code class="inl">overlay_add</code>.</div>
-        </section>
-      </section>
-
-      <!-- ===== BENCHMARKS (benchmarks.html) ===== -->
-      <section class="view" id="v-benchmarks">
-        <div class="hero" style="padding-bottom:16px">
-          <span class="eyebrow">Evidence</span>
-          <h1>Numbers you can <span class="grad">reproduce</span></h1>
-          <p class="lead">skeinlet ships its own benchmark. The figures below come from running <code class="inl">node benchmarks/run.mjs</code> against this catalog. Nothing here is hardcoded; it is measured each run.</p>
-        </div>
-        <section>
-          <div class="proof-grid">
-            <div class="proofcard"><div class="big">96.6%</div><div class="lbl">context index smaller than full catalog</div><div class="how">34,832 → 1,174 tokens (budget 1,200)</div></div>
-            <div class="proofcard"><div class="big">96.2%</div><div class="lbl">routing accuracy (25/26)</div><div class="how">labeled SOLO/FIX/VERIFY/PIPELINE set</div></div>
-            <div class="proofcard"><div class="big">59.3%</div><div class="lbl">avg per-task token reduction</div><div class="how">recommended packs loaded fully vs compressed</div></div>
-          </div>
-        </section>
-        <section class="proof">
-          <div class="section-head"><h2>Reproduce it</h2><p>One command, no network, no keys.</p></div>
-          <pre>node benchmarks/run.mjs
-
-=== skeinlet harness benchmark ===
-
-Catalog: 133 packs, 34,832 tokens of full bodies
-Compressed index (budget 1200): 1,174 tokens  ->  96.6% smaller than full catalog
-
-Routing accuracy: 25/26 = 96.2%  (threshold 80%)
-  misses:
-    "make the dashboard look better" -> got SOLO, expected PIPELINE
-
-Per-task: recommended packs loaded fully  vs  compressed index
-   58.1% smaller  (2866 -> 1200 tok)  "build a settings page with dark mode and tests"
-   68.2% smaller  (3749 -> 1192 tok)  "fix the crash when submitting the login form"
-   51.6% smaller  (2448 -> 1184 tok)  "review the payments PR and verify no regressions"
-
-Average per-task reduction: 59.3%</pre>
-          <p style="color:var(--dim);font-size:.85rem;margin-top:10px">The single routing miss is intentionally kept in the set; the harness reports its real accuracy and does not cherry-pick.</p>
-        </section>
-        <section class="proof">
-          <div class="section-head"><h2>Methodology</h2><p>Exact, simple, and open in <code class="inl">benchmarks/run.mjs</code>.</p></div>
-          <table class="tbl">
-            <thead><tr><th>Metric</th><th>Definition</th></tr></thead>
-            <tbody>
-              <tr><td>Token estimate</td><td><code class="inl">ceil(characters / 4)</code>, a standard rough approximation, applied uniformly to both sides.</td></tr>
-              <tr><td>Full catalog</td><td>Sum of every pack body's estimated tokens (133 packs → 34,832).</td></tr>
-              <tr><td>Compressed index</td><td><code class="inl">compress_context</code> output at a 1,200-token budget → 1,174 tokens.</td></tr>
-              <tr><td>Routing accuracy</td><td>Expected mode (hand-labeled) vs <code class="inl">route_user_query</code> mode across 26 queries.</td></tr>
-              <tr><td>Per-task reduction</td><td>Sum of full bodies for the packs <code class="inl">auto_orchestrate</code> recommends vs the compressed index for the same task.</td></tr>
-            </tbody>
-          </table>
-          <div class="note warn" style="margin-top:16px"><strong>Limits.</strong> The labeled set is small and written by the maintainers; token counts use a char/4 heuristic, not a specific tokenizer. Treat these as directional and reproducible on your own catalog, run the benchmark yourself.</div>
-        </section>
-        <section class="proof">
-          <div class="section-head"><h2>Security checks, 9/9</h2><p>Verified against a live server with <code class="inl">SKEINLET_TOKEN</code> set.</p></div>
-          <table class="tbl">
-            <thead><tr><th>Check</th><th>Expected</th><th>Result</th></tr></thead>
-            <tbody>
-              <tr><td>Health endpoint open</td><td>200</td><td class="yes">PASS</td></tr>
-              <tr><td>Cross-origin preflight</td><td>403</td><td class="yes">PASS</td></tr>
-              <tr><td>Same-origin preflight + ACAO</td><td>204 + header</td><td class="yes">PASS</td></tr>
-              <tr><td>Cross-origin GET without token</td><td>401</td><td class="yes">PASS</td></tr>
-              <tr><td>Cross-origin GET with token</td><td>200</td><td class="yes">PASS</td></tr>
-              <tr><td>Same-origin GET trusted</td><td>200</td><td class="yes">PASS</td></tr>
-              <tr><td>Loopback no-origin trusted</td><td>200</td><td class="yes">PASS</td></tr>
-              <tr><td><code class="inl">Sec-Fetch-Site: cross-site</code></td><td>403</td><td class="yes">PASS</td></tr>
-              <tr><td>Cross-site POST to /mcp</td><td>403</td><td class="yes">PASS</td></tr>
-            </tbody>
-          </table>
-        </section>
-        <section>
-          <div class="section-head"><h2>End-to-end tests</h2><p>Driven like a real user during development.</p></div>
-          <div class="cards">
-            <div class="card"><h3>MCP server, 79/79</h3><p>Every tool + all 133 packs load with a body and description; pack lifecycle (add → disable → enable → remove) across all 7 kinds.</p></div>
-            <div class="card"><h3>Desktop app, 15/15 views</h3><p>Every page, button and form exercised: routing, search, evolve, catalog, create, clients, traces, doctor, logs, update, config, settings.</p></div>
-            <div class="card"><h3>0 console errors</h3><p>No unhandled rejections or failed requests during the UI sweep; clipboard denials degrade to a toast instead of throwing.</p></div>
-          </div>
-          <div class="cta" style="margin-top:22px"><a class="btn acc" onclick="app.show('docs#verify')">Verify it yourself →</a><a class="btn ghost" onclick="app.show('compare')">See how it compares</a></div>
-        </section>
-      </section>
-
-      <!-- ===== COMPARE (compare.html) ===== -->
-      <section class="view" id="v-compare">
-        <div class="hero" style="padding-bottom:16px">
-          <span class="eyebrow">Comparison</span>
-          <h1>Why choose <span class="grad">skeinlet</span></h1>
-          <p class="lead">Most agent tooling is one of three things: a folder of prompt snippets, a thin MCP tool server, or manual context juggling. skeinlet combines routing, compression, guardrails and self-measurement in one local, dependency-free server.</p>
-        </div>
-        <section>
-          <div class="note warn">This table compares <strong>categories</strong> and describes skeinlet's own verified behaviour. It does not audit any specific project; competitors vary and their feature sets change. Check each project's docs before relying on a cell.</div>
-          <table class="tbl" style="margin-top:16px">
-            <thead><tr><th>Capability</th><th class="us">skeinlet</th><th>Prompt-pack repos</th><th>Generic MCP tool server</th><th>Manual context</th></tr></thead>
-            <tbody>
-              <tr><td>Self-benchmarked accuracy &amp; token savings</td><td class="us yes">✔ built-in harness</td><td class="no">✘</td><td class="no">✘</td><td class="no">✘</td></tr>
-              <tr><td>Token-budgeted context compression</td><td class="us yes">✔ ranked + budget</td><td class="no">✘ copy-paste</td><td class="no">✘</td><td>manual</td></tr>
-              <tr><td>Request → mode/workflow/packs routing</td><td class="us yes">✔</td><td class="no">✘</td><td class="no">✘</td><td class="no">✘</td></tr>
-              <tr><td>Explicit guardrail decision (allow/confirm/deny)</td><td class="us yes">✔</td><td>prose only</td><td class="no">✘</td><td class="no">✘</td></tr>
-              <tr><td>Local visual control deck</td><td class="us yes">✔ /ui</td><td class="no">✘</td><td class="no">✘</td><td class="no">✘</td></tr>
-              <tr><td>Zero npm dependencies</td><td class="us yes">✔ stdlib</td><td>n/a</td><td class="no">often many</td><td class="yes">✔</td></tr>
-              <tr><td>Documented clean-room provenance</td><td class="us yes">✔ PROVENANCE.md</td><td class="no">unclear</td><td class="no">unclear</td><td class="no">n/a</td></tr>
-              <tr><td>User overlay packs (no core edits)</td><td class="us yes">✔</td><td class="yes">✔ files</td><td class="no">✘</td><td class="yes">✔</td></tr>
-              <tr><td>Traces + self-improvement loop</td><td class="us yes">✔ propose → gate → apply</td><td class="no">✘</td><td>partial</td><td class="no">✘</td></tr>
-              <tr><td>Typed tool input schemas</td><td class="us yes">✔</td><td class="no">n/a</td><td>varies</td><td class="no">n/a</td></tr>
-            </tbody>
-          </table>
-        </section>
-        <section class="proof">
-          <div class="section-head"><h2>What you get that others usually don't</h2></div>
-          <div class="cards">
-            <div class="card"><div class="ico">★</div><h3>Proof, not promises</h3><p>A shipped benchmark measures routing accuracy and token savings on your own catalog, so you can verify claims instead of trusting a README.</p></div>
-            <div class="card"><div class="ico">◈</div><h3>Real token economics</h3><p>Routing + <code class="inl">compress_context</code> deliver a ~97% smaller index and ~59% fewer tokens per task versus loading packs in full, with numbers you can reproduce.</p></div>
-            <div class="card"><div class="ico">⛨</div><h3>Safety you can branch on</h3><p><code class="inl">guardrail_check</code> returns <code class="inl">allow/confirm/deny</code>, and the server blocks cross-site requests and off-loopback access without a token.</p></div>
-            <div class="card"><div class="ico">▣</div><h3>An actual control surface</h3><p>A desktop deck to watch metrics, route requests live, browse the catalog, and manage clients, not just a CLI and a folder of markdown.</p></div>
-            <div class="card"><div class="ico">☰</div><h3>133 original packs</h3><p>Agents, skills, commands, workflows, rules and guardrails across engineering, design, media, research and social domains, clean-room authored.</p></div>
-            <div class="card"><div class="ico">⇄</div><h3>Zero-dependency, local-first</h3><p>No npm install, no lockfile, no vendored runtimes. One Node process on loopback, with client registration that never overwrites your keys.</p></div>
-          </div>
-        </section>
-        <section>
-          <div class="section-head"><h2>When skeinlet is the right fit</h2></div>
-          <div class="prose">
-            <ul>
-              <li><strong>You run coding agents (Claude Code, Cursor, Codex, OpenCode, Hermes, Continue, Copilot, Windsurf)</strong> and want a consistent harness across them.</li>
-              <li><strong>You care about context cost</strong> and want routing + compression instead of dumping every skill into the prompt.</li>
-              <li><strong>You need guardrails</strong> for secrets, destructive ops, social publishing and trading, with an explicit decision you can branch on.</li>
-              <li><strong>You want to verify claims</strong>, not take them on faith, run the benchmark and the tests yourself.</li>
-            </ul>
-            <h3>When it may not be the best fit</h3>
-            <ul>
-              <li>You need a hosted, multi-tenant SaaS, skeinlet is a local, single-user server by design.</li>
-              <li>You want a ready-made GUI app with its own installer, the deck is a local web UI, not a native app.</li>
-            </ul>
-          </div>
-          <div class="cta" style="margin-top:20px"><a class="btn acc" onclick="app.show('docs')">Get started →</a><a class="btn ghost" onclick="app.show('benchmarks')">See the evidence</a></div>
-        </section>
-      </section>
-
-      <!-- ===== DOCS (docs.html) ===== -->
-      <section class="view" id="v-docs">
-        <div class="hero" style="padding-bottom:10px">
-          <span class="eyebrow">Documentation</span>
-          <h1>Get productive in <span class="grad">minutes</span></h1>
-          <p class="lead">Everything you need to install skeinlet, connect your client, and understand the tools, packs and configuration.</p>
-        </div>
-        <section style="padding-top:10px">
-          <div class="prose">
-            <h2 id="requirements">Requirements</h2>
-            <ul>
-              <li><strong>Node.js 20+</strong> (tested on Node 26). No npm packages, the server is Node stdlib only.</li>
-              <li>A local machine; the server binds <code class="inl">127.0.0.1</code> by default.</li>
-              <li>Optional host tools for certain skills (ffmpeg, Blender, Chromium, Whisper, rembg), used only if present.</li>
-            </ul>
-
-            <h2 id="install">Install &amp; run</h2>
-            <pre>git clone https://github.com/ujas-dev/skeinlet.git
-cd skeinlet
-bash install.sh                 <span class="c"># home ~/.skeinlet, port 9999</span>
-skeinlet start
-skeinlet doctor              <span class="c"># health checks</span>
-skeinlet desktop             <span class="c"># opens http://127.0.0.1:9999/ui</span></pre>
-            <p>Run directly without the installer:</p>
-            <pre>TRANSPORT=http PORT=9999 HOST=127.0.0.1 node server.mjs</pre>
-            <div class="note">CLI verbs: <code class="inl">start</code>, <code class="inl">stop</code>, <code class="inl">restart</code>, <code class="inl">status</code>, <code class="inl">logs</code>, <code class="inl">doctor</code>, <code class="inl">update</code>, <code class="inl">packs</code>, <code class="inl">clients</code>, <code class="inl">config</code>, <code class="inl">desktop</code>, <code class="inl">uninstall</code>.</div>
-
-            <h2 id="clients">Connect a client</h2>
-            <p>Point any MCP client at the HTTP endpoint, or let skeinlet merge a stdio entry into a client's config (it never overwrites your keys):</p>
-            <pre><span class="c"># HTTP endpoint for any MCP client</span>
-http://127.0.0.1:9999/mcp
-
-<span class="c"># or register via CLI / the desktop Clients view</span>
-skeinlet clients --register=hermes   <span class="c"># hermes|opencode|cursor|claude-code|continue|copilot|windsurf|codex-cli</span></pre>
-            <table class="tbl">
-              <thead><tr><th>Client</th><th>Config</th></tr></thead>
-              <tbody>
-                <tr><td>Hermes</td><td><code class="inl">~/.hermes/config.yaml</code></td></tr>
-                <tr><td>Cursor</td><td><code class="inl">~/.cursor/mcp.json</code></td></tr>
-                <tr><td>Claude Code</td><td><code class="inl">~/.claude.json</code></td></tr>
-                <tr><td>OpenCode</td><td><code class="inl">~/.config/opencode/opencode.jsonc</code></td></tr>
-                <tr><td>Continue / Copilot / Windsurf / Codex</td><td>see <code class="inl">lib/clients.mjs</code></td></tr>
-              </tbody>
-            </table>
-
-            <h2 id="tools">MCP tools (25)</h2>
-            <table class="tbl">
-              <thead><tr><th>Tool</th><th>Purpose</th></tr></thead>
-              <tbody>
-                <tr><td><code class="inl">route_user_query</code></td><td>Classify the full request → mode, workflow, skills. Call first.</td></tr>
-                <tr><td><code class="inl">auto_orchestrate</code></td><td>Plan agents, required skills and suggested packs.</td></tr>
-                <tr><td><code class="inl">auto_orchestrate_execute</code></td><td>Plan plus bounded bodies of the selected packs.</td></tr>
-                <tr><td><code class="inl">search_catalog</code></td><td>Ranked search over core + overlay packs.</td></tr>
-                <tr><td><code class="inl">list_packs</code></td><td>Index of all packs by kind.</td></tr>
-                <tr><td><code class="inl">get_pack</code></td><td>Load one pack body by kind + name.</td></tr>
-                <tr><td><code class="inl">compress_context</code></td><td>Relevance-ranked, token-budgeted index (<code class="inl">budget_tokens</code>).</td></tr>
-                <tr><td><code class="inl">echo_instruction</code></td><td>Echo the request so nothing is dropped.</td></tr>
-                <tr><td><code class="inl">guardrail_check</code></td><td>Return <code class="inl">allow/confirm/deny</code> + matched clauses.</td></tr>
-                <tr><td><code class="inl">get_guardrails</code></td><td>The full binding charter.</td></tr>
-                <tr><td><code class="inl">health_check</code> / <code class="inl">metrics</code> / <code class="inl">server_stats</code></td><td>Status, RSS/CPU/uptime, catalog counts.</td></tr>
-                <tr><td><code class="inl">pack_add</code> / <code class="inl">pack_remove</code> / <code class="inl">pack_list_detail</code></td><td>Manage overlay packs; detailed listing.</td></tr>
-                <tr><td><code class="inl">pack_enable</code> / <code class="inl">pack_disable</code></td><td>Show/hide a pack for this process.</td></tr>
-                <tr><td><code class="inl">overlay_add</code> / <code class="inl">overlay_status</code></td><td>Write user packs; list overlay files.</td></tr>
-                <tr><td><code class="inl">trace_read</code> / <code class="inl">trace_clear</code> / <code class="inl">loop_capture</code></td><td>Read, clear and append trace events.</td></tr>
-                <tr><td><code class="inl">improve_propose</code></td><td>Propose a new skill from trace history (not auto-applied).</td></tr>
-                <tr><td><code class="inl">client_snippet</code></td><td>MCP config snippet for a named client.</td></tr>
-              </tbody>
-            </table>
-
-            <h2 id="architecture">Architecture</h2>
-            <p>One Node process. Clients speak MCP over HTTP; the server keeps a <strong>cheap index</strong> of every pack and loads a body only when a tool asks for it. The desktop deck is just another client of the same <code class="inl">/api</code>.</p>
-            <figure class="diagram">
-              <img src="assets/architecture.svg" width="900" height="540" alt="Architecture diagram: MCP clients connect to server.mjs over JSON-RPC; the server reads the read-only core catalog, your overlay packs, and state traces" data-zoomable style="width:100%;height:auto;border-radius:10px;display:block;border:1px solid var(--border);margin:12px 0">
-              <figcaption>Request path: route → plan → compress → load only what is needed → run the workflow → trace → improve.</figcaption>
-            </figure>
-            <pre>server.mjs        stdio + Streamable HTTP MCP server; catalog loader; 25 tools
+  <h3 style="margin-top:24px;margin-bottom:10px">Architecture</h3>
+  <p>One Node process. Clients speak MCP over HTTP; the server keeps a cheap index of every pack and loads a body only when a tool asks for it. The desktop deck is just another client of the same <code class="inl">/api</code>.</p>
+  <img src="assets/architecture.svg" width="900" height="540" alt="Architecture diagram: MCP clients (Claude Code, Cursor, Codex, Hermes, OpenCode) connect to server.mjs over JSON-RPC; the server reads the read-only core catalog, your overlay packs, and state traces; the desktop Command Deck uses the same /api; a per-request flow runs route_user_query, auto_orchestrate, compress_context, get_pack, workflow, trace, improve." data-zoomable style="width:100%;height:auto;border-radius:10px;display:block;border:1px solid var(--border);margin:12px 0">
+  <p style="color:var(--dim);font-size:.85rem;margin-top:6px">Request path: route → plan → compress → load only what is needed → run the workflow → trace → improve.</p>
+  <pre>server.mjs        stdio + Streamable HTTP MCP server; catalog loader; 25 tools
 catalog/          original packs (agents, skills, commands, workflows, rules, guardrails)
 lib/clients.mjs   safe client-config registration (never overwrites keys)
 ui/index.html     single-file control deck (no external assets)
 benchmarks/       routing-accuracy + token-savings harness
 catalog/scripts/  validate-packs, scan-secrets, check-host-tools</pre>
 
-            <h2 id="packs">Packs &amp; overlay, explained</h2>
-            <p><strong>A pack is one small Markdown file that teaches the agent one reusable behaviour.</strong> The core ships 133 of them; you can add your own without touching the core. That is the whole idea.</p>
-            <table class="tbl">
-              <thead><tr><th>Kind</th><th>What it is</th><th>Example</th><th>Core → overlay path</th></tr></thead>
-              <tbody>
-                <tr><td>Agent</td><td>A role the model can adopt</td><td><code class="inl">reviewer</code>, <code class="inl">verifier</code></td><td><code class="inl">catalog/agents/x.md</code> → <code class="inl">overlay/agents/x.md</code></td></tr>
-                <tr><td>Skill</td><td>A procedure with rules and evidence</td><td><code class="inl">tdd-loop</code>, <code class="inl">verify-before-done</code></td><td><code class="inl">catalog/skills/x/SKILL.md</code> → <code class="inl">overlay/skills/x/SKILL.md</code></td></tr>
-                <tr><td>Command</td><td>A slash-style entry point</td><td><code class="inl">/plan</code>, <code class="inl">/ship</code></td><td><code class="inl">catalog/commands/x.md</code> → <code class="inl">overlay/commands/x.md</code></td></tr>
-                <tr><td>Workflow</td><td>An ordered, gated pipeline</td><td><code class="inl">spec-to-code</code></td><td><code class="inl">catalog/workflows/x.yaml</code> → <code class="inl">overlay/workflows/x.yaml</code></td></tr>
-                <tr><td>Rule</td><td>A standing constraint</td><td><code class="inl">security</code>, <code class="inl">testing</code></td><td><code class="inl">catalog/rules/x.md</code> → <code class="inl">overlay/rules/x.md</code></td></tr>
-                <tr><td>Guardrail</td><td>A hard safety clause / decision</td><td>secrets, destructive ops</td><td><code class="inl">catalog/guardrails.md</code></td></tr>
-              </tbody>
-            </table>
+  <h3 style="margin-top:24px;margin-bottom:10px">3. MCP tools (25)</h3>
+  <table class="tbl">
+    <thead><tr><th>Tool</th><th>Purpose</th></tr></thead>
+    <tbody>
+      <tr><td><code class="inl">route_user_query</code></td><td>Classify the full request → mode, workflow, skills. Call first.</td></tr>
+      <tr><td><code class="inl">auto_orchestrate</code></td><td>Plan agents, required skills and suggested packs.</td></tr>
+      <tr><td><code class="inl">search_catalog</code></td><td>Ranked search over core + overlay packs.</td></tr>
+      <tr><td><code class="inl">list_packs</code></td><td>Index of all packs by kind.</td></tr>
+      <tr><td><code class="inl">get_pack</code></td><td>Load one pack body by kind + name.</td></tr>
+      <tr><td><code class="inl">compress_context</code></td><td>Relevance-ranked, token-budgeted index.</td></tr>
+      <tr><td><code class="inl">guardrail_check</code></td><td>Return allow/confirm/deny + matched clauses.</td></tr>
+      <tr><td><code class="inl">get_guardrails</code></td><td>The full binding charter.</td></tr>
+      <tr><td><code class="inl">health_check</code> / <code class="inl">metrics</code> / <code class="inl">server_stats</code></td><td>Status, RSS/CPU/uptime, catalog counts.</td></tr>
+      <tr><td><code class="inl">pack_add</code> / <code class="inl">pack_remove</code> / <code class="inl">pack_enable</code> / <code class="inl">pack_disable</code></td><td>Manage overlay packs.</td></tr>
+      <tr><td><code class="inl">overlay_add</code> / <code class="inl">overlay_status</code></td><td>Write user packs; list overlay files.</td></tr>
+      <tr><td><code class="inl">trace_read</code> / <code class="inl">trace_clear</code> / <code class="inl">improve_propose</code></td><td>Read/clear traces; propose skills from history.</td></tr>
+      <tr><td><code class="inl">client_snippet</code></td><td>MCP config snippet for a named client.</td></tr>
+    </tbody>
+  </table>
 
-            <h3>Why “index first, body later” matters</h3>
-            <p>Loading all 133 packs costs ~34,800 tokens. The server instead lists every pack as <em>name + one-line description</em> (~1,170 tokens), and only fetches a full body when a workflow step actually needs it. <code class="inl">compress_context</code> ranks that index against your request and trims it to the budget you set. That is where the token savings come from, not from deleting content.</p>
+  <h3 style="margin-top:24px;margin-bottom:10px">4. Packs &amp; overlay</h3>
+  <p>A pack is one Markdown file that teaches the agent one reusable behaviour. The core ships 133; you add your own in the overlay without touching core.</p>
+  <table class="tbl">
+    <thead><tr><th>Kind</th><th>Example</th><th>Overlay path</th></tr></thead>
+    <tbody>
+      <tr><td>Agent</td><td>reviewer, verifier</td><td><code class="inl">overlay/agents/x.md</code></td></tr>
+      <tr><td>Skill</td><td>tdd-loop, verify-before-done</td><td><code class="inl">overlay/skills/x/SKILL.md</code></td></tr>
+      <tr><td>Command</td><td>/plan, /ship</td><td><code class="inl">overlay/commands/x.md</code></td></tr>
+      <tr><td>Workflow</td><td>spec-to-code</td><td><code class="inl">overlay/workflows/x.yaml</code></td></tr>
+      <tr><td>Rule</td><td>security, testing</td><td><code class="inl">overlay/rules/x.md</code></td></tr>
+      <tr><td>Guardrail</td><td>secrets, destructive ops</td><td><code class="inl">overlay/guardrails.md</code></td></tr>
+    </tbody>
+  </table>
+</section>
 
-            <h3>What “overlay” means (the part people miss)</h3>
-            <p>Think of the core catalog as a read-only app and the <strong>overlay</strong> as your personal plugin folder. Your packs live in <code class="inl">~/.skeinlet/overlay</code>, are merged with the core at load time, and are tagged <code class="inl">source: overlay</code> wherever packs are listed. Core updates never overwrite them; deletes are reversible; and an overlay pack <strong>cannot weaken the guardrail charter</strong>.</p>
-
-            <h3>Add your first pack in 60 seconds</h3>
-            <p>Create a skill called <code class="inl">release-checklist</code> from the desktop <strong>Create</strong> view, or with the tool:</p>
-            <pre>overlay_add {
-  "kind": "skill",
-  "name": "release-checklist",
-  "body": "---\nname: release-checklist\ndescription: Gate a release on tests, secrets and changelog.\n---\n\n1. Run the full test suite.\n2. Scan for secrets.\n3. Update CHANGELOG.\n4. Tag only when all pass."}</pre>
-            <p>It lands at <code class="inl">~/.skeinlet/overlay/skills/release-checklist/SKILL.md</code>, appears immediately in <strong>Catalog</strong> and in <code class="inl">search_catalog</code> with <code class="inl">source: overlay</code>, no restart. Disable it any time with <code class="inl">pack_disable</code> (disabled packs are hidden from listings, not deleted).</p>
-            <div class="note">Rule of thumb: <strong>core = shared, read-only</strong> · <strong>overlay = yours, editable, safe to keep</strong>. If you find yourself editing <code class="inl">catalog/</code>, you want the overlay instead.</div>
-
-            <h2 id="config">Configuration</h2>
-            <table class="tbl">
-              <thead><tr><th>Env var</th><th>Default</th><th>Meaning</th></tr></thead>
-              <tbody>
-                <tr><td><code class="inl">TRANSPORT</code></td><td>http</td><td><code class="inl">http</code> or <code class="inl">stdio</code></td></tr>
-                <tr><td><code class="inl">PORT</code> / <code class="inl">HOST</code></td><td>9999 / 127.0.0.1</td><td>Listen address</td></tr>
-                <tr><td><code class="inl">CATALOG_DIR</code></td><td>./catalog</td><td>Core pack directory</td></tr>
-                <tr><td><code class="inl">OVERLAY_DIR</td><td>~/.skeinlet/overlay</td><td>User packs</td></tr>
-                <tr><td><code class="inl">STATE_DIR</td><td>~/.skeinlet/state</td><td>Traces/state</td></tr>
-                <tr><td><code class="inl">DISABLED_PACKS</td><td>, </td><td>Persist disabled pack names</td></tr>
-                <tr><td><code class="inl">SKEINLET_TOKEN</td><td>, </td><td>Require a bearer token from non-loopback clients</td></tr>
-              </tbody>
-            </table>
-            <p>HTTP routes: <code class="inl">POST /mcp</code>, <code class="inl">GET /health</code>, <code class="inl">GET /ui</code>, and <code class="inl">GET /api/*</code> (summary, metrics, tools, packs, pack, clients, guardrails, git, logs, traces, activity) plus <code class="inl">POST /api/action</code>.</p>
-
-            <h2 id="verify">Verify it yourself</h2>
-            <pre>node catalog/scripts/validate-packs.mjs   <span class="c"># every pack has frontmatter + description</span>
-node catalog/scripts/scan-secrets.mjs .    <span class="c"># 0 secrets expected</span>
-node test.mjs                              <span class="c"># smoke tests (25 tools)</span>
-node benchmarks/run.mjs                    <span class="c"># routing accuracy + token savings</span></pre>
-
-            <h2 id="troubleshooting">Troubleshooting</h2>
-            <ul>
-              <li><strong>Port in use:</strong> set <code class="inl">PORT=9998</code> (666 is often taken; 9999 is the default).</li>
-              <li><strong>UI stuck on “connecting…”:</strong> it self-heals now, but confirm the server is up with <code class="inl">curl 127.0.0.1:9999/health</code>.</li>
-              <li><strong>Client can't connect:</strong> verify <code class="inl">/mcp</code> responds and the client config points at the right port.</li>
-              <li><strong>Cross-origin errors:</strong> expected, CORS is same-origin only; use the local UI or a client, not a foreign website.</li>
-            </ul>
-            <div class="note ok" style="margin-top:22px">Prefer a guided tour? Open the desktop deck (<code class="inl">skeinlet desktop</code>) and use the <strong>Playground</strong> to route a request, then <strong>Evolve</strong> to see a proposal from traces.</div>
-          </div>
-        </section>
-      </section>
-
-      <!-- ===== CLI (cli.html) ===== -->
-      <section class="view" id="v-cli">
-        <div class="hero" style="padding-bottom:16px">
-          <span class="eyebrow">CLI Reference</span>
-          <h1>CLI commands</h1>
-          <p class="lead">Every skeinlet command, its flags and arguments, and what each is used for. MCP server lifecycle, config, packs, clients, doctor, logs and uninstall.</p>
-        </div>
-        <section>
-          <div class="prose">
-            <h2>Lifecycle</h2>
-            <ul>
-              <li><strong>start</strong> — Start the MCP server in the background on port 9999 (configurable via <code class="inl">PORT</code>).</li>
-              <li><strong>stop</strong> — Stop the running server.</li>
-              <li><strong>restart</strong> — Restart the running server.</li>
-              <li><strong>status</strong> — Show running state, PID, uptime, catalog counts.</li>
-              <li><strong>logs</strong> — Show recent server log output.</li>
-              <li><strong>doctor</strong> — Run health checks (node version, home dir, catalog, PID, port, disk, git).</li>
-              <li><strong>update</strong> — Pull latest from git and restart.</li>
-            </ul>
-            <h2>Packs</h2>
-            <ul>
-              <li><strong>packs</strong> — List all packs (core + overlay) with kind and source.</li>
-              <li><strong>packs --add=kind:name</strong> — Add a pack to the overlay.</li>
-              <li><strong>packs --remove=kind:name</strong> — Remove a pack from the overlay.</li>
-              <li><strong>pack_enable / pack_disable</strong> — Show/hide a pack.</li>
-              <li><strong>pack_list_detail</strong> — Detailed listing of all packs.</li>
-            </ul>
-            <h2>Clients</h2>
-            <ul>
-              <li><strong>clients</strong> — List registered MCP clients.</li>
-              <li><strong>clients --register=all</strong> — Register skeinlet into all supported coding clients.</li>
-              <li><strong>clients --unregister=all</strong> — Remove skeinlet from all clients.</li>
-              <li><strong>client_snippet</strong> — Get an MCP config snippet for a named client.</li>
-            </ul>
-            <h2>Config</h2>
-            <ul>
-              <li><strong>config</strong> — Show current configuration (home/source/port/host/locator).</li>
-              <li><strong>config --set port=NNNN</strong> — Set the bind port.</li>
-            </ul>
-            <h2>Other</h2>
-            <ul>
-              <li><strong>version</strong> — Show skeinlet version.</li>
-              <li><strong>desktop</strong> — Open the /ui control deck in your browser.</li>
-              <li><strong>uninstall --yes</strong> — Remove skeinlet completely.</li>
-            </ul>
-          </div>
-        </section>
-      </section>
-
-      <!-- ===== SECURITY (security.html) ===== -->
-      <section class="view" id="v-security">
-        <div class="hero" style="padding-bottom:16px">
-          <span class="eyebrow">Security</span>
-          <h1>Local by default, <span class="grad">safe by design</span></h1>
-          <p class="lead">skeinlet is a localhost MCP server. It blocks the common localhost attacks (drive-by CSRF), ships a binding guardrail charter, and scans itself for secrets.</p>
-        </div>
-        <section>
-          <div class="cards">
-            <div class="card"><div class="ico">⌂</div><h3>Loopback binding</h3><p>Binds <code class="inl">127.0.0.1</code> by default. Change <code class="inl">HOST</code> deliberately if you must expose it.</p></div>
-            <div class="card"><div class="ico">⛨</div><h3>Same-origin CORS</h3><p><code class="inl">Access-Control-Allow-Origin</code> is only set for the serving origin; cross-origin preflight returns <strong>403</strong> and <code class="inl">Sec-Fetch-Site: cross-site</code> is blocked.</p></div>
-            <div class="card"><div class="ico">🔑</div><h3>Optional bearer token</h3><p>Set <code class="inl">SKEINLET_TOKEN</code> to require <code class="inl">Authorization: Bearer *** from non-loopback clients. The local UI keeps working.</p></div>
-            <div class="card"><div class="ico">🔎</div><h3>Secret scanning</h3><p><code class="inl">catalog/scripts/scan-secrets.mjs</code> scans the repo for AWS keys, private keys, tokens and hardcoded credentials. CI fails on a hit.</p></div>
-            <div class="card"><div class="ico">🧱</div><h3>Guardrail decisions</h3><p><code class="inl">guardrail_check</code> returns <code class="inl">allow</code>, <code class="inl">confirm</code> or <code class="inl">deny</code> so the agent can branch before acting.</p></div>
-            <div class="card"><div class="ico">🧪</div><h3>Verified checks</h3><p>9/9 security checks pass: preflight blocking, token 401/200, same-origin trust, cross-site 403 (see Benchmarks).</p></div>
-          </div>
-        </section>
-        <section class="proof">
-          <div class="section-head"><h2>Threat model</h2></div>
-          <div class="prose">
-            <p><strong>Trusted:</strong> the local user, the same-origin UI served by this process, and loopback clients.</p>
-            <p><strong>Not trusted:</strong> cross-origin browser requests, and remote network clients without a token.</p>
-            <p><strong>Key control:</strong> a malicious website open in the user's browser cannot drive the local API, cross-origin preflight is denied and cross-site fetches are rejected, so state-changing JSON POSTs never reach the handler. This is the classic localhost CSRF/drive-by risk, and it is why we removed the wildcard CORS header.</p>
-            <p><strong>Non-goals:</strong> skeinlet is not a hardened internet-facing service. If you expose it, put it behind a reverse proxy with TLS and set <code class="inl">SKEINLET_TOKEN</code>.</p>
-          </div>
-        </section>
-        <section>
-          <div class="section-head"><h2>The guardrail charter (10 clauses)</h2></div>
-          <div class="prose">
-            <ol>
-              <li>Secrets never leak, not in git, logs, chat, or generated files; redact.</li>
-              <li>Destructive actions (recursive delete, force-push, DROP/TRUNCATE, prod deploy) require an explicit, specific yes.</li>
-              <li>Skills write; the user publishes to social networks. No automated posting.</li>
-              <li>Paper trading is the default; live orders need an explicit yes.</li>
-              <li>Host tools (ffmpeg, Blender, Chromium…) run only if present; never vendored.</li>
-              <li>Respect the law, ToS, robots, and copyright, summarize and link, never reproduce.</li>
-              <li>Truthful, verified output, no claims without a command and result.</li>
-              <li>Data privacy, minimize, redact PII, honor consent and retention.</li>
-              <li>Content &amp; IP, clean-room only; no upstream prompt/code copying; no trademark misuse.</li>
-              <li>Overlay packs may add capability but may never weaken these clauses.</li>
-            </ol>
-          </div>
-          <div class="note">Report vulnerabilities privately to the maintainers rather than opening a public issue with exploit details. Full policy in <a href="https://github.com/ujas-dev/skeinlet/blob/main/SECURITY.md" target="_blank">SECURITY.md</a>.</div>
-        </section>
-      </section>
-
-      <!-- ===== FAQ (faq.html) ===== -->
-      <section class="view" id="v-faq">
-        <div class="hero" style="padding-bottom:12px">
-          <span class="eyebrow">FAQ</span>
-          <h1>Questions, answered</h1>
-        </div>
-        <section style="padding-top:10px">
-          <div class="faq">
-            <details open><summary>What exactly is skeinlet?</summary><p>An MCP server that helps LLM coding agents pick the right packs, compress context to a token budget, follow workflows, respect guardrails, and measure the result. It is a local Node process (stdlib only) plus a single-file desktop control deck.</p></details>
-            <details><summary>How does it reduce token usage?</summary><p>Two mechanisms: (1) <code class="inl">route_user_query</code>/<code class="inl">auto_orchestrate</code> decide which packs are relevant so you don't load everything, and (2) <code class="inl">compress_context</code> returns a relevance-ranked index within a token budget. Measured on this catalog: ~96.6% smaller index and ~59% fewer tokens per task vs loading packs in full. Run <code class="inl">node benchmarks/run.mjs</code> to reproduce.</p></details>
-            <details><summary>Is the accuracy/token claim audited?</summary><p>It is <em>measured by a shipped harness</em>, not externally audited. The benchmark, its labeled query set, and its methodology are in the repo so you can inspect and rerun them. The labeled set is small; treat results as directional.</p></details>
-            <details><summary>Does it work with my client?</summary><p>Any MCP client can use the HTTP endpoint <code class="inl">http://127.0.0.1:9999/mcp</code>. There is first-class safe registration for Hermes, OpenCode, Cursor, Claude Code, Continue, Copilot, Windsurf and Codex.</p></details>
-            <details><summary>Do I need to install npm packages?</summary><p>No. The server is Node stdlib only, zero npm dependencies. Optional host tools (ffmpeg, Blender, Chromium, Whisper, rembg) are used only if you already have them.</p></details>
-            <details><summary>Is it safe to leave running?</summary><p>It binds to loopback and blocks cross-origin/cross-site browser requests, so a random website cannot drive it. For remote use, set <code class="inl">SKEINLET_TOKEN</code> and put it behind TLS. See the Security page.</p></details>
-            <details><summary>Can I add my own packs?</summary><p>Yes, via the desktop <strong>Create</strong> view or <code class="inl">overlay_add</code>. User packs live in the overlay and never modify the core catalog. Overlay cannot weaken the guardrails.</p></details>
-            <details><summary>What is the license and is it “clean-room”?</summary><p>MIT for original material. The catalog is authored clean-room from abstract capability contracts; no upstream prompt text or source code is copied. See <a href="https://github.com/ujas-dev/skeinlet/blob/main/PROVENANCE.md" target="_blank">PROVENANCE.md</a>. A legal/provenance review is recommended before a commercial release.</p></details>
-            <details><summary>How do I verify everything works?</summary><p><code class="inl">node catalog/scripts/validate-packs.mjs</code>, <code class="inl">node catalog/scripts/scan-secrets.mjs .</code>, <code class="inl">node test.mjs</code>, and <code class="inl">node benchmarks/run.mjs</code>. All are also run in CI.</p></details>
-          </div>
-        </section>
-      </section>
-    </main>
-
-    <footer>
-      <div class="wrap">
-        <div class="foot-grid">
-          <div>
-            <div class="brand">
-              <svg class="mark" viewBox="0 0 64 64" width="24" height="24" aria-hidden="true"><defs><linearGradient id="sklg2" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#38bdf8"/><stop offset="1" stop-color="#a78bfa"/></linearGradient></defs><rect width="64" height="64" rx="15" fill="url(#sklg2)"/><g fill="none" stroke="#06101c" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 11 C 45 21 20.5 43 45 53"/><path d="M43.5 11 C 19 21 43.5 43 19 53" opacity=".72"/></g></svg>
-              <b>skeinlet</b>
-            </div>
-            <p style="margin-top:12px;max-width:320px;color:var(--muted);font-size:.86rem">A zero-dependency MCP harness that routes, compresses, guards, and measures.</p>
-          </div>
-          <div>
-            <h4>Product</h4>
-            <a onclick="app.show('features')">Features</a>
-            <a onclick="app.show('benchmarks')">Benchmarks</a>
-            <a onclick="app.show('compare')">Comparison</a>
-            <a onclick="app.show('security')">Security</a>
-          </div>
-          <div>
-            <h4>Docs</h4>
-            <a onclick="app.show('docs')">Getting started</a>
-            <a onclick="app.show('docs#tools')">MCP tools</a>
-            <a onclick="app.show('docs#architecture')">Architecture</a>
-            <a onclick="app.show('docs#packs')">Packs</a>
-          </div>
-          <div>
-            <h4>Project</h4>
-            <a href="https://github.com/ujas-dev/skeinlet" target="_blank">GitHub</a>
-            <a href="https://github.com/ujas-dev/skeinlet/blob/main/LICENSE" target="_blank">License (MIT)</a>
-            <a href="https://github.com/ujas-dev/skeinlet/blob/main/PROVENANCE.md" target="_blank">Provenance</a>
-            <a onclick="app.show('faq')">FAQ</a>
-          </div>
-        </div>
-        <div class="foot-bottom"><span>© 2026 skeinlet contributors · MIT</span><span>Not affiliated with Anthropic, OpenAI, or other vendors.</span></div>
-      </div>
-    </footer>
+<section class="section" id="security">
+  <span class="eyebrow">Security</span>
+  <h2>Local by default, <span class="grad">safe by design</span></h2>
+  <p class="lead">skeinlet is a localhost MCP server. It blocks common localhost attacks (drive-by CSRF), ships a binding guardrail charter, and scans itself for secrets.</p>
+  <div class="grid">
+    <div class="card"><div class="ico">⌂</div><h3>Loopback binding</h3><p>Binds <code class="inl">127.0.0.1</code> by default. Change <code class="inl">HOST</code> deliberately if you must expose it.</p></div>
+    <div class="card"><div class="ico">⛨</div><h3>Same-origin CORS</h3><p>Access-Control-Allow-Origin is only set for the serving origin; cross-origin preflight returns 403.</p></div>
+    <div class="card"><div class="ico">🔑</div><h3>Optional bearer token</h3><p>Set <code class="inl">SKEINLET_TOKEN</code> to require Authorization: Bearer from non-loopback clients.</p></div>
+    <div class="card"><div class="ico">🔎</div><h3>Secret scanning</h3><p>CI scans the repo for AWS keys, private keys, tokens and hardcoded credentials — fails on any hit.</p></div>
   </div>
-</div>
+  <h3 style="margin-top:30px;margin-bottom:10px">Guardrail charter (10 clauses)</h3>
+  <ol style="margin:12px 0 0 22px;color:var(--muted);font-size:.9rem;line-height:1.7">
+    <li>Secrets never leak — not in git, logs, chat, or generated files; redact.</li>
+    <li>Destructive actions require an explicit, specific yes.</li>
+    <li>Skills write; the user publishes to social networks. No automated posting.</li>
+    <li>Paper trading is the default; live orders need an explicit yes.</li>
+    <li>Host tools run only if present; never vendored.</li>
+    <li>Respect law, ToS, robots, copyright — summarize and link, never reproduce.</li>
+    <li>Truthful, verified output — no claims without a command and result.</li>
+    <li>Data privacy — minimize, redact PII, honor consent and retention.</li>
+    <li>Content &amp; IP — clean-room only; no upstream copying; no trademark misuse.</li>
+    <li>Overlay packs may add capability but may never weaken these clauses.</li>
+  </ol>
+  <p style="margin-top:20px;color:var(--dim);font-size:.86rem">Report vulnerabilities privately to the maintainers rather than opening a public issue with exploit details.</p>
+</section>
+
+<section class="section" id="faq">
+  <span class="eyebrow">FAQ</span>
+  <h2>Questions, <span class="grad">answered</span></h2>
+  <div class="faq">
+    <details open>
+      <summary>What exactly is skeinlet?</summary>
+      <p>An MCP server that helps LLM coding agents pick the right packs, compress context to a token budget, follow workflows, respect guardrails, and measure the result. It's a local Node process (stdlib only) plus a single-file desktop control deck.</p>
+    </details>
+    <details>
+      <summary>How does it reduce token usage?</summary>
+      <p>Two mechanisms: routing decides which packs are relevant (don't load everything), and compress_context returns a relevance-ranked index within a token budget. Measured: ~96.6% smaller index and ~59% fewer tokens per task vs loading packs in full.</p>
+    </details>
+    <details>
+      <summary>Is the accuracy/token claim audited?</summary>
+      <p>It's measured by a shipped harness — not externally audited. The benchmark, its labeled query set, and methodology are in the repo so you can inspect and rerun them.</p>
+    </details>
+    <details>
+      <summary>Does it work with my client?</summary>
+      <p>Any MCP client can use <code class="inl">http://127.0.0.1:9999/mcp</code>. First-class safe registration for Hermes, OpenCode, Cursor, Claude Code, Continue, Copilot, Windsurf and Codex.</p>
+    </details>
+    <details>
+      <summary>Do I need to install npm packages?</summary>
+      <p>No. The server is Node stdlib only, zero npm dependencies. Optional host tools (ffmpeg, Blender, Chromium, Whisper, rembg) are used only if you already have them.</p>
+    </details>
+    <details>
+      <summary>Can I add my own packs?</summary>
+      <p>Yes, via the desktop Create view or overlay_add. User packs live in the overlay and never modify the core catalog. Overlay cannot weaken the guardrails.</p>
+    </details>
+    <details>
+      <summary>What is the license?</summary>
+      <p>MIT for original material. The catalog is authored clean-room from abstract capability contracts; no upstream prompt text or source code is copied. See PROVENANCE.md.</p>
+    </details>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="foot-grid">
+    <div class="brand">
+      <svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="sklg3" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#38bdf8"/><stop offset="1" stop-color="#a78bfa"/></linearGradient></defs><rect width="64" height="64" rx="15" fill="url(#sklg3)"/><g fill="none" stroke="#06101c" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 11 C 45 21 20.5 43 45 53"/><path d="M43.5 11 C 19 21 43.5 43 19 53" opacity=".72"/></g></svg>
+      <div><b>skeinlet</b><small>MCP HARNESS</small></div>
+    </div>
+    <div>
+      <h4>Product</h4>
+      <a href="#features">Features</a>
+      <a href="#benchmarks">Benchmarks</a>
+      <a href="#compare">Compare</a>
+      <a href="#security">Security</a>
+    </div>
+    <div>
+      <h4>Docs</h4>
+      <a href="#docs">Getting started</a>
+      <a href="#docs">MCP tools</a>
+      <a href="#docs">Architecture</a>
+      <a href="#docs">Packs &amp; overlay</a>
+    </div>
+    <div>
+      <h4>Project</h4>
+      <a href="https://github.com/ujas-dev/skeinlet" target="_blank">GitHub</a>
+      <a href="https://github.com/ujas-dev/skeinlet/blob/main/LICENSE" target="_blank">License (MIT)</a>
+      <a href="https://github.com/ujas-dev/skeinlet/blob/main/PROVENANCE.md" target="_blank">Provenance</a>
+      <a href="#faq">FAQ</a>
+    </div>
+  </div>
+  <div class="foot-bottom">
+    <span>© 2026 skeinlet contributors · MIT</span>
+    <span>Not affiliated with Anthropic, OpenAI, or other vendors.</span>
+  </div>
+</footer>
 
 <div class="toast-msg" id="toast"></div>
+<script src="assets/share.js" defer></script>
+<script src="assets/zoom.js" defer></script>
 
 <script>
-/* ---------- theme ---------- */
 const prefs = {
   toggleTheme(){
     const html = document.documentElement;
@@ -835,218 +551,22 @@ const prefs = {
   }
 };
 
-/* ---------- app nav + view switching ---------- */
-const NAV = [
-  {key:'overview', ico:'◎',label:'Overview',group:'Product'},
-  {key:'features', ico:'↯',label:'Features',group:'Product'},
-  {key:'benchmarks',ico:'◈',label:'Benchmarks',group:'Product'},
-  {key:'compare',  ico:'⇄',label:'Compare',group:'Product'},
-  {key:'docs',      ico:'▣',label:'Docs',group:'Docs'},
-  {key:'cli',       ico:'⚙',label:'CLI',group:'Docs'},
-  {key:'security',  ico:'⛨',label:'Security',group:'Docs'},
-  {key:'faq',       ico:'⌁',label:'FAQ',group:'Docs'},
-];
-const app = {
-  groups:{},
-  show(key){
-    document.querySelectorAll('section.view').forEach(v=>v.classList.remove('active'));
-    const target = document.getElementById('v-'+key);
-    if(target) target.classList.add('active');
-    document.querySelectorAll('.nitem').forEach(n=>{
-      n.classList.toggle('active', n.dataset.v === key);
-    });
-    document.getElementById('crumb').textContent = key.charAt(0).toUpperCase()+key.slice(1);
-    window.scrollTo(0,0);
-    // support anchor links like docs#verify
-    if(key === 'docs' && window.location.hash){
-      const id = window.location.hash.replace('#','');
-      const el = document.getElementById(id);
-      if(el){ setTimeout(()=>el.scrollIntoView({behavior:'smooth'}), 50); }
-    }
-  },
-  init(){
-    const nav = document.getElementById('nav');
-    let currentGroup = '';
-    for(const n of NAV){
-      if(n.group !== currentGroup){
-        currentGroup = n.group;
-        const gh = document.createElement('div');
-        gh.className = 'navh';
-        gh.textContent = n.group;
-        nav.appendChild(gh);
-      }
-      const item = document.createElement('a');
-      item.href = '#';
-      item.className = 'nitem' + (n.key === 'overview' ? ' active' : '');
-      item.dataset.v = n.key;
-      item.innerHTML = '<span class="ico">'+n.ico+'</span>'+n.label;
-      item.onclick = (e)=>{ e.preventDefault(); app.show(n.key); };
-      nav.appendChild(item);
-    }
-    prefs.init();
-    // handle hash on load
-    if(window.location.hash){
-      const id = window.location.hash.replace('#','');
-      // map anchor to view if it's a section id inside docs
-      const sectionMap = {
-        'requirements':'docs','install':'docs','clients':'docs','tools':'docs',
-        'architecture':'docs','packs':'docs','config':'docs','verify':'docs',
-        'troubleshooting':'docs'
-      };
-      const view = sectionMap[id] || 'overview';
-      app.show(view);
-      if(view === 'docs'){
-        const el = document.getElementById(id);
-        if(el) setTimeout(()=>el.scrollIntoView({behavior:'smooth'}), 100);
-      }
-    } else {
-      app.show('overview');
-    }
+const sections = ['home','features','benchmarks','compare','docs','security','faq'];
+function setActive(){
+  const scroll = window.pageYOffset + 120;
+  let current = sections[0];
+  for(const s of sections){
+    const el = document.getElementById(s);
+    if(el && el.offsetTop <= scroll) current = s;
   }
-};
-
-/* ---------- share widget ---------- */
-(function(){
-  "use strict";
-  if(window.__skeinletShareLoaded) return;
-  window.__skeinletShareLoaded = true;
-  const HOME = "https://ujas-dev.github.io/skeinlet/";
-  const REPO = "https://github.com/ujas-dev/skeinlet";
-  function meta(sel, attr){
-    const el = document.querySelector(sel);
-    return el ? (el.getAttribute(attr || "content") || "").trim() : "";
-  }
-  function ready(fn){
-    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", fn);
-    else fn();
-  }
-  ready(function(){
-    const canonical = (document.querySelector('link[rel="canonical"]') || {}).href || HOME;
-    const url = canonical.replace(/#.*$/, "");
-    const title = meta('meta[property="og:title"]') || document.title;
-    const desc = meta('meta[property="og:description"]') || meta('meta[name="description"]') || "";
-    const image = meta('meta[property="og:image"]') || "";
-    const tags = ["MCP","AIAgents","LLM","DeveloperTools","OpenSource","ContextEngineering","Claude Code","Cursor"];
-    const tagLine = tags.map(function(t){ return "#" + t; }).join(" ");
-    const post = "skeinlet: a local, zero-dependency MCP harness for coding agents.\n\n"
-      + "→ routes requests to a workflow\n"
-      + "→ compresses context (~96.6% smaller)\n"
-      + "→ guardrails with allow/confirm/deny\n"
-      + "→ 25 tools · 133 packs · MIT\n\n"
-      + HOME + "\n\n" + tagLine;
-    const tweet = "skeinlet: a local, zero-dependency MCP harness for coding agents.\n\n"
-      + "→ routes requests to a workflow\n"
-      + "→ compresses context (~96.6% smaller)\n"
-      + "→ guardrails with allow/confirm/deny\n"
-      + "→ 25 tools, 133 packs, MIT\n\n"
-      + HOME + "\n\n#MCP #AIAgents #LLM";
-    const enc = encodeURIComponent;
-    const links = {
-      linkedin: "https://www.linkedin.com/sharing/share-offsite/?url=" + enc(url),
-      x: "https://twitter.com/intent/tweet?text=" + enc(tweet),
-      reddit: "https://www.reddit.com/submit?url=" + enc(url) + "&title=" + enc(title),
-      hn: "https://news.ycombinator.com/submitlink?u=" + enc(url) + "&t=" + enc(title),
-      facebook: "https://www.facebook.com/sharer/sharer.php?u=" + enc(url),
-      whatsapp: "https://api.whatsapp.com/send?text=" + enc(title + " " + url),
-      telegram: "https://t.me/share/url?url=" + enc(url) + "&text=" + enc(title),
-      email: "mailto:?subject=" + enc(title) + "&body=" + enc(post)
-    };
-    const sec = document.getElementById("ov-share");
-    if(!sec) return;
-    sec.innerHTML = ''
-      + '<h2>Share skeinlet</h2>'
-      + '<p class="sub">A ready-to-post draft with keywords and hashtags. Copy it, or use a network button.</p>'
-      + '<textarea id="skeinletShareText" readonly aria-label="Suggested post text"></textarea>'
-      + '<div class="row">'
-      + '<button class="sbtn primary" data-copy="post">Copy post</button>'
-      + '<button class="sbtn" data-copy="link">Copy link</button>'
-      + '<button class="sbtn" data-copy="tweet">Copy tweet</button>'
-      + '<a class="sbtn" href="'+HOME+'" target="_blank" rel="noopener">Project home</a>'
-      + '<a class="sbtn" data-net="linkedin" target="_blank" rel="noopener" aria-label="Share skeinlet on LinkedIn">LinkedIn</a>'
-      + '<a class="sbtn" data-net="x" target="_blank" rel="noopener" aria-label="Share skeinlet on X">X / Twitter</a>'
-      + '<a class="sbtn" data-net="reddit" target="_blank" rel="noopener" aria-label="Share skeinlet on Reddit">Reddit</a>'
-      + '<a class="sbtn" data-net="hn" target="_blank" rel="noopener" aria-label="Share skeinlet on Hacker News">Hacker News</a>'
-      + '<a class="sbtn" data-net="whatsapp" target="_blank" rel="noopener" aria-label="Share skeinlet on WhatsApp">WhatsApp</a>'
-      + '<a class="sbtn" data-net="telegram" target="_blank" rel="noopener" aria-label="Share skeinlet on Telegram">Telegram</a>'
-      + '<a class="sbtn" data-net="email" aria-label="Share skeinlet by email">Email</a>'
-      + (image ? '<button class="sbtn" type="button" data-dl>Download image</button>' : '')
-      + '<span class="toast-msg" id="skeinletShareToast" role="status" aria-live="polite"></span>'
-      + '</div>'
-      + '<p class="tags">Keywords: <b>MCP server, Model Context Protocol, AI agents, LLM harness, context compression, token reduction, guardrails, Claude Code, Cursor, Codex</b><br>Hashtags: <b>'+tagLine.replace(/</g,"")+'</b></p>';
-    const ta = sec.querySelector("#skeinletShareText");
-    const toast = sec.querySelector("#skeinletShareToast");
-    ta.value = post;
-    function say(msg){
-      toast.textContent = msg;
-      clearTimeout(say._t);
-      say._t = setTimeout(function(){ toast.textContent = ""; }, 2600);
-    }
-    function copy(text, label){
-      function fallback(){
-        try { ta.focus(); ta.select(); var ok = document.execCommand("copy"); say(ok ? label+" copied" : "Select the text and copy manually"); } catch(e){ say("Select the text and copy manually"); }
-      }
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(text).then(function(){ say(label+" copied"); }, fallback);
-      } else fallback();
-    }
-    sec.querySelectorAll("[data-net]").forEach(function(a){
-      a.setAttribute("href", links[a.getAttribute("data-net")] || "#");
-    });
-    sec.addEventListener("click", function(e){
-      var dl = e.target.closest("[data-dl]");
-      if (dl) {
-        if (image) {
-          say("Preparing image…");
-          fetch(image, { mode: "cors", credentials: "omit" })
-            .then(function(r){ if (!r.ok) throw new Error("HTTP "+r.status); return r.blob(); })
-            .then(function(blob){
-              var objUrl = URL.createObjectURL(blob);
-              var a = document.createElement("a");
-              a.href = objUrl; a.download = "skeinlet-og.png"; a.rel = "noopener"; a.style.display = "none";
-              document.body.appendChild(a); a.click(); a.remove();
-              setTimeout(function(){ URL.revokeObjectURL(objUrl); }, 5000);
-              say("Image downloaded");
-            })
-            .catch(function(){ window.open(image, "_blank", "noopener"); say("Opened the image in a new tab"); });
-        }
-        return;
-      }
-      var b = e.target.closest("[data-copy]");
-      if (!b) return;
-      var what = b.getAttribute("data-copy");
-      if (what === "post") copy(post, "Post");
-      else if (what === "link") copy(url, "Link");
-      else if (what === "tweet") copy(tweet, "Tweet");
-    });
+  document.querySelectorAll('.nav-links a').forEach(a=>{
+    a.classList.toggle('active', a.getAttribute('href') === '#'+current);
   });
-})();
+}
 
-/* ---------- medium-zoom ---------- */
-(function(){
-  var SRC = "https://cdn.jsdelivr.net/npm/medium-zoom@1.1.2/dist/medium-zoom.min.js";
-  var SRI = "sha384-kRRREbu8lthVytGQVverh9PZPe8fRyg3vK2wO1w0kyeSqE7UfEdXhV/fWfaW/h3A";
-  function boot(){
-    var s = document.createElement("script");
-    s.src = SRC; s.async = true; s.integrity = SRI;
-    s.crossOrigin = "anonymous"; s.referrerPolicy = "no-referrer";
-    s.onload = function(){
-      if (typeof window.mediumZoom !== "function") return;
-      var imgs = [].slice.call(document.querySelectorAll("main img[data-zoomable]"));
-      if (!imgs.length) return;
-      imgs.forEach(function(img){
-        if (!img.getAttribute("data-zoom-src")) img.setAttribute("data-zoom-src", img.currentSrc || img.src);
-        if (!img.getAttribute("title")) img.setAttribute("title", "Click to enlarge");
-      });
-      window.mediumZoom(imgs, { margin: 28, background: "rgba(4,6,10,.94)" });
-    };
-    s.onerror = function(){};
-    document.head.appendChild(s);
-  }
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
-  else boot();
-})();
-
-app.init();
+prefs.init();
+window.addEventListener('scroll',setActive);
+setActive();
 </script>
 </body>
 </html>
