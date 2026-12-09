@@ -1,85 +1,13 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>FAQ, skeinlet MCP harness</title>
-<meta name="description" content="Answers about skeinlet: what it is, how it cuts token usage, whether the claims are audited, client support, security, licensing and clean-room provenance.">
-<meta name="keywords" content="skeinlet FAQ, MCP harness questions, token reduction, open source AI agent tool, clean room">
-<meta name="author" content="skeinlet contributors">
-<meta name="robots" content="index,follow,max-image-preview:large">
-<link rel="canonical" href="https://ujas-dev.github.io/skeinlet/faq.html">
-<meta name="theme-color" content="#07080c">
-<meta name="color-scheme" content="dark light">
-<meta name="application-name" content="skeinlet">
-<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
-<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
-<meta property="og:type" content="article">
-<meta property="og:site_name" content="skeinlet">
-<meta property="og:title" content="FAQ, skeinlet MCP harness">
-<meta property="og:description" content="Answers about skeinlet: what it is, how it cuts token usage, whether the claims are audited, client support, security, licensing and clean-room provenance.">
-<meta property="og:url" content="https://ujas-dev.github.io/skeinlet/faq.html">
-<meta property="og:image" content="https://ujas-dev.github.io/skeinlet/assets/og-cover.png">
-<meta property="og:image:type" content="image/png">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="skeinlet, the measurable MCP harness for LLM coding agents">
-<meta property="og:locale" content="en_US">
-<meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="FAQ, skeinlet MCP harness">
-<meta name="twitter:description" content="Answers about skeinlet: what it is, how it cuts token usage, whether the claims are audited, client support, security, licensing and clean-room provenance.">
-<meta name="twitter:image" content="https://ujas-dev.github.io/skeinlet/assets/og-cover.png">
-<meta name="twitter:image:alt" content="skeinlet share card">
-<link rel="stylesheet" href="assets/site.css">
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://ujas-dev.github.io/skeinlet/#website","url":"https://ujas-dev.github.io/skeinlet/","name":"skeinlet"},{"@type":"WebPage","@id":"https://ujas-dev.github.io/skeinlet/faq.html#webpage","url":"https://ujas-dev.github.io/skeinlet/faq.html","name":"FAQ, skeinlet","description":"Common questions about the MCP harness.","isPartOf":{"@id":"https://ujas-dev.github.io/skeinlet/#website"},"primaryImageOfPage":{"@type":"ImageObject","url":"https://ujas-dev.github.io/skeinlet/assets/og-cover.png"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://ujas-dev.github.io/skeinlet/"},{"@type":"ListItem","position":2,"name":"FAQ","item":"https://ujas-dev.github.io/skeinlet/faq.html"}]}]}</script>
-<script src="assets/share.js" defer></script>
-<script src="assets/zoom.js" defer></script>
+<meta http-equiv="refresh" content="0; url=index.html#faq">
+<link rel="canonical" href="https://ujas-dev.github.io/skeinlet/index.html#faq">
+<title>FAQ — skeinlet (moved)</title>
 </head>
 <body>
-<header class="nav"><div class="nav-in">
-  <a class="brand" href="index.html"><img class="logo" src="assets/logo-mark.svg" alt="skeinlet logo" width="30" height="30"> skeinlet</a>
-  <nav class="nav-links">
-    <a href="index.html">Overview</a><a href="features.html">Features</a>
-    <a href="benchmarks.html">Benchmarks</a><a href="compare.html">Compare</a>
-    <a href="docs.html">Docs</a><a href="cli.html">CLI</a><a href="security.html">Security</a><a class="active" href="faq.html">FAQ</a>
-    <a class="navcta" href="https://github.com/ujas-dev/skeinlet">GitHub</a>
-  </nav>
-</div></header>
-<main>
-<section class="hero" style="padding-bottom:12px"><div class="wrap">
-  <span class="eyebrow">FAQ</span>
-  <h1 style="font-size:clamp(1.9rem,4vw,2.8rem)">Questions, answered</h1>
-</div></section>
-<section style="padding-top:10px"><div class="wrap"><div class="faq">
-
-<details open><summary>What exactly is skeinlet?</summary><p>An MCP server that helps LLM coding agents pick the right packs, compress context to a token budget, follow workflows, respect guardrails, and measure the result. It is a local Node process (stdlib only) plus a single-file desktop control deck.</p></details>
-
-<details><summary>How does it reduce token usage?</summary><p>Two mechanisms: (1) <code class="inl">route_user_query</code>/<code class="inl">auto_orchestrate</code> decide which packs are relevant so you don’t load everything, and (2) <code class="inl">compress_context</code> returns a relevance-ranked index within a token budget. Measured on this catalog: ~96.6% smaller index and ~59% fewer tokens per task vs loading packs in full. Run <code class="inl">node benchmarks/run.mjs</code> to reproduce.</p></details>
-
-<details><summary>Is the accuracy/token claim audited?</summary><p>It is <em>measured by a shipped harness</em>, not externally audited. The benchmark, its labeled query set, and its methodology are in the repo so you can inspect and rerun them. The labeled set is small; treat results as directional.</p></details>
-
-<details><summary>Does it work with my client?</summary><p>Any MCP client can use the HTTP endpoint <code class="inl">http://127.0.0.1:9999/mcp</code>. There is first-class safe registration for Hermes, OpenCode, Cursor, Claude Code, Continue, Copilot, Windsurf and Codex.</p></details>
-
-<details><summary>Do I need to install npm packages?</summary><p>No. The server is Node stdlib only, zero npm dependencies. Optional host tools (ffmpeg, Blender, Chromium, Whisper, rembg) are used only if you already have them.</p></details>
-
-<details><summary>Is it safe to leave running?</summary><p>It binds to loopback and blocks cross-origin/cross-site browser requests, so a random website cannot drive it. For remote use, set <code class="inl">SKEINLET_TOKEN</code> and put it behind TLS. See the <a href="security.html">Security</a> page.</p></details>
-
-<details><summary>Can I add my own packs?</summary><p>Yes, via the desktop <strong>Create</strong> view or <code class="inl">overlay_add</code>. User packs live in the overlay and never modify the core catalog. Overlay cannot weaken the guardrails.</p></details>
-
-<details><summary>What is the license and is it “clean-room”?</summary><p>MIT for original material. The catalog is authored clean-room from abstract capability contracts; no upstream prompt text or source code is copied. See <a href="https://github.com/ujas-dev/skeinlet/blob/main/PROVENANCE.md">PROVENANCE.md</a>. A legal/provenance review is recommended before a commercial release.</p></details>
-
-<details><summary>How do I verify everything works?</summary><p><code class="inl">node catalog/scripts/validate-packs.mjs</code>, <code class="inl">node catalog/scripts/scan-secrets.mjs .</code>, <code class="inl">node test.mjs</code>, and <code class="inl">node benchmarks/run.mjs</code>. All are also run in CI.</p></details>
-
-</div></div></section>
-</main>
-<footer><div class="wrap">
-  <div class="foot-grid">
-    <div><a class="brand" href="index.html"><img class="logo" src="assets/logo-mark.svg" alt="skeinlet logo" width="30" height="30"> skeinlet</a><p style="margin-top:12px;max-width:320px">A zero-dependency MCP harness that routes, compresses, guards, and measures.</p></div>
-    <div><h4>Product</h4><a href="features.html">Features</a><a href="benchmarks.html">Benchmarks</a><a href="compare.html">Comparison</a><a href="security.html">Security</a></div>
-    <div><h4>Docs</h4><a href="docs.html">Getting started</a><a href="docs.html#tools">MCP tools</a><a href="docs.html#architecture">Architecture</a><a href="docs.html#packs">Packs</a></div>
-    <div><h4>Project</h4><a href="https://github.com/ujas-dev/skeinlet">GitHub</a><a href="https://github.com/ujas-dev/skeinlet/blob/main/LICENSE">License</a><a href="https://github.com/ujas-dev/skeinlet/blob/main/PROVENANCE.md">Provenance</a><a href="faq.html">FAQ</a></div>
-  </div>
-  <div class="foot-bottom"><span>© 2026 skeinlet contributors · MIT</span><span>Not affiliated with Anthropic, OpenAI, or other vendors.</span></div>
-</div></footer>
+<p>This page has moved to the <a href="index.html#faq">single-page docs hub</a>. Redirecting…</p>
+<script>location.replace('index.html#faq')</script>
 </body>
 </html>

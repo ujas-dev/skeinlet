@@ -1,114 +1,13 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Compare, skeinlet vs prompt packs & MCP servers</title>
-<meta name="description" content="An honest comparison of skeinlet against prompt-pack repos, generic MCP tool servers and manual context management: self-benchmarked, compresses context, routes and guards.">
-<meta name="keywords" content="skeinlet vs, MCP server comparison, prompt pack alternative, AI agent harness comparison, context management tools">
-<meta name="author" content="skeinlet contributors">
-<meta name="robots" content="index,follow,max-image-preview:large">
-<link rel="canonical" href="https://ujas-dev.github.io/skeinlet/compare.html">
-<meta name="theme-color" content="#07080c">
-<meta name="color-scheme" content="dark light">
-<meta name="application-name" content="skeinlet">
-<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
-<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
-<meta property="og:type" content="article">
-<meta property="og:site_name" content="skeinlet">
-<meta property="og:title" content="Compare, skeinlet vs prompt packs & MCP servers">
-<meta property="og:description" content="An honest comparison of skeinlet against prompt-pack repos, generic MCP tool servers and manual context management: self-benchmarked, compresses context, routes and guards.">
-<meta property="og:url" content="https://ujas-dev.github.io/skeinlet/compare.html">
-<meta property="og:image" content="https://ujas-dev.github.io/skeinlet/assets/og-cover.png">
-<meta property="og:image:type" content="image/png">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="skeinlet, the measurable MCP harness for LLM coding agents">
-<meta property="og:locale" content="en_US">
-<meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Compare, skeinlet vs prompt packs & MCP servers">
-<meta name="twitter:description" content="An honest comparison of skeinlet against prompt-pack repos, generic MCP tool servers and manual context management: self-benchmarked, compresses context, routes and guards.">
-<meta name="twitter:image" content="https://ujas-dev.github.io/skeinlet/assets/og-cover.png">
-<meta name="twitter:image:alt" content="skeinlet share card">
-<link rel="stylesheet" href="assets/site.css">
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://ujas-dev.github.io/skeinlet/#website","url":"https://ujas-dev.github.io/skeinlet/","name":"skeinlet"},{"@type":"WebPage","@id":"https://ujas-dev.github.io/skeinlet/compare.html#webpage","url":"https://ujas-dev.github.io/skeinlet/compare.html","name":"Compare, skeinlet","description":"How skeinlet compares with prompt packs and generic MCP servers.","isPartOf":{"@id":"https://ujas-dev.github.io/skeinlet/#website"},"primaryImageOfPage":{"@type":"ImageObject","url":"https://ujas-dev.github.io/skeinlet/assets/og-cover.png"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://ujas-dev.github.io/skeinlet/"},{"@type":"ListItem","position":2,"name":"Compare","item":"https://ujas-dev.github.io/skeinlet/compare.html"}]}]}</script>
-<script src="assets/share.js" defer></script>
-<script src="assets/zoom.js" defer></script>
+<meta http-equiv="refresh" content="0; url=index.html#compare">
+<link rel="canonical" href="https://ujas-dev.github.io/skeinlet/index.html#compare">
+<title>Compare — skeinlet (moved)</title>
 </head>
 <body>
-<header class="nav"><div class="nav-in">
-  <a class="brand" href="index.html"><img class="logo" src="assets/logo-mark.svg" alt="skeinlet logo" width="30" height="30"> skeinlet</a>
-  <nav class="nav-links">
-    <a href="index.html">Overview</a><a href="features.html">Features</a>
-    <a href="benchmarks.html">Benchmarks</a><a class="active" href="compare.html">Compare</a>
-    <a href="docs.html">Docs</a><a href="cli.html">CLI</a><a href="security.html">Security</a><a href="faq.html">FAQ</a>
-    <a class="navcta" href="https://github.com/ujas-dev/skeinlet">GitHub</a>
-  </nav>
-</div></header>
-<main>
-<section class="hero" style="padding-bottom:16px"><div class="wrap">
-  <span class="eyebrow">Comparison</span>
-  <h1 style="font-size:clamp(1.9rem,4vw,2.8rem)">Why choose <span class="grad">skeinlet</span></h1>
-  <p class="lead">Most agent tooling is one of three things: a folder of prompt snippets, a thin MCP tool server, or manual context juggling. skeinlet combines routing, compression, guardrails and self-measurement in one local, dependency-free server.</p>
-</div></section>
-
-<section><div class="wrap">
-  <div class="note warn">This table compares <strong>categories</strong> and describes skeinlet’s own verified behaviour. It does not audit any specific project; competitors vary and their feature sets change. Check each project’s docs before relying on a cell.</div>
-  <table class="tbl" style="margin-top:16px">
-    <thead><tr><th>Capability</th><th class="us">skeinlet</th><th>Prompt-pack repos</th><th>Generic MCP tool server</th><th>Manual context</th></tr></thead>
-    <tbody>
-      <tr><td>Self-benchmarked accuracy &amp; token savings</td><td class="us yes">✔ built-in harness</td><td class="no">✘</td><td class="no">✘</td><td class="no">✘</td></tr>
-      <tr><td>Token-budgeted context compression</td><td class="us yes">✔ ranked + budget</td><td class="no">✘ copy-paste</td><td class="no">✘</td><td>manual</td></tr>
-      <tr><td>Request → mode/workflow/packs routing</td><td class="us yes">✔</td><td class="no">✘</td><td class="no">✘</td><td class="no">✘</td></tr>
-      <tr><td>Explicit guardrail decision (allow/confirm/deny)</td><td class="us yes">✔</td><td>prose only</td><td class="no">✘</td><td class="no">✘</td></tr>
-      <tr><td>Local visual control deck</td><td class="us yes">✔ /ui</td><td class="no">✘</td><td class="no">✘</td><td class="no">✘</td></tr>
-      <tr><td>Zero npm dependencies</td><td class="us yes">✔ stdlib</td><td>n/a</td><td class="no">often many</td><td class="yes">✔</td></tr>
-      <tr><td>Documented clean-room provenance</td><td class="us yes">✔ PROVENANCE.md</td><td class="no">unclear</td><td class="no">unclear</td><td class="no">n/a</td></tr>
-      <tr><td>User overlay packs (no core edits)</td><td class="us yes">✔</td><td class="yes">✔ files</td><td class="no">✘</td><td class="yes">✔</td></tr>
-      <tr><td>Traces + self-improvement loop</td><td class="us yes">✔ propose → gate → apply</td><td class="no">✘</td><td>partial</td><td class="no">✘</td></tr>
-      <tr><td>Typed tool input schemas</td><td class="us yes">✔</td><td class="no">n/a</td><td>varies</td><td class="no">n/a</td></tr>
-    </tbody>
-  </table>
-</div></section>
-
-<section class="proof"><div class="wrap">
-  <div class="section-head"><h2>What you get that others usually don’t</h2></div>
-  <div class="cards">
-    <div class="card"><div class="ico">★</div><h3>Proof, not promises</h3><p>A shipped benchmark measures routing accuracy and token savings on your own catalog, so you can verify claims instead of trusting a README.</p></div>
-    <div class="card"><div class="ico">◈</div><h3>Real token economics</h3><p>Routing + <code class="inl">compress_context</code> deliver a ~97% smaller index and ~59% fewer tokens per task versus loading packs in full, with numbers you can reproduce.</p></div>
-    <div class="card"><div class="ico">⛨</div><h3>Safety you can branch on</h3><p><code class="inl">guardrail_check</code> returns <code class="inl">allow/confirm/deny</code>, and the server blocks cross-site requests and off-loopback access without a token.</p></div>
-    <div class="card"><div class="ico">▣</div><h3>An actual control surface</h3><p>A desktop deck to watch metrics, route requests live, browse the catalog, and manage clients, not just a CLI and a folder of markdown.</p></div>
-    <div class="card"><div class="ico">☰</div><h3>133 original packs</h3><p>Agents, skills, commands, workflows, rules and guardrails across engineering, design, media, research and social domains, clean-room authored.</p></div>
-    <div class="card"><div class="ico">⇄</div><h3>Zero-dependency, local-first</h3><p>No npm install, no lockfile, no vendored runtimes. One Node process on loopback, with client registration that never overwrites your keys.</p></div>
-  </div>
-</div></section>
-
-<section><div class="wrap">
-  <div class="section-head"><h2>When skeinlet is the right fit</h2></div>
-  <div class="prose">
-    <ul>
-      <li><strong>You run coding agents (Claude Code, Cursor, Codex, OpenCode, Hermes, Continue, Copilot, Windsurf)</strong> and want a consistent harness across them.</li>
-      <li><strong>You care about context cost</strong> and want routing + compression instead of dumping every skill into the prompt.</li>
-      <li><strong>You need guardrails</strong> for secrets, destructive ops, social publishing and trading, with an explicit decision you can branch on.</li>
-      <li><strong>You want to verify claims</strong>, not take them on faith, run the benchmark and the tests yourself.</li>
-    </ul>
-    <h3>When it may not be the best fit</h3>
-    <ul>
-      <li>You need a hosted, multi-tenant SaaS, skeinlet is a local, single-user server by design.</li>
-      <li>You want a ready-made GUI app with its own installer, the deck is a local web UI, not a native app.</li>
-    </ul>
-  </div>
-  <div class="cta" style="margin-top:20px"><a class="btn acc" href="docs.html">Get started →</a><a class="btn ghost" href="benchmarks.html">See the evidence</a></div>
-</div></section>
-</main>
-<footer><div class="wrap">
-  <div class="foot-grid">
-    <div><a class="brand" href="index.html"><img class="logo" src="assets/logo-mark.svg" alt="skeinlet logo" width="30" height="30"> skeinlet</a><p style="margin-top:12px;max-width:320px">A zero-dependency MCP harness that routes, compresses, guards, and measures.</p></div>
-    <div><h4>Product</h4><a href="features.html">Features</a><a href="benchmarks.html">Benchmarks</a><a href="compare.html">Comparison</a><a href="security.html">Security</a></div>
-    <div><h4>Docs</h4><a href="docs.html">Getting started</a><a href="docs.html#tools">MCP tools</a><a href="docs.html#architecture">Architecture</a><a href="docs.html#packs">Packs</a></div>
-    <div><h4>Project</h4><a href="https://github.com/ujas-dev/skeinlet">GitHub</a><a href="https://github.com/ujas-dev/skeinlet/blob/main/LICENSE">License</a><a href="https://github.com/ujas-dev/skeinlet/blob/main/PROVENANCE.md">Provenance</a><a href="faq.html">FAQ</a></div>
-  </div>
-  <div class="foot-bottom"><span>© 2026 skeinlet contributors · MIT</span><span>Not affiliated with Anthropic, OpenAI, or other vendors.</span></div>
-</div></footer>
+<p>This page has moved to the <a href="index.html#compare">single-page docs hub</a>. Redirecting…</p>
+<script>location.replace('index.html#compare')</script>
 </body>
 </html>
