@@ -2,9 +2,9 @@
 
 ## Where we hang out
 
-- **GitHub Issues** — bugs, feature requests, good first issues. Use the templates in `.github/ISSUE_TEMPLATE/`.
-- **GitHub Discussions** — usage questions, how-to, show-and-tell. Blank issues are disabled; ask here when you are not reporting a bug.
-- **Real-time chat** — coming soon. See the Discord/Slack strategy below.
+- **GitHub Issues**, bugs, feature requests, good first issues. Use the templates in `.github/ISSUE_TEMPLATE/`.
+- **GitHub Discussions**, usage questions, how-to, show-and-tell. Blank issues are disabled; ask here when you are not reporting a bug.
+- **Real-time chat**, coming soon. See the Discord/Slack strategy below.
 
 ## Discord / Slack strategy
 

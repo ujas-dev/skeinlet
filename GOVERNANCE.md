@@ -2,9 +2,9 @@
 
 ## Roles
 
-- **Maintainer** — has write access, reviews and merges PRs, cuts releases, moderates issues and discussions.
-- **Contributor** — anyone who opens an issue, PR, or discussion. There is no formal process to become one.
-- **Becoming a maintainer** — by invitation of an existing maintainer, after a track record of reviewed, merged contributions.
+- **Maintainer**, has write access, reviews and merges PRs, cuts releases, moderates issues and discussions.
+- **Contributor**, anyone who opens an issue, PR, or discussion. There is no formal process to become one.
+- **Becoming a maintainer**, by invitation of an existing maintainer, after a track record of reviewed, merged contributions.
 
 ## Decision making
 

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>skeinlet — the measurable MCP harness for LLM coding agents</title>
+<title>skeinlet, the measurable MCP harness for LLM coding agents</title>
 
 <meta name="description" content="skeinlet is a local, zero-dependency MCP server that routes requests to the right packs, compresses context to a token budget, enforces guardrails, and measures its own routing accuracy and token savings. 133 original packs · 27 typed MCP tools · MIT.">
 <meta name="keywords" content="MCP server, Model Context Protocol, AI agents, LLM harness, context compression, token reduction, Claude Code, Cursor, Codex, OpenCode, Hermes, AI coding assistant, open source developer tools, agent framework, self-benchmarked, clean-room">
@@ -14,17 +14,17 @@
 <meta name="application-name" content="skeinlet">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="skeinlet">
-<meta property="og:title" content="skeinlet — the measurable MCP harness for LLM coding agents">
+<meta property="og:title" content="skeinlet, the measurable MCP harness for LLM coding agents">
 <meta property="og:description" content="skeinlet is a local, zero-dependency MCP server that routes requests to the right packs, compresses context to a token budget, enforces guardrails, and measures its own routing accuracy and token savings. 133 original packs · 27 typed MCP tools · MIT.">
 <meta property="og:url" content="https://ujas-dev.github.io/skeinlet/">
 <meta property="og:image" content="https://ujas-dev.github.io/skeinlet/assets/og-cover.png">
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="skeinlet — the measurable MCP harness for LLM coding agents">
+<meta property="og:image:alt" content="skeinlet, the measurable MCP harness for LLM coding agents">
 <meta property="og:locale" content="en_US">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="skeinlet — the measurable MCP harness for LLM coding agents">
+<meta name="twitter:title" content="skeinlet, the measurable MCP harness for LLM coding agents">
 <meta name="twitter:description" content="skeinlet is a local, zero-dependency MCP server that routes requests to the right packs, compresses context to a token budget, enforces guardrails, and measures its own routing accuracy and token savings.">
 <meta name="twitter:image" content="https://ujas-dev.github.io/skeinlet/assets/og-cover.png">
 <meta name="twitter:image:alt" content="skeinlet share card">
@@ -170,7 +170,8 @@ pre{background:var(--input);border:1px solid var(--border);border-radius:12px;pa
 .proofcard .lbl{color:var(--muted);font-size:.88rem;margin-top:8px;line-height:1.5}
 .proofcard .how{font-size:.78rem;color:var(--dim);margin-top:8px;line-height:1.4}
 
-.tbl{width:100%;border-collapse:collapse;margin-top:20px}
+.tbl-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%}
+.tbl{width:100%;border-collapse:collapse;margin-top:20px;min-width:560px}
 .tbl th,.tbl td{padding:12px 14px;text-align:left;border-bottom:1px solid var(--border);font-size:.86rem}
 .tbl th{color:var(--dim);font-size:.72rem;text-transform:uppercase;letter-spacing:.7px}
 .tbl tr:last-child td{border-bottom:none}
@@ -294,32 +295,32 @@ main img[data-zoomable]{cursor:zoom-in}
   <h2>Everything an agent harness needs, <span class="grad">and nothing it doesn't</span></h2>
   <p class="lead">Built as a small, dependency-free operating layer: it decides what to load, shrinks what it sends, guards what it does, and proves what it claims.</p>
   <div class="grid">
-    <div class="card"><div class="ico">↯</div><h3>Smart request routing</h3><p><code class="inl">route_user_query</code> maps your full request to a mode (SOLO/FIX/VERIFY/PIPELINE), a workflow, and the exact packs to load — so the agent stops guessing.</p></div>
+    <div class="card"><div class="ico">↯</div><h3>Smart request routing</h3><p><code class="inl">route_user_query</code> maps your full request to a mode (SOLO/FIX/VERIFY/PIPELINE), a workflow, and the exact packs to load, so the agent stops guessing.</p></div>
     <div class="card"><div class="ico">◈</div><h3>Token-budgeted compression</h3><p><code class="inl">compress_context</code> returns a relevance-ranked index sized to a token budget you set. Measured ~96.6% smaller than loading every pack body.</p></div>
-    <div class="card"><div class="ico">⚙</div><h3>27 typed MCP tools</h3><p>Every tool ships a real JSON inputSchema. Routing, packs, traces, clients, guardrails — consistent envelopes with isError on failure.</p></div>
-    <div class="card"><div class="ico">☰</div><h3>133 original packs</h3><p>Agents, skills, commands, workflows, rules and guardrails — clean-room authored, versioned, served as an index with lazy bodies.</p></div>
-    <div class="card"><div class="ico">✦</div><h3>Self-improvement loop</h3><p><code class="inl">improve_propose</code> reads trace history and proposes a new skill. You review, then apply to the overlay — nothing auto-merges.</p></div>
+    <div class="card"><div class="ico">⚙</div><h3>27 typed MCP tools</h3><p>Every tool ships a real JSON inputSchema. Routing, packs, traces, clients, guardrails, consistent envelopes with isError on failure.</p></div>
+    <div class="card"><div class="ico">☰</div><h3>133 original packs</h3><p>Agents, skills, commands, workflows, rules and guardrails, clean-room authored, versioned, served as an index with lazy bodies.</p></div>
+    <div class="card"><div class="ico">✦</div><h3>Self-improvement loop</h3><p><code class="inl">improve_propose</code> reads trace history and proposes a new skill. You review, then apply to the overlay, nothing auto-merges.</p></div>
     <div class="card"><div class="ico">▣</div><h3>Desktop Command Deck</h3><p>A single-file UI at <code class="inl">/ui</code> with 15 views, dark/light themes, and a ⌘K palette. Watch metrics, route live, manage clients.</p></div>
     <div class="card"><div class="ico">⛨</div><h3>Guardrails with decisions</h3><p>A 10-clause charter plus <code class="inl">guardrail_check</code> returning allow/confirm/deny so your agent can branch before acting.</p></div>
     <div class="card"><div class="ico">⇄</div><h3>Safe client registration</h3><p>Merge skeinlet into Hermes, OpenCode, Cursor, Claude Code, Continue, Copilot, Windsurf or Codex without ever overwriting your keys.</p></div>
-    <div class="card"><div class="ico">⌁</div><h3>Safe by default</h3><p>Loopback-only binding, same-origin CORS, cross-site blocking, optional bearer token — plus zero npm dependencies.</p></div>
+    <div class="card"><div class="ico">⌁</div><h3>Safe by default</h3><p>Loopback-only binding, same-origin CORS, cross-site blocking, optional bearer token, plus zero npm dependencies.</p></div>
   </div>
 </section>
 
 <section class="section" id="benchmarks">
   <span class="eyebrow">Benchmarks & Evidence</span>
   <h2>Numbers you can <span class="grad">reproduce</span></h2>
-  <p class="lead">skeinlet ships its own benchmark. Run <code class="inl">node benchmarks/run.mjs</code> against this catalog — nothing is hardcoded, it's measured each run.</p>
+  <p class="lead">skeinlet ships its own benchmark. Run <code class="inl">node benchmarks/run.mjs</code> against this catalog, nothing is hardcoded, it's measured each run.</p>
   <div class="proof-grid">
     <div class="proofcard"><div class="big">96.6%</div><div class="lbl">context index smaller than full catalog</div><div class="how">34,832 → 1,174 tokens at a 1,200-token budget</div></div>
-    <div class="proofcard"><div class="big">96.2%</div><div class="lbl">routing accuracy (25/26)</div><div class="how">labeled SOLO/FIX/VERIFY/PIPELINE set — one real miss kept</div></div>
+    <div class="proofcard"><div class="big">96.2%</div><div class="lbl">routing accuracy (25/26)</div><div class="how">labeled SOLO/FIX/VERIFY/PIPELINE set, one real miss kept</div></div>
     <div class="proofcard"><div class="big">59.3%</div><div class="lbl">avg per-task token reduction</div><div class="how">recommended packs fully loaded vs compressed index</div></div>
   </div>
   <div class="grid">
     <div class="card"><div class="ico">🧪</div><h3>MCP server: 79/79</h3><p>Every tool + all 133 packs load with body and description; pack lifecycle (add → disable → enable → remove) across all 7 kinds.</p></div>
-    <div class="card"><div class="ico">▣</div><h3>Desktop app: 15/15 views</h3><p>Every page, button and form exercised — routing, search, evolve, catalog, create, clients, traces, doctor, logs, update, config, settings.</p></div>
+    <div class="card"><div class="ico">▣</div><h3>Desktop app: 15/15 views</h3><p>Every page, button and form exercised, routing, search, evolve, catalog, create, clients, traces, doctor, logs, update, config, settings.</p></div>
     <div class="card"><div class="ico">✅</div><h3>0 console errors</h3><p>No unhandled rejections or failed requests during the UI sweep; clipboard denials degrade to a toast instead of throwing.</p></div>
-    <div class="card"><div class="ico">🔒</div><h3>Security: 9/9</h3><p>Cross-origin preflight blocked (403), token 401/200, same-origin trust, cross-site 403 — verified with SKEINLET_TOKEN set.</p></div>
+    <div class="card"><div class="ico">🔒</div><h3>Security: 9/9</h3><p>Cross-origin preflight blocked (403), token 401/200, same-origin trust, cross-site 403, verified with SKEINLET_TOKEN set.</p></div>
   </div>
   <div class="cta-wrap">
     <h2>Verify it yourself</h2>
@@ -336,7 +337,7 @@ main img[data-zoomable]{cursor:zoom-in}
   <span class="eyebrow">Comparison</span>
   <h2>Why choose <span class="grad">skeinlet</span></h2>
   <p class="lead">Most agent tooling is one of three things: a folder of prompt snippets, a thin MCP tool server, or manual context juggling. skeinlet combines routing, compression, guardrails and self-measurement in one local, dependency-free server.</p>
-  <table class="tbl">
+  <div class="tbl-wrap"><table class="tbl">
     <thead>
       <tr><th>Capability</th><th class="us">skeinlet</th><th>Prompt-pack repos</th><th>Generic MCP tool server</th><th>Manual context</th></tr>
     </thead>
@@ -352,13 +353,13 @@ main img[data-zoomable]{cursor:zoom-in}
       <tr><td>Traces + self-improvement loop</td><td class="us yes">✔ propose → gate → apply</td><td class="no">✘</td><td>partial</td><td class="no">✘</td></tr>
       <tr><td>Typed tool input schemas</td><td class="us yes">✔</td><td class="no">n/a</td><td>varies</td><td class="no">n/a</td></tr>
     </tbody>
-  </table>
+  </table></div>
   <div class="grid" style="margin-top:30px">
-    <div class="card"><div class="ico">★</div><h3>Proof, not promises</h3><p>A shipped benchmark measures routing accuracy and token savings on your own catalog — verify claims instead of trusting a README.</p></div>
+    <div class="card"><div class="ico">★</div><h3>Proof, not promises</h3><p>A shipped benchmark measures routing accuracy and token savings on your own catalog, verify claims instead of trusting a README.</p></div>
     <div class="card"><div class="ico">◈</div><h3>Real token economics</h3><p>~97% smaller index and ~59% fewer tokens per task versus loading packs in full, with numbers you can reproduce.</p></div>
     <div class="card"><div class="ico">⛨</div><h3>Safety you can branch on</h3><p>guardrail_check returns allow/confirm/deny; the server blocks cross-site requests and off-loopback access without a token.</p></div>
-    <div class="card"><div class="ico">▣</div><h3>An actual control surface</h3><p>A desktop deck to watch metrics, route requests live, browse the catalog, and manage clients — not just a CLI and a folder of markdown.</p></div>
-    <div class="card"><div class="ico">☰</div><h3>133 original packs</h3><p>Agents, skills, commands, workflows, rules and guardrails across engineering, design, media, research and social — clean-room authored.</p></div>
+    <div class="card"><div class="ico">▣</div><h3>An actual control surface</h3><p>A desktop deck to watch metrics, route requests live, browse the catalog, and manage clients, not just a CLI and a folder of markdown.</p></div>
+    <div class="card"><div class="ico">☰</div><h3>133 original packs</h3><p>Agents, skills, commands, workflows, rules and guardrails across engineering, design, media, research and social, clean-room authored.</p></div>
     <div class="card"><div class="ico">⇄</div><h3>Zero-dependency, local-first</h3><p>No npm install, no lockfile, no vendored runtimes. One Node process on loopback.</p></div>
   </div>
 </section>
@@ -379,7 +380,7 @@ skeinlet desktop                # opens http://127.0.0.1:9999/ui</pre>
   <h3 style="margin-top:24px;margin-bottom:10px">2. Connect a client</h3>
   <p>Point any MCP client at the HTTP endpoint, or let skeinlet merge a stdio entry into a client's config (it never overwrites your keys):</p>
   <pre>http://127.0.0.1:9999/mcp</pre>
-  <table class="tbl">
+  <div class="tbl-wrap"><table class="tbl">
     <thead><tr><th>Client</th><th>Config file</th></tr></thead>
     <tbody>
       <tr><td>Hermes</td><td><code class="inl">~/.hermes/config.yaml</code></td></tr>
@@ -388,7 +389,7 @@ skeinlet desktop                # opens http://127.0.0.1:9999/ui</pre>
       <tr><td>OpenCode</td><td><code class="inl">~/.config/opencode/opencode.jsonc</code></td></tr>
       <tr><td>Continue / Copilot / Windsurf / Codex</td><td>see lib/clients.mjs</td></tr>
     </tbody>
-  </table>
+  </table></div>
 
   <h3 style="margin-top:24px;margin-bottom:10px">Architecture</h3>
   <p>One Node process. Clients speak MCP over HTTP; the server keeps a cheap index of every pack and loads a body only when a tool asks for it. The desktop deck is just another client of the same <code class="inl">/api</code>.</p>
@@ -402,7 +403,7 @@ benchmarks/       routing-accuracy + token-savings harness
 catalog/scripts/  validate-packs, scan-secrets, check-host-tools</pre>
 
   <h3 style="margin-top:24px;margin-bottom:10px">3. MCP tools (25)</h3>
-  <table class="tbl">
+  <div class="tbl-wrap"><table class="tbl">
     <thead><tr><th>Tool</th><th>Purpose</th></tr></thead>
     <tbody>
       <tr><td><code class="inl">route_user_query</code></td><td>Classify the full request → mode, workflow, skills. Call first.</td></tr>
@@ -419,11 +420,11 @@ catalog/scripts/  validate-packs, scan-secrets, check-host-tools</pre>
       <tr><td><code class="inl">trace_read</code> / <code class="inl">trace_clear</code> / <code class="inl">improve_propose</code></td><td>Read/clear traces; propose skills from history.</td></tr>
       <tr><td><code class="inl">client_snippet</code></td><td>MCP config snippet for a named client.</td></tr>
     </tbody>
-  </table>
+  </table></div>
 
   <h3 style="margin-top:24px;margin-bottom:10px">4. Packs &amp; overlay</h3>
   <p>A pack is one Markdown file that teaches the agent one reusable behaviour. The core ships 133; you add your own in the overlay without touching core.</p>
-  <table class="tbl">
+  <div class="tbl-wrap"><table class="tbl">
     <thead><tr><th>Kind</th><th>Example</th><th>Overlay path</th></tr></thead>
     <tbody>
       <tr><td>Agent</td><td>reviewer, verifier</td><td><code class="inl">overlay/agents/x.md</code></td></tr>
@@ -433,7 +434,7 @@ catalog/scripts/  validate-packs, scan-secrets, check-host-tools</pre>
       <tr><td>Rule</td><td>security, testing</td><td><code class="inl">overlay/rules/x.md</code></td></tr>
       <tr><td>Guardrail</td><td>secrets, destructive ops</td><td><code class="inl">overlay/guardrails.md</code></td></tr>
     </tbody>
-  </table>
+  </table></div>
 </section>
 
 <section class="section" id="security">
@@ -444,19 +445,19 @@ catalog/scripts/  validate-packs, scan-secrets, check-host-tools</pre>
     <div class="card"><div class="ico">⌂</div><h3>Loopback binding</h3><p>Binds <code class="inl">127.0.0.1</code> by default. Change <code class="inl">HOST</code> deliberately if you must expose it.</p></div>
     <div class="card"><div class="ico">⛨</div><h3>Same-origin CORS</h3><p>Access-Control-Allow-Origin is only set for the serving origin; cross-origin preflight returns 403.</p></div>
     <div class="card"><div class="ico">🔑</div><h3>Optional bearer token</h3><p>Set <code class="inl">SKEINLET_TOKEN</code> to require Authorization: Bearer from non-loopback clients.</p></div>
-    <div class="card"><div class="ico">🔎</div><h3>Secret scanning</h3><p>CI scans the repo for AWS keys, private keys, tokens and hardcoded credentials — fails on any hit.</p></div>
+    <div class="card"><div class="ico">🔎</div><h3>Secret scanning</h3><p>CI scans the repo for AWS keys, private keys, tokens and hardcoded credentials, fails on any hit.</p></div>
   </div>
   <h3 style="margin-top:30px;margin-bottom:10px">Guardrail charter (10 clauses)</h3>
   <ol style="margin:12px 0 0 22px;color:var(--muted);font-size:.9rem;line-height:1.7">
-    <li>Secrets never leak — not in git, logs, chat, or generated files; redact.</li>
+    <li>Secrets never leak, not in git, logs, chat, or generated files; redact.</li>
     <li>Destructive actions require an explicit, specific yes.</li>
     <li>Skills write; the user publishes to social networks. No automated posting.</li>
     <li>Paper trading is the default; live orders need an explicit yes.</li>
     <li>Host tools run only if present; never vendored.</li>
-    <li>Respect law, ToS, robots, copyright — summarize and link, never reproduce.</li>
-    <li>Truthful, verified output — no claims without a command and result.</li>
-    <li>Data privacy — minimize, redact PII, honor consent and retention.</li>
-    <li>Content &amp; IP — clean-room only; no upstream copying; no trademark misuse.</li>
+    <li>Respect law, ToS, robots, copyright, summarize and link, never reproduce.</li>
+    <li>Truthful, verified output, no claims without a command and result.</li>
+    <li>Data privacy, minimize, redact PII, honor consent and retention.</li>
+    <li>Content &amp; IP, clean-room only; no upstream copying; no trademark misuse.</li>
     <li>Overlay packs may add capability but may never weaken these clauses.</li>
   </ol>
   <p style="margin-top:20px;color:var(--dim);font-size:.86rem">Report vulnerabilities privately to the maintainers rather than opening a public issue with exploit details.</p>
@@ -476,7 +477,7 @@ catalog/scripts/  validate-packs, scan-secrets, check-host-tools</pre>
     </details>
     <details>
       <summary>Is the accuracy/token claim audited?</summary>
-      <p>It's measured by a shipped harness — not externally audited. The benchmark, its labeled query set, and methodology are in the repo so you can inspect and rerun them.</p>
+      <p>It's measured by a shipped harness, not externally audited. The benchmark, its labeled query set, and methodology are in the repo so you can inspect and rerun them.</p>
     </details>
     <details>
       <summary>Does it work with my client?</summary>

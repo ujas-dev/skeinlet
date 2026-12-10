@@ -18,7 +18,7 @@ Target audience: LLM coding-agent users (Claude Code, Cursor, Continue, Windsurf
 
 ---
 
-## 2. Baseline — v0.1.0 (released 2026-12-07)
+## 2. Baseline, v0.1.0 (released 2026-12-07)
 
 | Area | Verified state |
 |---|---|
@@ -26,7 +26,7 @@ Target audience: LLM coding-agent users (Claude Code, Cursor, Continue, Windsurf
 | Catalog | 133 original packs (37 agents, 59 skills, 20 commands, 10 workflows, 7 rules, guardrails) |
 | MCP tools | 25, typed `inputSchema`, stdio + Streamable HTTP |
 | Benchmarks | 96.2% routing accuracy (25/26), 96.6% catalog reduction, 59.3% avg task reduction |
-| Tests | `test.mjs` (27 tools), `validate-packs.mjs` (133 packs), `scan-secrets.mjs` (0 hits), `check-site.mjs` (10 pages) — all green |
+| Tests | `test.mjs` (27 tools), `validate-packs.mjs` (133 packs), `scan-secrets.mjs` (0 hits), `check-site.mjs` (10 pages), all green |
 | CI | Node 20 + 26 matrix, shell syntax, `npm pack --dry-run`, CLI smoke; green on main; Pages deploys |
 | Security | Same-origin CORS, cross-site blocked, optional `SKEINLET_TOKEN`, secrets scan gates releases |
 | Backlog (v0.1.0) | Publish to npm |
@@ -51,7 +51,7 @@ Buckets:
 
 ## 4. Release roadmap
 
-### v0.2.0 — "npm + stability" (target: ~4–6 weeks)
+### v0.2.0, "npm + stability" (target: ~4–6 weeks)
 Goal: remove the last install friction and harden the core so every new user gets a green first run.
 
 P0:
@@ -67,7 +67,7 @@ P1:
 
 Success gate: `node test.mjs && node benchmarks/run.mjs` exit 0 on fresh clone; npm `skeinlet --version` returns `0.2.0`.
 
-### v0.3.0 — "telemetry & self-improvement" (target: ~8–10 weeks)
+### v0.3.0, "telemetry & self-improvement" (target: ~8–10 weeks)
 Goal: make the harness improve from real traces and give maintainers/contributors signal without PII.
 
 P0:
@@ -81,11 +81,11 @@ P1:
 
 Success gate: telemetry opt-in rate measurable; `improve_propose` produces at least one accepted overlay skill per maintainer per release cycle.
 
-### v0.4.0 — "client ecosystem" (target: ~12–14 weeks)
+### v0.4.0, "client ecosystem" (target: ~12–14 weeks)
 Goal: meet users inside their coding clients, not just the desktop deck.
 
 P0:
-- `skeinlet client_snippet` adds registration entries for Hermes, OpenCode, Cursor, Claude Code, Continue, Copilot, Windsurf, Codex (merge-only, never overwrite keys) — harden idempotency and error messages.
+- `skeinlet client_snippet` adds registration entries for Hermes, OpenCode, Cursor, Claude Code, Continue, Copilot, Windsurf, Codex (merge-only, never overwrite keys), harden idempotency and error messages.
 - One-command client registration: `skeinlet register --client=<name>`.
 - MCP inspector-compatible dev mode (`TRANSPORT=stdio` debugging path).
 
@@ -95,7 +95,7 @@ P1:
 
 Success gate: ≥5 distinct client types registered via `client_snippet` in CI smoke; registration merge tested against a real client config fixture.
 
-### v0.5.0 — "pack platform" (target: ~16–18 weeks)
+### v0.5.0, "pack platform" (target: ~16–18 weeks)
 Goal: turn the overlay into a real user pack ecosystem.
 
 P0:
@@ -109,7 +109,7 @@ P1:
 
 Success gate: 25+ community overlay packs in the wild; `search_catalog` returns mixed core/overlay results ranked by relevance.
 
-### v1.0.0 — "stable harness" (target: ~24–30 weeks)
+### v1.0.0, "stable harness" (target: ~24–30 weeks)
 Goal: semver stability promise + long-term support posture.
 
 P0:
@@ -138,7 +138,7 @@ Success gate: v1.0.0 tag cut with all gates green; no P0 backlog items older tha
 
 ---
 
-## 6. Success metrics — open source growth
+## 6. Success metrics, open source growth
 
 Reviewed each release; numbers are real command output, not targets dressed as facts.
 

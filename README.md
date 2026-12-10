@@ -135,12 +135,12 @@ node scripts/check-site.mjs                # site SEO/social integrity
 
 ## Community
 
-- [CONTRIBUTING.md](CONTRIBUTING.md) — how to add packs, open PRs, run the gates.
-- [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) — community expectations.
-- [SECURITY.md](SECURITY.md) — vulnerability reporting.
-- [PROVENANCE.md](PROVENANCE.md) — clean-room authorship of the catalog.
-- [CHANGELOG.md](CHANGELOG.md) — release history.
-- [ROADMAP.md](ROADMAP.md) — release targets and open-source growth metrics.
+- [CONTRIBUTING.md](CONTRIBUTING.md), how to add packs, open PRs, run the gates.
+- [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md), community expectations.
+- [SECURITY.md](SECURITY.md), vulnerability reporting.
+- [PROVENANCE.md](PROVENANCE.md), clean-room authorship of the catalog.
+- [CHANGELOG.md](CHANGELOG.md), release history.
+- [ROADMAP.md](ROADMAP.md), release targets and open-source growth metrics.
 
 Ground rules: clean-room original words and code, Node stdlib only, evidence over adjectives
 (command + exit code + output for any claim), conventional commits (`feat:`, `fix:`, `docs:`, `test:`,

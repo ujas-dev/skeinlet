@@ -1,4 +1,4 @@
-# skeinlet — marketing & SEO strategy
+# skeinlet, marketing & SEO strategy
 
 Open-source marketing plan for the skeinlet MCP harness. Goals: GitHub SEO, product-page ranking,
 discoverability across MCP/AI tool directories, and community growth. All claims are evidence-based
@@ -11,7 +11,7 @@ a token budget, and measures its own routing accuracy and token savings.
 
 Differentiators (all measurable):
 - Self-benchmarked: `node benchmarks/run.mjs` reports routing accuracy (~96%) and token savings
-  (~59% per task, ~97% smaller context index) — reproducible, not marketing.
+  (~59% per task, ~97% smaller context index), reproducible, not marketing.
 - Zero dependencies: Node stdlib only, nothing to build, no npm required (release tarball works).
 - Clean-room provenance: 133 original packs authored in-house; PROVENANCE.md + CLEAN-ROOM-POLICY.md.
 - Local by default: binds 127.0.0.1, same-origin CORS only, optional SKEINLET_TOKEN.
@@ -47,8 +47,8 @@ gates regressions in CI.
 
 Product pages: Overview, Features, Benchmarks, Compare, Docs, CLI, Security, FAQ. The Compare page
 gives an honest dimension-by-dimension table vs. prompt-pack repos, generic MCP servers, and manual
-context — captures "skeinlet vs" search traffic. Benchmarks page publishes the methodology and raw
-numbers — captures "MCP benchmark" and "context compression" search traffic.
+context, captures "skeinlet vs" search traffic. Benchmarks page publishes the methodology and raw
+numbers, captures "MCP benchmark" and "context compression" search traffic.
 
 Bug fixed in this session: root index.html had a broken Security nav link
 (`href="docs/security.html">` missing its opening `<a>`), now `<a href="docs/security.html">Security</a>`.
