@@ -192,3 +192,40 @@ Each needs: what/why/how/verification steps (the template already asks for these
 - [ ] Link the benchmark section: https://ujas-dev.github.io/skeinlet/#benchmarks
 - [ ] LinkedIn: link in first comment, NOT in post body
 - [ ] Reply to every comment within hours on launch day; pin the feedback CTA
+
+
+---
+
+## Video voiceover script (Saturday launch)
+
+Read it out loud once before recording. Timestamps match the YouTube description.
+Aim for a calm, conversational pace. Pauses are marked [pause]. On-screen cues are in [brackets].
+Total length: about 3 minutes 30 seconds.
+
+**0:00 The problem** [screen: a long prompt overflowing a context window]
+
+If you use an AI coding agent, you have probably hit this. You keep adding skills and prompts so it does the job right, and then every request drags your entire prompt library into context. It gets slow, it gets expensive, and half of what you sent was never relevant.
+
+**0:45 What skeinlet does** [screen: the GitHub Page hero, then the terminal]
+
+So I built skeinlet. It is a small MCP server that runs on your own machine. No npm packages, just Node. Instead of loading everything, it does three things. It routes your request to the right workflow and the exact packs you need. It compresses the rest down to a token budget you set. And it checks a set of guardrails before anything risky, returning allow, confirm, or deny.
+
+**1:30 Live demo** [screen: terminal, then the /ui playground]
+
+Let me show you. I start the server. [type: skeinlet start] The dashboard comes up at localhost, port 9999. In the playground I paste a real request. [paste a query] It comes back with a mode, a workflow, and the specific packs to load. Not the whole catalog. Just what this task needs. Then compress_context shrinks that down to fit the budget.
+
+**2:30 The benchmark** [screen: benchmarks/run.mjs output]
+
+And it measures itself, so you do not have to take my word for it. Run node benchmarks/run.mjs and you get the numbers on your own machine. On this catalog the context index is 96.6 percent smaller than loading every pack. Routing hits the right mode 25 times out of 26. And each task uses about 59 percent fewer tokens than loading the recommended packs in full. These are measured every run, not hardcoded.
+
+**3:15 When it is not a fit** [screen: back to the page]
+
+Honest limits. This is a local, single user server. It is not a hosted multi tenant service, and the control deck is a browser page, not a native app. If that is what you need, this is probably not it.
+
+**3:30 Close** [screen: repo URL and the good first issue list]
+
+If it is what you need, the repo is on screen. It is MIT licensed, and I would genuinely like to hear what works, what breaks, and what is missing. There are starter issues labeled if you want to contribute. Thanks for watching.
+
+### Short cut (60 to 90 seconds, for LinkedIn and X)
+
+Use only the 0:45, 1:30, and 2:30 beats, then end on the repo URL. Drop the problem intro and the limits section. Target about 75 seconds.
