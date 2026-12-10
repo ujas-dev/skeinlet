@@ -75,6 +75,6 @@
 - **Brand sweep** (commit 8012f96), repo had no `agent stack` text references;
   port comments/defaults 666 → 9999.
 - **Full codebase read & analysis**: every tracked file mapped (193 files).
-- **Validation gates green**: test.mjs (25 tools), validate-packs.mjs (133 packs),
+- **Validation gates green**: test.mjs (27 tools), validate-packs.mjs (133 packs),
   scan-secrets.mjs (0 hits), check-site.mjs (10 pages), benchmarks (96.2% routing
   accuracy, 96.6% catalog reduction, 59.3% avg task reduction).

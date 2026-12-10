@@ -10,7 +10,7 @@ A living document: release targets move only via a maintainer PR; metrics are re
 **skeinlet** is a local, zero-dependency MCP server that routes a request to the right packs, compresses context to a token budget, guards actions, and measures its own routing accuracy and token savings.
 
 - **Differentiator**: self-benchmarked, not marketed. The repo ships `benchmarks/run.mjs` and every number (96.2% routing accuracy, ~97% catalog reduction, ~59% avg task reduction) is reproduced by the harness each run.
-- **Scope**: original clean-room catalog (133 packs across agents/skills/commands/workflows/rules + guardrails), 25 typed MCP tools, localhost-only by default, Node stdlib only (no npm), desktop Command Deck at `/ui`, self-improvement loop (`improve_propose`).
+- **Scope**: original clean-room catalog (133 packs across agents/skills/commands/workflows/rules + guardrails), 27 typed MCP tools, localhost-only by default, Node stdlib only (no npm), desktop Command Deck at `/ui`, self-improvement loop (`improve_propose`).
 - **Distribution**: install via `bash install.sh` (default `~/.skeinlet`, port 9999) or release tarball; GitHub Pages site at `https://ujas-dev.github.io/skeinlet/`; npm publish is the one backlog item from v0.1.0.
 - **License**: MIT. Clean-room provenance documented (`PROVENANCE.md`, `CLEAN-ROOM-POLICY.md`). No third-party code bundled.
 
@@ -26,7 +26,7 @@ Target audience: LLM coding-agent users (Claude Code, Cursor, Continue, Windsurf
 | Catalog | 133 original packs (37 agents, 59 skills, 20 commands, 10 workflows, 7 rules, guardrails) |
 | MCP tools | 25, typed `inputSchema`, stdio + Streamable HTTP |
 | Benchmarks | 96.2% routing accuracy (25/26), 96.6% catalog reduction, 59.3% avg task reduction |
-| Tests | `test.mjs` (25 tools), `validate-packs.mjs` (133 packs), `scan-secrets.mjs` (0 hits), `check-site.mjs` (10 pages) — all green |
+| Tests | `test.mjs` (27 tools), `validate-packs.mjs` (133 packs), `scan-secrets.mjs` (0 hits), `check-site.mjs` (10 pages) — all green |
 | CI | Node 20 + 26 matrix, shell syntax, `npm pack --dry-run`, CLI smoke; green on main; Pages deploys |
 | Security | Same-origin CORS, cross-site blocked, optional `SKEINLET_TOKEN`, secrets scan gates releases |
 | Backlog (v0.1.0) | Publish to npm |

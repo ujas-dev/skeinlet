@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>skeinlet — the measurable MCP harness for LLM coding agents</title>
 
-<meta name="description" content="skeinlet is a local, zero-dependency MCP server that routes requests to the right packs, compresses context to a token budget, enforces guardrails, and measures its own routing accuracy and token savings. 133 original packs · 25 typed MCP tools · MIT.">
+<meta name="description" content="skeinlet is a local, zero-dependency MCP server that routes requests to the right packs, compresses context to a token budget, enforces guardrails, and measures its own routing accuracy and token savings. 133 original packs · 27 typed MCP tools · MIT.">
 <meta name="keywords" content="MCP server, Model Context Protocol, AI agents, LLM harness, context compression, token reduction, Claude Code, Cursor, Codex, OpenCode, Hermes, AI coding assistant, open source developer tools, agent framework, self-benchmarked, clean-room">
 <meta name="author" content="skeinlet contributors">
 <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1">
@@ -15,7 +15,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="skeinlet">
 <meta property="og:title" content="skeinlet — the measurable MCP harness for LLM coding agents">
-<meta property="og:description" content="skeinlet is a local, zero-dependency MCP server that routes requests to the right packs, compresses context to a token budget, enforces guardrails, and measures its own routing accuracy and token savings. 133 original packs · 25 typed MCP tools · MIT.">
+<meta property="og:description" content="skeinlet is a local, zero-dependency MCP server that routes requests to the right packs, compresses context to a token budget, enforces guardrails, and measures its own routing accuracy and token savings. 133 original packs · 27 typed MCP tools · MIT.">
 <meta property="og:url" content="https://ujas-dev.github.io/skeinlet/">
 <meta property="og:image" content="https://ujas-dev.github.io/skeinlet/assets/og-cover.png">
 <meta property="og:image:type" content="image/png">
@@ -271,7 +271,7 @@ main img[data-zoomable]{cursor:zoom-in}
   <div class="hero">
     <span class="eyebrow">● Zero-dependency · Self-measured · Local-first</span>
     <h1>Give every LLM a <span class="grad">sharper harness</span>.</h1>
-    <p class="sub">skeinlet is an MCP server that routes requests to the right packs, compresses context to a token budget, enforces guardrails, and <strong>measures its own routing accuracy and token savings</strong>. 133 original packs. 25 typed MCP tools. No npm. Nothing to install.</p>
+    <p class="sub">skeinlet is an MCP server that routes requests to the right packs, compresses context to a token budget, enforces guardrails, and <strong>measures its own routing accuracy and token savings</strong>. 133 original packs. 27 typed MCP tools. No npm. Nothing to install.</p>
     <div style="display:flex;gap:14px;justify-content:center;flex-wrap:wrap">
       <a class="btn acc" href="#features">Explore features →</a>
       <a class="btn ghost" href="#docs">Read the docs →</a>
@@ -296,7 +296,7 @@ main img[data-zoomable]{cursor:zoom-in}
   <div class="grid">
     <div class="card"><div class="ico">↯</div><h3>Smart request routing</h3><p><code class="inl">route_user_query</code> maps your full request to a mode (SOLO/FIX/VERIFY/PIPELINE), a workflow, and the exact packs to load — so the agent stops guessing.</p></div>
     <div class="card"><div class="ico">◈</div><h3>Token-budgeted compression</h3><p><code class="inl">compress_context</code> returns a relevance-ranked index sized to a token budget you set. Measured ~96.6% smaller than loading every pack body.</p></div>
-    <div class="card"><div class="ico">⚙</div><h3>25 typed MCP tools</h3><p>Every tool ships a real JSON inputSchema. Routing, packs, traces, clients, guardrails — consistent envelopes with isError on failure.</p></div>
+    <div class="card"><div class="ico">⚙</div><h3>27 typed MCP tools</h3><p>Every tool ships a real JSON inputSchema. Routing, packs, traces, clients, guardrails — consistent envelopes with isError on failure.</p></div>
     <div class="card"><div class="ico">☰</div><h3>133 original packs</h3><p>Agents, skills, commands, workflows, rules and guardrails — clean-room authored, versioned, served as an index with lazy bodies.</p></div>
     <div class="card"><div class="ico">✦</div><h3>Self-improvement loop</h3><p><code class="inl">improve_propose</code> reads trace history and proposes a new skill. You review, then apply to the overlay — nothing auto-merges.</p></div>
     <div class="card"><div class="ico">▣</div><h3>Desktop Command Deck</h3><p>A single-file UI at <code class="inl">/ui</code> with 15 views, dark/light themes, and a ⌘K palette. Watch metrics, route live, manage clients.</p></div>
@@ -394,7 +394,7 @@ skeinlet desktop                # opens http://127.0.0.1:9999/ui</pre>
   <p>One Node process. Clients speak MCP over HTTP; the server keeps a cheap index of every pack and loads a body only when a tool asks for it. The desktop deck is just another client of the same <code class="inl">/api</code>.</p>
   <img src="assets/architecture.svg" width="900" height="540" alt="Architecture diagram: MCP clients (Claude Code, Cursor, Codex, Hermes, OpenCode) connect to server.mjs over JSON-RPC; the server reads the read-only core catalog, your overlay packs, and state traces; the desktop Command Deck uses the same /api; a per-request flow runs route_user_query, auto_orchestrate, compress_context, get_pack, workflow, trace, improve." data-zoomable style="width:100%;height:auto;border-radius:10px;display:block;border:1px solid var(--border);margin:12px 0">
   <p style="color:var(--dim);font-size:.85rem;margin-top:6px">Request path: route → plan → compress → load only what is needed → run the workflow → trace → improve.</p>
-  <pre>server.mjs        stdio + Streamable HTTP MCP server; catalog loader; 25 tools
+  <pre>server.mjs        stdio + Streamable HTTP MCP server; catalog loader; 27 tools
 catalog/          original packs (agents, skills, commands, workflows, rules, guardrails)
 lib/clients.mjs   safe client-config registration (never overwrites keys)
 ui/index.html     single-file control deck (no external assets)

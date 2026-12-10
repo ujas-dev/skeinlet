@@ -25,7 +25,7 @@ folder.
 ## GitHub SEO (done / in progress)
 
 - Repository description: keyword-rich, names MCP, LLM coding agents, routing, compression, token
-  savings, 25 tools, 133 packs, MIT.
+  savings, 27 tools, 133 packs, MIT.
 - Homepage URL set to https://ujas-dev.github.io/skeinlet/
 - Topics: ai-agents, claude-code, context-engineering, cursor, developer-tools, llm, mcp,
   model-context-protocol, token-optimization, zero-dependency, ai-coding-assistant,

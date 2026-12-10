@@ -90,7 +90,7 @@ GET  http://127.0.0.1:9999/ui       # desktop control deck
 `initialize` returns protocolVersion 2024-11-05 with instructions to call `route_user_query` first with
 the full user text, then `compress_context` before loading many packs.
 
-## Tools (25)
+## Tools (27)
 
 Routing/orchestration: `route_user_query`, `auto_orchestrate`, `auto_orchestrate_execute`,
 `search_catalog`, `list_packs`, `get_pack`, `compress_context`, `echo_instruction`.
@@ -104,7 +104,7 @@ Every tool ships a real JSON `inputSchema`, so clients validate before calling a
 
 ## Architecture
 
-- `server.mjs`, stdlib-only MCP server (stdio + Streamable HTTP), catalog loader, 25 tools.
+- `server.mjs`, stdlib-only MCP server (stdio + Streamable HTTP), catalog loader, 27 tools.
 - `catalog/`, original packs (agents, skills, commands, workflows, rules, guardrails).
 - `lib/clients.mjs`, safe client-config registration (never overwrites user keys).
 - `ui/index.html`, single-file control deck (no external assets).
@@ -128,7 +128,7 @@ No secrets in the repo; `scan-secrets.mjs` gates releases.
 ```bash
 node catalog/scripts/validate-packs.mjs   # frontmatter + descriptions
 node catalog/scripts/scan-secrets.mjs .    # secret scan
-node test.mjs                              # smoke tests (25 tools)
+node test.mjs                              # smoke tests (27 tools)
 node benchmarks/run.mjs                    # accuracy + token savings
 node scripts/check-site.mjs                # site SEO/social integrity
 ```

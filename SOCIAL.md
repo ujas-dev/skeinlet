@@ -27,7 +27,7 @@ Measured on its own catalog (run the benchmark yourself):
 • ~59% fewer tokens per task vs. loading recommended packs in full
 
 133 original clean-room packs (37 agents · 59 skills · 20 commands · 10
-workflows · 7 rules + guardrails), 25 typed MCP tools, a single-file desktop
+workflows · 7 rules + guardrails), 27 typed MCP tools, a single-file desktop
 control deck, and safe client registration for Hermes, OpenCode, Cursor,
 Claude Code, Continue, Copilot, Windsurf and Codex — it merges config without
 ever overwriting your keys.
@@ -56,7 +56,7 @@ I built skeinlet — a small, free, open-source MCP server that:
 ✅ Has a guardrail check (allow / confirm / deny) before risky actions
 ✅ Benchmarks itself so the numbers are proof, not marketing
 
-133 original packs, 25 tools, zero npm installs — just Node.
+133 original packs, 27 tools, zero npm installs — just Node.
 
 👉 Try it: https://ujas-dev.github.io/skeinlet/
 👉 GitHub: https://github.com/ujas-dev/skeinlet
@@ -71,7 +71,7 @@ Contributors welcome too! 🙏
 ## X / Twitter (280-char thread — 4 tweets)
 
 **1/4** I built skeinlet: a local, zero-dependency MCP harness for coding agents.
-It routes requests, compresses context to a token budget, enforces guardrails, and measures itself. 25 tools · 133 packs · MIT 🧵
+It routes requests, compresses context to a token budget, enforces guardrails, and measures itself. 27 tools · 133 packs · MIT 🧵
 
 **2/4** Why? Most agent setups either dump every skill into context (expensive) or ship a thin tool server with no proof. skeinlet index-first → load only what you need.
 Benchmark (run it yourself):
