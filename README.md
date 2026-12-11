@@ -100,7 +100,7 @@ Packs: `pack_add`, `pack_remove`, `pack_list_detail`, `pack_enable`, `pack_disab
 `improve_propose`. Clients: `client_snippet`.
 
 Every tool ships a real JSON `inputSchema`, so clients validate before calling and failures return
-`isError` data, never crashes.
+`isError` data, never crash.
 
 ## Architecture
 
