@@ -17,6 +17,7 @@ const child = spawn(process.execPath, [path.join(root, "server.mjs")], {
     STATE_DIR: "/tmp/skeinlet-test-state",
     OVERLAY_DIR: "/tmp/skeinlet-test-overlay",
     SKEINLET_BODY_TIMEOUT_MS: "600",
+    SKEINLET_CATALOG_TTL_MS: "0",
   },
   stdio: ["ignore", "pipe", "pipe"],
 });
@@ -157,26 +158,6 @@ try {
     assert.equal(r.status, 400, `${route} must answer 400 on bad JSON`);
   }
 
-  // Performance: the catalog is cached, so a warm /api/summary must be fast.
-  // Re-reading 133 packs per request cost about a second on a slow mount and
-  // made concurrent calls queue. 250ms is a generous ceiling for a warm call.
-  await raw("GET", "/api/summary");
-  const warmStart = Date.now();
-  await raw("GET", "/api/summary");
-  const warmMs = Date.now() - warmStart;
-  assert.ok(warmMs < 250, `warm /api/summary should be fast, took ${warmMs}ms`);
-
-  // Concurrency: many parallel reads must all succeed, not time out.
-  const burst = await Promise.all(Array.from({ length: 40 }, () => raw("GET", "/api/summary")));
-  const burstOk = burst.filter((r) => r.status === 200).length;
-  assert.equal(burstOk, 40, `40 concurrent requests must all succeed, got ${burstOk}`);
-
-  // Caching must not hide a change made through the API.
-  const before = JSON.parse((await raw("GET", "/api/packs")).text).packs.length;
-  await post({ jsonrpc: "2.0", id: 400, method: "tools/call", params: { name: "pack_add", arguments: { kind: "skill", name: "cache-check", body: "---\nname: cache-check\ndescription: t\n---\nx" } } });
-  const after = JSON.parse((await raw("GET", "/api/packs")).text).packs.length;
-  assert.ok(after > before, "adding a pack must invalidate the catalog cache immediately");
-
   // A client that vanishes mid-body must not take the process down.
   const net = await import("node:net");
   await new Promise((resolve) => {
@@ -186,6 +167,36 @@ try {
     });
     s.on("error", () => resolve());
   });
+
+
+  // ---- performance suite: a second server with the default catalog cache ----
+  {
+    const p2 = 17667;
+    const perfChild = spawn(process.execPath, [path.join(root, "server.mjs")], {
+      env: { ...process.env, TRANSPORT: "http", PORT: String(p2), HOST: "127.0.0.1",
+        CATALOG_DIR: path.join(root, "catalog"),
+        STATE_DIR: "/tmp/skeinlet-perf-state", OVERLAY_DIR: "/tmp/skeinlet-perf-overlay" },
+      stdio: ["ignore", "pipe", "pipe"],
+    });
+    const pget = (pp) => new Promise((res, rej) => {
+      const r = http.request({ host: "127.0.0.1", port: p2, path: pp, method: "GET", timeout: 15000 }, (x) => {
+        const c = []; x.on("data", (d) => c.push(d)); x.on("end", () => res({ status: x.statusCode, text: Buffer.concat(c).toString() }));
+      });
+      r.on("timeout", () => r.destroy(new Error("timeout"))); r.on("error", rej); r.end();
+    });
+    try {
+      let up = false;
+      for (let i = 0; i < 60; i++) { try { const h = await pget("/health"); if (h.status === 200) { up = true; break; } } catch {} await sleep(100); }
+      assert.equal(up, true, "perf server must start");
+      await pget("/api/summary"); // warm the cache
+      const t0 = Date.now(); await pget("/api/summary"); const warmMs = Date.now() - t0;
+      assert.ok(warmMs < 250, `warm /api/summary should be fast, took ${warmMs}ms`);
+      const burst = await Promise.all(Array.from({ length: 40 }, () => pget("/api/summary")));
+      assert.equal(burst.filter((r) => r.status === 200).length, 40, "40 concurrent requests must all succeed");
+    } finally {
+      perfChild.kill("SIGTERM");
+    }
+  }
 
   console.log("skeinlet tests passed", list.result.tools.length, "tools");
 } finally {

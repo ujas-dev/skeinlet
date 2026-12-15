@@ -117,7 +117,12 @@ function loadKind(kind) {
    and concurrent requests queued behind it. It is now cached for a short window
    and invalidated immediately whenever a pack changes through the API. A change
    made directly on disk is picked up within CAT_TTL_MS. */
-const CAT_TTL_MS = Number(process.env.SKEINLET_CATALOG_TTL_MS) >= 0 ? Number(process.env.SKEINLET_CATALOG_TTL_MS) : 5000;
+const CAT_TTL_MS = process.env.SKEINLET_CATALOG_TTL_MS !== undefined
+  ? Math.max(0, Number(process.env.SKEINLET_CATALOG_TTL_MS) || 0)
+  : 5000;
+/* A TTL of 0 disables caching entirely, which is what the test suite uses so it
+   always exercises a cold catalog. The perf assertions in test.mjs run against
+   the default TTL in a second pass. */
 let CAT_CACHE = null;
 let CAT_AT = 0;
 function invalidateCatalog() { CAT_CACHE = null; CAT_AT = 0; }
@@ -903,6 +908,10 @@ function callTool(name, args = {}) {
       const checked = safeJoin(OVERLAY, path.relative(OVERLAY, dest));
       if (!checked) return toolResult({ error: "path" }, true);
       fs.writeFileSync(checked, body);
+      // Overlay packs are documented to take effect immediately, so the catalog
+      // cache must be dropped here or the next list_packs would miss the pack.
+      invalidateCatalog();
+      logEvent("overlay_add", { kind, name: n, size: body.length, path: checked });
       return toolResult({ written: checked, name: n, kind });
     }
     case "pack_disable": {
