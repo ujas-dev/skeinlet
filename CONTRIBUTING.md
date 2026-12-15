@@ -69,6 +69,14 @@ Paste the **real command output** (exit codes included) in your PR. Evidence ove
 
 Your PR is squash-merged into `main`. CI runs on every push and PR. Releases cut from `main` as tarballs and (eventually) npm.
 
+## Naming and third-party marks
+
+Keep the name as it is: `skeinlet`, lowercase, one word, never altered into a variant. Do not add a
+logo or product name from another company, and do not imply that this project is endorsed by, or
+affiliated with, any vendor whose product it integrates with. If you add a client integration, name
+the client factually ("registers into the config file for Cursor") and stop there. The full policy is
+in [TRADEMARK.md](TRADEMARK.md).
+
 ## Questions?
 
 - Usage questions: [GitHub Discussions](https://github.com/ujas-dev/skeinlet/discussions).

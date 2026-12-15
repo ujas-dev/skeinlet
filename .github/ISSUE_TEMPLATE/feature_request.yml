@@ -6,8 +6,13 @@ body:
   - type: markdown
     attributes:
       value: |
-        skeinlet is zero-dependency and clean-room. Requests that need an npm package, or
-        that copy another project's wording, will be declined.
+        skeinlet stays small on purpose. Two rules decide most requests:
+
+        - **Zero dependencies.** Node standard library only, no npm packages at runtime.
+        - **Clean-room.** Original words and code only, nothing copied from another project.
+
+        Requests that need either rule broken will be declined, however useful they are.
+
   - type: textarea
     id: problem
     attributes:
@@ -15,6 +20,7 @@ body:
       description: What are you unable to do today?
     validations:
       required: true
+
   - type: textarea
     id: proposal
     attributes:
@@ -22,6 +28,7 @@ body:
       description: What should happen instead? If it is a new pack, say which kind.
     validations:
       required: true
+
   - type: dropdown
     id: kind
     attributes:
@@ -36,12 +43,25 @@ body:
         - Other
     validations:
       required: true
+
   - type: textarea
     id: alternatives
     attributes:
       label: Alternatives considered
+      description: What else did you try, and why is it not enough?
     validations:
       required: false
+
+  - type: textarea
+    id: measure
+    attributes:
+      label: How would we measure it
+      description: |
+        skeinlet prefers claims it can prove. If this changes routing, loading or token use,
+        say how `node benchmarks/run.mjs` could show the difference.
+    validations:
+      required: false
+
   - type: checkboxes
     id: constraints
     attributes:
@@ -49,5 +69,7 @@ body:
       options:
         - label: This can be implemented with the Node standard library only.
           required: true
-        - label: This is written in original words or code, not copied from another repository.
+        - label: This is written in original words and code, not copied from another repository.
+          required: true
+        - label: This does not require the project name or logo to change.
           required: true

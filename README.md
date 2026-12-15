@@ -21,8 +21,8 @@ Site: https://ujas-dev.github.io/skeinlet/ · Repo: https://github.com/ujas-dev/
 
 | Metric | Result | What it actually compares |
 |--------|--------|---------------------------|
-| Work context per task | **95% smaller** (1,709 vs 34,763 tokens) | route answer plus the 4 or 5 packs a task needs, against every pack body in the catalog |
-| Against plan-with-everything | **37% smaller** (1,709 vs 2,737 tokens) | the capped default (`max_packs=4`) against a plan that loads all 8 packs it suggests |
+| Work context per task | **95.7% smaller** (1,496 vs 34,763 tokens) | route answer plus the 4 or 5 packs a task needs, against every pack body in the catalog |
+| Against plan-with-everything | **45% smaller** (1,496 vs 2,737 tokens) | the capped default (`max_packs=4`) against a plan that loads all 8 packs it suggests |
 | Browsing the catalog | **97% smaller** (1,193 vs 34,763 tokens) | the index, names and descriptions only, against every body |
 | Routing accuracy | **26/26 and 12/12 on the development sets** | keyword classifier across SOLO, FIX, VERIFY and PIPELINE |
 
@@ -137,8 +137,9 @@ restart. Overlay packs are never merged into core, so updates stay clean.
 
 ## Security
 
-Localhost-only by default. CORS is **same-origin only**; cross-site requests are blocked. Set
-`SKEINLET_TOKEN` to require a bearer token from non-loopback clients. See [SECURITY.md](SECURITY.md).
+Localhost-only by default. CORS is **same-origin only**, and cross-site requests are blocked. Set
+`SKEINLET_TOKEN` to require a bearer token from non-loopback clients, and name any additional origin
+in `SKEINLET_ALLOW_ORIGINS`. See [SECURITY.md](SECURITY.md) for the verified matrix.
 No secrets in the repo; `scan-secrets.mjs` gates releases.
 
 ## Development checks
@@ -146,8 +147,9 @@ No secrets in the repo; `scan-secrets.mjs` gates releases.
 ```bash
 node catalog/scripts/validate-packs.mjs   # frontmatter + descriptions
 node catalog/scripts/scan-secrets.mjs .    # secret scan
-node test.mjs                              # smoke tests (27 tools)
-node benchmarks/run.mjs                    # accuracy + token savings
+node test.mjs                              # smoke tests (27 tools, security, pack caps)
+node benchmarks/run.mjs                    # accuracy + token accounting
+node scripts/verify-claims.mjs              # 41 checks: every tool, endpoint and security claim
 node scripts/check-site.mjs                # site SEO/social integrity
 ```
 
@@ -159,10 +161,22 @@ node scripts/check-site.mjs                # site SEO/social integrity
 - [PROVENANCE.md](PROVENANCE.md), clean-room authorship of the catalog.
 - [CHANGELOG.md](CHANGELOG.md), release history.
 - [ROADMAP.md](ROADMAP.md), release targets and open-source growth metrics.
+- [TRADEMARK.md](TRADEMARK.md), naming rules, clearance results and what is still unchecked.
 
 Ground rules: clean-room original words and code, Node stdlib only, evidence over adjectives
 (command + exit code + output for any claim), conventional commits (`feat:`, `fix:`, `docs:`, `test:`,
 `chore:`). No em dashes in repo text.
+
+## Trademarks
+
+`skeinlet` is an unregistered trademark of the skeinlet contributors. Write it lowercase in running
+text, and do not alter it (`SkeinletJS`, `skein_let` and similar variants are not permitted). Forks
+must ship under their own name and say "forked from skeinlet".
+
+Product names mentioned here belong to their owners. The project registers into the config files of
+Hermes, OpenCode, Cursor, Claude Code, Continue, Copilot, Windsurf and Codex, which is factual
+compatibility use. There is no partnership, certification or sponsorship, and no third-party logo is
+included in this repository or on the site. Full policy and clearance record: [TRADEMARK.md](TRADEMARK.md).
 
 ## License & provenance
 

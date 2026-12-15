@@ -533,8 +533,10 @@ function callTool(name, args = {}) {
       const hits = search(query, 12);
       const skills = [...new Set(c.skills)].filter((s) => getBody("skill", s)?.body).slice(0, maxPacks);
       const room = Math.max(0, maxPacks - skills.length);
-      const agents = ["orchestrator", ...hits.filter((h) => h.kind === "agent").map((h) => h.name)]
-        .slice(0, Math.max(1, room));
+      // Only add agents if there is room left, so agents + skills never exceed the cap.
+      const agents = room > 0
+        ? ["orchestrator", ...hits.filter((h) => h.kind === "agent").map((h) => h.name)].slice(0, room)
+        : [];
       return toolResult({
         ...c,
         verbatim: query,
@@ -958,20 +960,39 @@ function handle(req, res) {
   const reqStart = Date.now();
   res.on("finish", () => logAccess(req, res, rid, reqStart));
 
-  /* Local-only MCP server reachable from a browser page (desktop app,
-     GitHub Pages demo, etc.). Chrome requires Access-Control-Allow-Private-
-     Network: true before a cross-origin page may talk to 127.0.0.1, and the
-     OPTIONS preflight must answer with that header too. We still reject
-     cross-origin origins when a token is configured, and we never echo '*'. */
-  const allowOrigin = sameOrigin ? origin : (loopback ? origin : "");
-  res.setHeader("Access-Control-Allow-Private-Network", "true");
+  /* Liveness probe: deliberately reachable from any origin, and it returns
+     nothing sensitive (status, version, transport, port). Every other route is
+     same-origin or must be explicitly allowlisted below. */
+  if (pathname === "/health" && req.method === "GET") {
+    res.writeHead(200, { "Content-Type": "application/json" });
+    res.end(JSON.stringify({ status: "ok", version: VERSION, transport: TRANSPORT, port: PORT }));
+    return;
+  }
+
+  /* Local-only MCP server. Same-origin is allowed, and any additional origin has
+     to be named explicitly in SKEINLET_ALLOW_ORIGINS. An earlier version allowed
+     every origin whenever the request arrived over loopback, which is always the
+     case for a loopback-bound server, so the same-origin check did nothing. */
+  const extraOrigins = String(process.env.SKEINLET_ALLOW_ORIGINS || "")
+    .split(",").map((s) => s.trim()).filter(Boolean);
+  const allowOrigin = sameOrigin || extraOrigins.includes(origin) ? origin : "";
+  const crossSite = String(req.headers["sec-fetch-site"] || "") === "cross-site";
+
   if (allowOrigin) {
     res.setHeader("Access-Control-Allow-Origin", allowOrigin);
     res.setHeader("Vary", "Origin");
     res.setHeader("Access-Control-Allow-Headers", "Content-Type, Authorization, X-Skeinlet-Token");
     res.setHeader("Access-Control-Allow-Methods", "GET, POST, OPTIONS, DELETE");
+    // Chrome needs this before a page on an allowlisted origin may reach loopback.
+    res.setHeader("Access-Control-Allow-Private-Network", "true");
   }
+
   if (req.method === "OPTIONS") {
+    if (origin && !allowOrigin) {
+      res.writeHead(403, { "Content-Type": "application/json" });
+      res.end(JSON.stringify({ error: "origin not allowed" }));
+      return;
+    }
     res.writeHead(204); res.end(); return;
   }
 
@@ -989,18 +1010,19 @@ function handle(req, res) {
     }
   }
 
-  /* Never let a cross-origin page touch a private address without an origin. */
+  /* A cross-origin page never touches a protected route unless its origin was
+     allowlisted, and a browser labelled cross-site is refused outright. */
   if (origin && !allowOrigin) {
     res.writeHead(403, { "Content-Type": "application/json" });
     res.end(JSON.stringify({ error: "origin not allowed" }));
     return;
   }
-
-  if (pathname === "/health" && req.method === "GET") {
-    res.writeHead(200, { "Content-Type": "application/json" });
-    res.end(JSON.stringify({ status: "ok", version: VERSION, transport: TRANSPORT, port: PORT }));
+  if (crossSite) {
+    res.writeHead(403, { "Content-Type": "application/json" });
+    res.end(JSON.stringify({ error: "cross-site request blocked" }));
     return;
   }
+
   if ((pathname === "/metrics" || pathname === "/status") && req.method === "GET") {
     res.writeHead(200, { "Content-Type": "application/json" });
     res.end(metricsText());

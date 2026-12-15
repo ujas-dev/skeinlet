@@ -6,7 +6,12 @@ body:
   - type: markdown
     attributes:
       value: |
-        Thanks for the report. Please include real output, not a description of output.
+        Thanks for the report. Please paste real output, not a description of output.
+
+        If this is a security problem (for example, a way to reach the API from a foreign
+        origin, or a leak of the bearer token), do not open a public issue. Use the private
+        security advisory link on the new-issue page instead.
+
   - type: textarea
     id: what-happened
     attributes:
@@ -14,6 +19,7 @@ body:
       description: What you saw, and what you expected instead.
     validations:
       required: true
+
   - type: textarea
     id: steps
     attributes:
@@ -25,6 +31,7 @@ body:
         4. click ...
     validations:
       required: true
+
   - type: textarea
     id: output
     attributes:
@@ -33,22 +40,7 @@ body:
       render: shell
     validations:
       required: true
-  - type: input
-    id: version
-    attributes:
-      label: skeinlet version
-      description: Output of `skeinlet version`.
-      placeholder: "0.1.0"
-    validations:
-      required: true
-  - type: input
-    id: node
-    attributes:
-      label: Node version
-      description: Output of `node -v`.
-      placeholder: "v26.13.1"
-    validations:
-      required: true
+
   - type: dropdown
     id: area
     attributes:
@@ -64,10 +56,63 @@ body:
         - Other
     validations:
       required: true
+
+  - type: dropdown
+    id: transport
+    attributes:
+      label: Transport
+      description: How was the server reachable when the bug happened?
+      options:
+        - http (default, 127.0.0.1:9999)
+        - stdio (TRANSPORT=stdio)
+        - Not applicable
+    validations:
+      required: true
+
+  - type: input
+    id: version
+    attributes:
+      label: skeinlet version
+      description: Output of `skeinlet version`.
+      placeholder: "0.1.0"
+    validations:
+      required: true
+
+  - type: input
+    id: node
+    attributes:
+      label: Node version
+      description: Output of `node -v`.
+      placeholder: "v26.13.1"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: os
+    attributes:
+      label: Operating system
+      options:
+        - Linux
+        - macOS
+        - Windows (WSL)
+        - Other
+    validations:
+      required: true
+
+  - type: textarea
+    id: doctor
+    attributes:
+      label: skeinlet doctor output
+      description: Paste the output of `skeinlet doctor`. It collects the context we would ask for anyway.
+      render: shell
+    validations:
+      required: false
+
   - type: checkboxes
     id: checks
     attributes:
       label: Checks
       options:
-        - label: I ran `skeinlet doctor` and attached the output.
+        - label: I ran `skeinlet doctor` and included the output, or explained why I could not.
         - label: I searched existing issues first.
+        - label: This is not a security report. If it is, I will use the private advisory link instead.

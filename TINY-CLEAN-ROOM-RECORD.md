@@ -2,7 +2,7 @@
 
 **Date:** 2026-12-05  
 **Branch:** `tiny/clean-room`  
-**Implementer:** Skeinlet Intelligence  
+**Implementer:** skeinlet contributors  
 
 ## 1. Abstract design and acceptance
 

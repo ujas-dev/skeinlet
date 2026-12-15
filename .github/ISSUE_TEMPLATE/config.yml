@@ -1,8 +1,20 @@
 blank_issues_enabled: false
 contact_links:
   - name: Security report
-    url: https://github.com/ujas-dev/skeinlet/security/policy
-    about: Please report vulnerabilities privately, not as a public issue.
+    url: https://github.com/ujas-dev/skeinlet/security/advisories/new
+    about: Report vulnerabilities privately, never as a public issue.
   - name: Questions and usage help
     url: https://github.com/ujas-dev/skeinlet/discussions
     about: Ask here when you are not reporting a bug.
+  - name: Documentation and install guide
+    url: https://ujas-dev.github.io/skeinlet/#docs
+    about: Install steps, the 27 tools, packs and configuration.
+  - name: Benchmarks and methodology
+    url: https://ujas-dev.github.io/skeinlet/#benchmarks
+    about: What the numbers mean, and how to rerun them.
+  - name: Contributor guide
+    url: https://github.com/ujas-dev/skeinlet/blob/main/CONTRIBUTING.md
+    about: How to add a pack, open a pull request, and run the gates.
+  - name: Roadmap
+    url: https://github.com/ujas-dev/skeinlet/blob/main/ROADMAP.md
+    about: Release targets, so you can see where your idea fits.

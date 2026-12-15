@@ -44,6 +44,8 @@ jobs:
         run: node test.mjs
       - name: Benchmarks
         run: node benchmarks/run.mjs
+      - name: Claim verification (41 checks)
+        run: node scripts/verify-claims.mjs
       - name: Packaging
         run: npm pack --dry-run
       - name: CLI smoke

@@ -20,9 +20,9 @@ summary about "MCP harness" or "context routing" has an accurate source to quote
 
 ## What is measured, and what is not
 
-- Work context per task: about 1,709 tokens, against 34,763 tokens for every pack body in the
-  catalog. That is 95% less. The saving comes from loading fewer packs, not from compressing prose.
-- Against a plan that loads every suggested pack: 37% less.
+- Work context per task: about 1,496 tokens, against 34,763 tokens for every pack body in the
+  catalog. That is 95.7% less. The saving comes from loading fewer packs, not from compressing prose.
+- Against a plan that loads every suggested pack: 45% less.
 - Browse index (names and descriptions only, no bodies): 1,193 tokens, 97% smaller than every body.
   This is a map, not work context.
 - Routing accuracy: 26 of 26 and 12 of 12 on the two development sets, and 75% on the first untuned

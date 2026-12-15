@@ -262,7 +262,7 @@ main img[data-zoomable]{cursor:zoom-in}
       "name": "How does it reduce token usage?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "By loading less, not by squeezing text. Routing picks the mode and the few packs a task needs, and the plan is capped at four packs by default. On the shipped catalog a task costs about 1,709 tokens instead of 34,763 for the whole catalog, which is 95% less, and 37% less than a plan that loads every pack it suggests."
+        "text": "By loading less, not by squeezing text. Routing picks the mode and the few packs a task needs, and the plan is capped at four packs by default. On the shipped catalog a task costs about 1,496 tokens instead of 34,763 for the whole catalog, which is 95.7% less, and 45% less than a plan that loads every pack it suggests."
       }
     },
     {
@@ -350,7 +350,7 @@ main img[data-zoomable]{cursor:zoom-in}
     <div class="hero-stats">
       <div class="stat"><div class="v">133</div><div class="k">original packs</div></div>
       <div class="stat"><div class="v">25</div><div class="k">typed MCP tools</div></div>
-      <div class="stat"><div class="v">95%</div><div class="k">less work context per task</div></div>
+      <div class="stat"><div class="v">95.7%</div><div class="k">less work context per task</div></div>
       <div class="stat"><div class="v">1.7k</div><div class="k">tokens per task, not 35k</div></div>
     </div>
   </div>
@@ -378,20 +378,21 @@ main img[data-zoomable]{cursor:zoom-in}
   <h2>Numbers you can <span class="grad">reproduce</span></h2>
   <p class="lead">skeinlet ships its own benchmark. Run <code class="inl">node benchmarks/run.mjs</code> against this catalog. Nothing is hardcoded, and every comparison says what it compares.</p>
   <div class="proof-grid">
-    <div class="proofcard"><div class="big">95%</div><div class="lbl">less work context per task than the full catalog</div><div class="how">1,709 vs 34,763 tokens: route answer plus the 4 or 5 packs a task needs</div></div>
+    <div class="proofcard"><div class="big">95.7%</div><div class="lbl">less work context per task than the full catalog</div><div class="how">1,496 vs 34,763 tokens: route answer plus the 4 or 5 packs a task needs</div></div>
     <div class="proofcard"><div class="big">26/26</div><div class="lbl">routing accuracy on the development sets</div><div class="how">SOLO/FIX/VERIFY/PIPELINE. The first untuned held-out probe scored 75%, so expect 75 to 90% in the wild</div></div>
-    <div class="proofcard"><div class="big">37%</div><div class="lbl">less than planning with every suggested pack</div><div class="how">1,709 vs 2,737 tokens with the capped max_packs=4 default</div></div>
+    <div class="proofcard"><div class="big">45%</div><div class="lbl">less than planning with every suggested pack</div><div class="how">1,496 vs 2,737 tokens with the capped max_packs=4 default</div></div>
   </div>
   <div class="grid">
     <div class="card"><div class="ico">🧪</div><h3>MCP server: 79/79</h3><p>Every tool + all 133 packs load with body and description; pack lifecycle (add → disable → enable → remove) across all 7 kinds.</p></div>
     <div class="card"><div class="ico">▣</div><h3>Desktop app: 15/15 views</h3><p>Every page, button and form exercised, routing, search, evolve, catalog, create, clients, traces, doctor, logs, update, config, settings.</p></div>
     <div class="card"><div class="ico">✅</div><h3>0 console errors</h3><p>No unhandled rejections or failed requests during the UI sweep; clipboard denials degrade to a toast instead of throwing.</p></div>
-    <div class="card"><div class="ico">🔒</div><h3>Security: 9/9</h3><p>Cross-origin preflight blocked (403), token 401/200, same-origin trust, cross-site 403, verified with SKEINLET_TOKEN set.</p></div>
+    <div class="card"><div class="ico">🔒</div><h3>Security: verified in CI</h3><p>Cross-origin preflight 403, cross-origin GET 403, cross-site POST 403, token 401 then 200, same-origin allowed, no wildcard origin ever emitted. These run in <code class="inl">node test.mjs</code>.</p></div>
   </div>
   <div class="cta-wrap">
     <h2>Verify it yourself</h2>
     <p>One command. No network. No keys.</p>
-    <pre>node benchmarks/run.mjs</pre>
+    <pre>node benchmarks/run.mjs
+node scripts/verify-claims.mjs   # 41 checks across tools, endpoints and security</pre>
     <div class="cta-group" style="justify-content:center;margin-top:20px">
       <a class="btn acc" href="#docs">Read the docs →</a>
       <a class="btn ghost" href="#compare">See how it compares →</a>
@@ -422,7 +423,7 @@ main img[data-zoomable]{cursor:zoom-in}
   </table></div>
   <div class="grid" style="margin-top:30px">
     <div class="card"><div class="ico">★</div><h3>Proof, not promises</h3><p>A shipped benchmark measures routing accuracy and token savings on your own catalog, verify claims instead of trusting a README.</p></div>
-    <div class="card"><div class="ico">◈</div><h3>What it actually saves</h3><p>About 1,709 tokens of work context per task instead of 34,763 for the whole catalog, and 37% less than a plan that loads every suggested pack. All of it reproducible.</p></div>
+    <div class="card"><div class="ico">◈</div><h3>What it actually saves</h3><p>About 1,496 tokens of work context per task instead of 34,763 for the whole catalog, and 45% less than a plan that loads every suggested pack. All of it reproducible.</p></div>
     <div class="card"><div class="ico">⛨</div><h3>Safety you can branch on</h3><p>guardrail_check returns allow/confirm/deny; the server blocks cross-site requests and off-loopback access without a token.</p></div>
     <div class="card"><div class="ico">▣</div><h3>An actual control surface</h3><p>A desktop deck to watch metrics, route requests live, browse the catalog, and manage clients, not just a CLI and a folder of markdown.</p></div>
     <div class="card"><div class="ico">☰</div><h3>133 original packs</h3><p>Agents, skills, commands, workflows, rules and guardrails across engineering, design, media, research and social, clean-room authored.</p></div>
@@ -488,7 +489,22 @@ catalog/scripts/  validate-packs, scan-secrets, check-host-tools</pre>
     </tbody>
   </table></div>
 
-  <h3 style="margin-top:24px;margin-bottom:10px">4. Packs &amp; overlay</h3>
+  <h3 style="margin-top:24px;margin-bottom:10px">4. Configuration</h3>
+  <table class="tbl">
+    <thead><tr><th>Variable</th><th>Default</th><th>Meaning</th></tr></thead>
+    <tbody>
+      <tr><td><code class="inl">TRANSPORT</code></td><td>http</td><td><code class="inl">http</code> or <code class="inl">stdio</code></td></tr>
+      <tr><td><code class="inl">PORT</code> / <code class="inl">HOST</code></td><td>9999 / 127.0.0.1</td><td>Listen address</td></tr>
+      <tr><td><code class="inl">CATALOG_DIR</code></td><td>./catalog</td><td>Core pack directory</td></tr>
+      <tr><td><code class="inl">OVERLAY_DIR</code></td><td>~/.skeinlet/overlay</td><td>Your own packs</td></tr>
+      <tr><td><code class="inl">STATE_DIR</code></td><td>~/.skeinlet/state</td><td>Traces and the server log</td></tr>
+      <tr><td><code class="inl">DISABLED_PACKS</code></td><td>empty</td><td>Pack names hidden from the index</td></tr>
+      <tr><td><code class="inl">SKEINLET_TOKEN</code></td><td>empty</td><td>Require a bearer token from non-loopback clients</td></tr>
+      <tr><td><code class="inl">SKEINLET_ALLOW_ORIGINS</code></td><td>empty</td><td>Comma-separated extra origins allowed to call the API</td></tr>
+    </tbody>
+  </table>
+
+  <h3 style="margin-top:24px;margin-bottom:10px">5. Packs &amp; overlay</h3>
   <p>A pack is one Markdown file that teaches the agent one reusable behaviour. The core ships 133; you add your own in the overlay without touching core.</p>
   <div class="tbl-wrap"><table class="tbl">
     <thead><tr><th>Kind</th><th>Example</th><th>Overlay path</th></tr></thead>
@@ -510,7 +526,7 @@ catalog/scripts/  validate-packs, scan-secrets, check-host-tools</pre>
   <div class="grid">
     <div class="card"><div class="ico">⌂</div><h3>Loopback binding</h3><p>Binds <code class="inl">127.0.0.1</code> by default. Change <code class="inl">HOST</code> deliberately if you must expose it.</p></div>
     <div class="card"><div class="ico">⛨</div><h3>Same-origin CORS</h3><p>Access-Control-Allow-Origin is only set for the serving origin; cross-origin preflight returns 403.</p></div>
-    <div class="card"><div class="ico">🔑</div><h3>Optional bearer token</h3><p>Set <code class="inl">SKEINLET_TOKEN</code> to require Authorization: Bearer from non-loopback clients.</p></div>
+    <div class="card"><div class="ico">🔑</div><h3>Optional bearer token</h3><p>Set <code class="inl">SKEINLET_TOKEN</code> to require an <code class="inl">Authorization: Bearer</code> header from non-loopback clients. Name extra origins in <code class="inl">SKEINLET_ALLOW_ORIGINS</code> if another page needs to call the API.</p></div>
     <div class="card"><div class="ico">🔎</div><h3>Secret scanning</h3><p>CI scans the repo for AWS keys, private keys, tokens and hardcoded credentials, fails on any hit.</p></div>
   </div>
   <h3 style="margin-top:30px;margin-bottom:10px">Guardrail charter (10 clauses)</h3>
@@ -539,7 +555,7 @@ catalog/scripts/  validate-packs, scan-secrets, check-host-tools</pre>
     </details>
     <details>
       <summary>How does it reduce token usage?</summary>
-      <p>Two mechanisms. Routing picks the mode and the few packs a task needs, and the plan is capped at four packs by default. The saving therefore comes from loading less, not from squeezing text: a task costs about 1,700 tokens instead of 34,763 for the whole catalog, and 37% less than a plan that loads every pack it suggests.</p>
+      <p>Two mechanisms. Routing picks the mode and the few packs a task needs, and the plan is capped at four packs by default. The saving therefore comes from loading less, not from squeezing text: a task costs about 1,500 tokens instead of 34,763 for the whole catalog, and 45% less than a plan that loads every pack it suggests.</p>
     </details>
     <details>
       <summary>Is the accuracy/token claim audited?</summary>
@@ -596,7 +612,7 @@ catalog/scripts/  validate-packs, scan-secrets, check-host-tools</pre>
   </div>
   <div class="foot-bottom">
     <span>© 2026 skeinlet contributors · MIT</span>
-    <span>Not affiliated with Anthropic, OpenAI, or other vendors.</span>
+    <span>Not affiliated with Anthropic, OpenAI, or other vendors. Product names belong to their owners.</span>
   </div>
 </footer>
 

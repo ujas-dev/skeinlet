@@ -6,7 +6,10 @@ body:
   - type: markdown
     attributes:
       value: |
-        Thanks for picking this up! This is a good first issue: small, self-contained, and a safe way to make your first skeinlet contribution. Comment to claim it before you start, so no one duplicates the work.
+        Thanks for picking this up. This task is small, self-contained, and a safe way to make
+        your first contribution. Comment to claim it before you start, so nobody duplicates the
+        work. If you get stuck, ask in the issue rather than guessing.
+
   - type: textarea
     id: what
     attributes:
@@ -14,27 +17,42 @@ body:
       description: A clear, concise description of the task.
     validations:
       required: true
+
   - type: textarea
     id: why
     attributes:
       label: Why it matters
-      description: Who benefits and what changes once this is done.
+      description: Who benefits, and what changes once this is done.
     validations:
       required: true
+
   - type: textarea
     id: how
     attributes:
       label: Suggested approach
-      description: Files to touch, commands to run, any gotchas.
+      description: Files to touch, commands to run, and any gotchas.
     validations:
       required: true
+
   - type: textarea
     id: verification
     attributes:
       label: How to verify
-      description: Commands to run and expected output (e.g. `node test.mjs`, `node catalog/scripts/validate-packs.mjs`).
+      description: Commands to run and the expected output, for example `node test.mjs` or `node catalog/scripts/validate-packs.mjs`.
     validations:
       required: true
+
+  - type: dropdown
+    id: effort
+    attributes:
+      label: Rough effort
+      options:
+        - Under 30 minutes
+        - About an hour
+        - Half a day
+    validations:
+      required: true
+
   - type: checkboxes
     id: constraints
     attributes:
@@ -42,5 +60,7 @@ body:
       options:
         - label: Can be implemented with the Node standard library only.
           required: true
-        - label: Written in original words or code, not copied from another repository (clean-room).
+        - label: Written in original words and code, not copied from another repository.
           required: true
+        - label: Text is free of em dashes, matching the rest of the repository.
+          required: false

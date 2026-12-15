@@ -30,6 +30,16 @@ function post(body) {
   });
 }
 function sleep(ms) { return new Promise((r) => setTimeout(r, ms)); }
+// Raw request helper for status codes and CORS headers.
+function raw(method, p, body, headers) {
+  return new Promise((resolve, reject) => {
+    const d = body ? JSON.stringify(body) : null;
+    const req = http.request({ host: "127.0.0.1", port, path: p, method,
+      headers: { ...(d ? { "Content-Type": "application/json", "Content-Length": Buffer.byteLength(d) } : {}), ...(headers || {}) } },
+      (res) => { const c = []; res.on("data", (x) => c.push(x)); res.on("end", () => resolve({ status: res.statusCode, headers: res.headers, text: Buffer.concat(c).toString() })); });
+    req.on("error", reject); if (d) req.write(d); req.end();
+  });
+}
 try {
   let ok = false;
   for (let i = 0; i < 40; i++) {
@@ -79,6 +89,29 @@ try {
   assert.match(rem.result.content[0].text, /"removed":\s*1/);
   const packs6 = await post({ jsonrpc: "2.0", id: 14, method: "tools/call", params: { name: "list_packs", arguments: {} } });
   assert.ok(!packs6.result.content[0].text.includes("test-pack-skill"), "removed pack should be gone from list_packs");
+  // The CLI banner advertises a tool count; it must match the live list.
+  const { TOOL_COUNT } = await import("./lib/ui.mjs");
+  assert.equal(TOOL_COUNT, list.result.tools.length, "banner TOOL_COUNT must equal tools/list length");
+  // auto_orchestrate must never suggest more packs than max_packs.
+  for (const cap of [1, 2, 4]) {
+    const ao = await post({ jsonrpc: "2.0", id: 100 + cap, method: "tools/call", params: { name: "auto_orchestrate", arguments: { query: "build a settings page with dark mode", max_packs: cap } } });
+    const plan = JSON.parse(ao.result.content[0].text);
+    const n = (plan.agents || []).length + (plan.required_skills || []).length;
+    assert.ok(n <= cap, `auto_orchestrate returned ${n} packs for max_packs=${cap}`);
+  }
+  // Security: a foreign origin must not reach /api, and must get no CORS header.
+  const evil = await raw("GET", "/api/summary", null, { Origin: "https://evil.example" });
+  assert.equal(evil.status, 403, "cross-origin GET on /api must be blocked");
+  assert.equal(evil.headers["access-control-allow-origin"], undefined, "no ACAO for a foreign origin");
+  const evilPre = await raw("OPTIONS", "/mcp", null, { Origin: "https://evil.example", "Access-Control-Request-Method": "POST" });
+  assert.equal(evilPre.status, 403, "cross-origin preflight must be blocked");
+  const selfPre = await raw("OPTIONS", "/mcp", null, { Origin: `http://127.0.0.1:${port}`, "Access-Control-Request-Method": "POST" });
+  assert.equal(selfPre.status, 204, "same-origin preflight must be allowed");
+  assert.equal(selfPre.headers["access-control-allow-origin"], `http://127.0.0.1:${port}`, "same-origin ACAO must echo the origin");
+  const healthEvil = await raw("GET", "/health", null, { Origin: "https://evil.example" });
+  assert.equal(healthEvil.status, 200, "health stays open for liveness probes");
+  const xsite = await raw("POST", "/mcp", { jsonrpc: "2.0", id: 200, method: "tools/list", params: {} }, { "Sec-Fetch-Site": "cross-site" });
+  assert.equal(xsite.status, 403, "cross-site POST must be blocked");
   console.log("skeinlet tests passed", list.result.tools.length, "tools");
 } finally {
   child.kill("SIGTERM");
