@@ -15,7 +15,7 @@ All notable changes are documented here. Format: Keep a Changelog; versions foll
 ### Added
 - npm packaging: `publishConfig.access = public`, `files` allow-list. `npm pack` produces a
   154-file, 112 kB tarball (338 kB unpacked) with the `skeinlet` bin entry.
-- Zero-dependency MCP server (stdio + Streamable HTTP) with 25 tools.
+- Zero-dependency MCP server (stdio + Streamable HTTP) with 27 tools.
 - 133 original packs: agents, skills, commands, workflows, rules, guardrails.
 - Desktop "Command Deck" control UI at `/ui` (15 views: overview, metrics, playground,
   evolve, catalog, create, tools, clients, guardrails, traces, doctor, logs, update, config,

@@ -20,7 +20,7 @@ Run the validation gates. All must pass before a PR is reviewed:
 ```bash
 node catalog/scripts/validate-packs.mjs   # all packs have frontmatter + descriptions
 node catalog/scripts/scan-secrets.mjs .   # no secrets
-node test.mjs                             # smoke tests (25 tools)
+node test.mjs                             # smoke tests (27 tools)
 node benchmarks/run.mjs                   # routing accuracy + token savings
 ```
 

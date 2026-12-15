@@ -11,7 +11,7 @@ a token budget, and measures its own routing accuracy and token savings.
 
 Differentiators (all measurable):
 - Self-benchmarked: `node benchmarks/run.mjs` reports routing accuracy (~96%) and token savings
-  (~59% per task, ~97% smaller context index), reproducible, not marketing.
+  (about 1,496 tokens per task vs 34,763 for the full catalog, 95.7% less), reproducible, not marketing.
 - Zero dependencies: Node stdlib only, nothing to build, no npm required (release tarball works).
 - Clean-room provenance: 133 original packs authored in-house; PROVENANCE.md + CLEAN-ROOM-POLICY.md.
 - Local by default: binds 127.0.0.1, same-origin CORS only, optional SKEINLET_TOKEN.

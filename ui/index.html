@@ -1268,15 +1268,15 @@ const config={
     var tagLine = tags.map(function(t){ return "#" + t; }).join(" ");
     var post = "skeinlet: a local, zero-dependency MCP harness for coding agents.\n\n"
       + "→ routes requests to a workflow\n"
-      + "→ compresses context (~96.6% smaller)\n"
+      + "→ loads only the packs a task needs (~95.7% less context)\n"
       + "→ guardrails with allow/confirm/deny\n"
-      + "→ 25 tools · 133 packs · MIT\n\n"
+      + "→ 27 tools · 133 packs · MIT\n\n"
       + HOME + "\n\n" + tagLine;
     var tweet = "skeinlet: a local, zero-dependency MCP harness for coding agents.\n\n"
       + "→ routes requests to a workflow\n"
-      + "→ compresses context (~96.6% smaller)\n"
+      + "→ loads only the packs a task needs (~95.7% less context)\n"
       + "→ guardrails with allow/confirm/deny\n"
-      + "→ 25 tools, 133 packs, MIT\n\n"
+      + "→ 27 tools, 133 packs, MIT\n\n"
       + HOME + "\n\n#MCP #AIAgents #LLM";
     if (tweet.length > 278) tweet = tweet.slice(0, 275) + "\u2026";
     var enc = encodeURIComponent;
