@@ -42,7 +42,7 @@ Reply to every comment within the first hours. Fast replies convert to stars.
 problem → benchmark numbers → install). Put the repo/site link in the
 **first comment**, not the post body, LinkedIn suppresses external links in posts.
 
-> **I built a tiny MCP harness that measures itself, and cut my context index by 96.6%.**
+> **I built a tiny MCP harness that measures itself, and it cut per-task context by 95%.**
 >
 > Most AI agent tooling either dumps your entire prompt pack into context or
 > ships a thin tool server with no proof of anything. I wanted the opposite:
@@ -52,9 +52,9 @@ problem → benchmark numbers → install). Put the repo/site link in the
 > That's **skeinlet**, open source, MIT, Node stdlib only.
 >
 > Measured on its own catalog (run the benchmark yourself):
-> • 96.6% smaller context index vs. loading all pack bodies
-> • 96.2% routing accuracy (25/26 labeled queries)
-> • ~59% fewer tokens per task vs. loading recommended packs in full
+> • 1,709 tokens per task instead of 34,763 for the whole catalog (95% less)
+> • 37% less than a plan that loads every pack it suggests
+> • 26/26 routing accuracy on the development sets, and 75% on the first untuned probe
 >
 > 133 original clean-room packs (37 agents · 59 skills · 20 commands · 10
 > workflows · 7 rules + guardrails), 27 typed MCP tools, a single-file desktop
@@ -83,7 +83,7 @@ into context every time? 😅
 
 I built skeinlet, a small, free, open-source MCP server that:
 ✅ Routes your request to the right skill/workflow first
-✅ Compresses context to a token budget (96.6% smaller index, measured!)
+✅ Loads only the packs a task needs (95% less context per task, measured)
 ✅ Has a guardrail check (allow / confirm / deny) before risky actions
 ✅ Benchmarks itself so the numbers are proof, not marketing
 
@@ -106,9 +106,9 @@ It routes requests, compresses context to a token budget, enforces guardrails, a
 
 **2/4** Why? Most agent setups either dump every skill into context (expensive) or ship a thin tool server with no proof. skeinlet index-first → load only what you need.
 Benchmark (run it yourself):
-• 96.6% smaller context index
-• 96.2% routing accuracy (25/26)
-• ~59% fewer tokens/task
+• 1,709 tokens per task, not 34,763 (95% less)
+• 37% less than planning with all 8 suggested packs
+• 26/26 on the dev sets, 75% on the first untuned probe
 
 **3/4** Extras: desktop control deck (15 views), safe client registration for Hermes/OpenCode/Cursor/Claude Code/Copilot/Codex, merges config, never overwrites your keys. Self-improvement: propose a skill from traces, you gate it.
 
@@ -124,16 +124,16 @@ Honest feedback + contributors very welcome 🙏
 ## YouTube (description + pinned comment)
 
 ### Title options (pick one)
-- skeinlet in 3 minutes: the MCP harness that measures itself (96.6% smaller context)
+- skeinlet in 3 minutes: the MCP harness that measures itself (95% less context per task)
 - I stopped dumping my whole prompt library into context, here's the harness I built
 
 ### Description
 
 skeinlet is a local, zero-dependency MCP (Model Context Protocol) server for LLM coding agents. Instead of loading everything, it:
 • routes your request to a mode/workflow + the exact packs to load
-• compresses context to a token budget (measured 96.6% smaller index)
+• loads only the packs a task needs (1,709 tokens instead of 34,763)
 • enforces guardrails (allow/confirm/deny)
-• benchmarks itself, 96.2% routing accuracy, ~59% fewer tokens per task
+• benchmarks itself: 95% less context per task, 37% less than a plan that loads everything
 
 Works with Hermes, OpenCode, Cursor, Claude Code, Continue, Copilot, Windsurf and Codex. MIT licensed, Node stdlib only, no npm dependencies.
 
@@ -216,7 +216,7 @@ Let me show you. I start the server. [type: skeinlet start] The dashboard comes 
 
 **2:30 The benchmark** [screen: benchmarks/run.mjs output]
 
-And it measures itself, so you do not have to take my word for it. Run node benchmarks/run.mjs and you get the numbers on your own machine. On this catalog the context index is 96.6 percent smaller than loading every pack. Routing hits the right mode 25 times out of 26. And each task uses about 59 percent fewer tokens than loading the recommended packs in full. These are measured every run, not hardcoded.
+And it measures itself, so you do not have to take my word for it. Run node benchmarks/run.mjs and you get the numbers on your own machine. A task costs about seventeen hundred tokens here, against thirty four thousand for the whole catalog. That is ninety five percent less. And it is thirty seven percent less than a plan that loads every pack it suggests. Routing matched the expected mode on both development sets, and seventy five percent on the first probe I had not tuned against, which is the honest expectation. These are measured every run, not hardcoded.
 
 **3:15 When it is not a fit** [screen: back to the page]
 

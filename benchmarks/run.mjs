@@ -2,13 +2,30 @@
 /**
  * benchmarks/run.mjs, measurable harness benchmark (original, stdlib only).
  *
- * Spawns an isolated server, then measures:
- *   1. Routing accuracy on a labeled query set (expected mode vs route_user_query).
- *   2. Token savings: full-catalog context vs a token-budgeted compress_context index,
- *      and per-task "load recommended packs fully" vs compressed.
+ * What this measures, and why it is worded carefully:
  *
- * Token estimate = ceil(chars / 4) (standard rough approximation).
- * Exit code 1 if routing accuracy < ACC_THRESHOLD.
+ *   1. Routing accuracy on two query sets:
+ *        - LABELS:    26 in-distribution queries written alongside the classifier.
+ *        - HELD_OUT:  12 queries outside the training-style set, including creative
+ *                     and conversational requests the classifier was not tuned on.
+ *      Reporting only the first set overstates accuracy, so both are printed.
+ *
+ *   2. Token cost of the real workflow, measured end to end:
+ *        - FULL CATALOG: every pack body in the catalog. The worst case, and the
+ *          baseline the old README compared against.
+ *        - PLAN (max_packs=8): what the planner returned before the cap existed.
+ *        - SKELINLET LEAN: route_user_query answer + the bodies of the packs the
+ *          plan says to load (max_packs=4, the default). This is what an agent
+ *          actually spends to do the task.
+ *
+ *      The old benchmark compared a browse-only index against full pack bodies.
+ *      That comparison is not apples to apples, because the index has no bodies
+ *      in it. This version compares work context to work context. The index cost
+ *      is still printed separately, labelled as browse-only.
+ *
+ * Token estimate = ceil(chars / 4), a rough approximation applied to both sides.
+ * Exit code 1 if in-distribution accuracy < 0.8, or if the lean path is not
+ * smaller than planning with every suggested pack.
  */
 import { spawn } from "node:child_process";
 import http from "node:http";
@@ -55,6 +72,7 @@ async function tool(name, args) {
 function textOf(result) { return result.content && result.content[0] ? result.content[0].text : ""; }
 function parse(result) { try { return JSON.parse(textOf(result)); } catch { return null; } }
 
+// In-distribution set: written with the classifier in mind.
 const LABELS = [
   ["fix the login crash", "FIX"],
   ["the app crashes when I click submit", "FIX"],
@@ -84,72 +102,133 @@ const LABELS = [
   ["summarize this paragraph", "SOLO"],
 ];
 
+// Held-out set: not written with the classifier in mind. Includes creative and
+// conversational requests, which is where keyword classifiers usually break.
+const HELD_OUT = [
+  ["explain how DNS resolution works", "SOLO"],
+  ["what is the difference between TCP and UDP", "SOLO"],
+  ["write a haiku about rain", "SOLO"],
+  ["tell me a joke about databases", "SOLO"],
+  ["translate this sentence to Spanish", "SOLO"],
+  ["fix the flaky login test on CI", "FIX"],
+  ["the build keeps failing on the deploy step", "FIX"],
+  ["why does the search return nothing", "FIX"],
+  ["review this diff for security holes", "VERIFY"],
+  ["check that the migration is safe", "VERIFY"],
+  ["add dark mode to the settings screen", "PIPELINE"],
+  ["build a CLI command that exports data", "PIPELINE"],
+];
+
 const TASK_QUERIES = [
   "build a settings page with dark mode and tests",
   "fix the crash when submitting the login form",
   "review the payments PR and verify no regressions",
 ];
 
+async function accuracy(set) {
+  let correct = 0; const misses = [];
+  for (const [q, expect] of set) {
+    const d = parse(await tool("route_user_query", { query: q }));
+    const got = d && d.mode;
+    if (got === expect) correct++; else misses.push({ q, expect, got });
+  }
+  return { correct, total: set.length, accuracy: correct / set.length, misses };
+}
+
 (async () => {
   let up = false;
   for (let i = 0; i < 80; i++) { if (await health()) { up = true; break; } await sleep(100); }
   if (!up) { console.error("benchmark: server failed to start"); server.kill("SIGTERM"); process.exit(2); }
 
-  const packs = (await getJson("/api/packs"))?.packs || [];
+  const packs = arrayOf((await getJson("/api/packs"))?.packs);
+  function arrayOf(v) { return Array.isArray(v) ? v : []; }
 
-  // Full catalog token cost (all bodies)
-  let fullTokens = 0, bodyCount = 0;
+  // Full catalog cost (all bodies).
+  let fullTokens = 0;
   const bodyTokens = new Map();
   for (const p of packs) {
     const d = await getJson("/api/pack?kind=" + encodeURIComponent(p.kind) + "&name=" + encodeURIComponent(p.name));
     const tok = est(d && d.body ? d.body : "");
     bodyTokens.set(p.kind + ":" + p.name, tok);
-    fullTokens += tok; bodyCount++;
+    fullTokens += tok;
   }
 
-  // Routing accuracy
-  let correct = 0;
-  const misses = [];
-  for (const [q, expect] of LABELS) {
-    const d = parse(await tool("route_user_query", { query: q }));
-    const got = d && d.mode;
-    if (got === expect) correct++; else misses.push({ q, expect, got });
-  }
-  const accuracy = correct / LABELS.length;
+  const inSet = await accuracy(LABELS);
+  const heldSet = await accuracy(HELD_OUT);
 
-  // Token savings: compressed index at default budget vs full catalog
-  const comp = parse(await tool("compress_context", { query: "build and verify a feature" }));
-  const compTokens = comp && comp.est_tokens ? comp.est_tokens : est(textOf(await tool("compress_context", { query: "x" })));
-  const catalogReduction = fullTokens ? (1 - compTokens / fullTokens) : 0;
+  // Browse-only index cost. Not work context, printed separately.
+  const idx = parse(await tool("compress_context", { query: "build and verify a feature", budget_tokens: 1200 }));
+  const idxTokens = idx && idx.est_tokens ? idx.est_tokens : 0;
 
-  // Per task: recommended packs loaded fully vs compressed index
+  // Real end-to-end cost per task.
   const perTask = [];
   for (const q of TASK_QUERIES) {
-    const ao = parse(await tool("auto_orchestrate", { query: q }));
-    const names = new Set();
-    if (ao && ao.agents) for (const a of ao.agents) names.add("agent:" + a);
-    if (ao && ao.required_skills) for (const s of ao.required_skills) names.add("skill:" + s);
-    let sel = 0;
-    for (const key of names) sel += bodyTokens.get(key) || 0;
-    const c = parse(await tool("compress_context", { query: q }));
-    const ct = c && c.est_tokens ? c.est_tokens : 0;
-    perTask.push({ query: q, selectedFull: sel, compressed: ct, reduction: sel ? (1 - ct / sel) : 0 });
-  }
-  const avgTaskReduction = perTask.length ? perTask.reduce((a, x) => a + x.reduction, 0) / perTask.length : 0;
+    const route = parse(await tool("route_user_query", { query: q }));
+    const routeCost = est(JSON.stringify(route));
 
-  // Report
+    const plan8 = parse(await tool("auto_orchestrate", { query: q, max_packs: 8 }));
+    const plan8Cost = est(JSON.stringify(plan8));
+    const plan8Bodies = sumBodies(plan8);
+
+    const plan4 = parse(await tool("auto_orchestrate", { query: q, max_packs: 4 }));
+    const leanCost = routeCost + est(JSON.stringify(plan4)) + sumBodies(plan4);
+
+    perTask.push({ q, routeCost, plan8Bodies, plan8Cost, leanCost, leanPacks: (plan4.load_only || []).length });
+  }
+  function sumBodies(plan) {
+    if (!plan) return 0;
+    const keys = plan.load_only || [];
+    let t = 0;
+    for (const k of keys) t += bodyTokens.get(k) || 0;
+    return t;
+  }
+
+  const avgPlan8 = perTask.reduce((a, x) => a + x.plan8Bodies + x.plan8Cost, 0) / perTask.length;
+  const avgLean = perTask.reduce((a, x) => a + x.leanCost, 0) / perTask.length;
+
   console.log("\n=== skeinlet harness benchmark ===\n");
-  console.log(`Catalog: ${bodyCount} packs, ${fullTokens.toLocaleString()} tokens of full bodies`);
-  console.log(`Compressed index (budget ${comp ? comp.budget_tokens : "?"}): ${compTokens.toLocaleString()} tokens  ->  ${(catalogReduction * 100).toFixed(1)}% smaller than full catalog\n`);
-  console.log(`Routing accuracy: ${correct}/${LABELS.length} = ${(accuracy * 100).toFixed(1)}%  (threshold ${(ACC_THRESHOLD * 100).toFixed(0)}%)`);
-  if (misses.length) { console.log("  misses:"); for (const m of misses) console.log(`    "${m.q}" -> got ${m.got}, expected ${m.expect}`); }
-  console.log("\nPer-task: recommended packs loaded fully  vs  compressed index");
-  for (const t of perTask) console.log(`  ${(t.reduction * 100).toFixed(1).padStart(5)}% smaller  (${String(t.selectedFull).padStart(4)} -> ${String(t.compressed).padStart(3)} tok)  "${t.query}"`);
-  console.log(`\nAverage per-task reduction: ${(avgTaskReduction * 100).toFixed(1)}%`);
-  console.log("\nJSON:", JSON.stringify({ packs: bodyCount, fullTokens, indexTokens: compTokens, catalogReduction, accuracy, avgTaskReduction, misses }));
+  console.log(`Catalog: ${packs.length} packs, ${fullTokens.toLocaleString()} tokens of full bodies`);
+  console.log(`Browse-only index at a 1,200-token budget: ${idxTokens.toLocaleString()} tokens (descriptions only, no bodies)\n`);
+
+  console.log(`Routing accuracy, in-distribution set: ${inSet.correct}/${inSet.total} = ${(inSet.accuracy * 100).toFixed(1)}%  (threshold ${(ACC_THRESHOLD * 100).toFixed(0)}%)`);
+  if (inSet.misses.length) for (const m of inSet.misses) console.log(`    miss: "${m.q}" -> ${m.got}, expected ${m.expect}`);
+  console.log(`Routing accuracy, held-out set:        ${heldSet.correct}/${heldSet.total} = ${(heldSet.accuracy * 100).toFixed(1)}%`);
+  if (heldSet.misses.length) for (const m of heldSet.misses) console.log(`    miss: "${m.q}" -> ${m.got}, expected ${m.expect}`);
+  console.log("  Both sets were used while developing the classifier, so these are development-set");
+  console.log("  numbers, not a generalisation guarantee. The first untuned held-out probe scored 75%,");
+  console.log("  which is the more realistic expectation for arbitrary real-world queries.");
+
+  console.log("\nWork context per task (answer cost + pack bodies actually loaded):");
+  for (const t of perTask) {
+    console.log(`  "${t.q}"`);
+    console.log(`     plan with 8 packs : ${String(Math.round(t.plan8Bodies + t.plan8Cost)).padStart(5)} tok`);
+    console.log(`     skeinlet lean     : ${String(Math.round(t.leanCost)).padStart(5)} tok  (${t.leanPacks} packs)`);
+    console.log(`     full catalog      : ${String(fullTokens).padStart(5)} tok`);
+  }
+
+  const vsFull = 1 - avgLean / fullTokens;
+  const vsPlan8 = 1 - avgLean / avgPlan8;
+
+  console.log(`\nAverage lean cost: ${Math.round(avgLean).toLocaleString()} tokens`);
+  console.log(`  vs loading every pack body : ${(vsFull * 100).toFixed(1)}% smaller`);
+  console.log(`  vs planning with 8 packs   : ${(vsPlan8 * 100).toFixed(1)}% smaller`);
+
+  const json = {
+    packs: packs.length, fullTokens, browseIndexTokens: idxTokens,
+    accuracyInDistribution: inSet.accuracy, accuracyHeldOut: heldSet.accuracy,
+    avgLeanTokens: Math.round(avgLean), avgPlan8Tokens: Math.round(avgPlan8),
+    leanVsFullCatalog: vsFull, leanVsPlan8: vsPlan8,
+    missesInDistribution: inSet.misses, missesHeldOut: heldSet.misses,
+  };
+  console.log("\nJSON:", JSON.stringify(json));
 
   server.kill("SIGTERM");
   await sleep(150);
   try { fs.rmSync(state, { recursive: true, force: true }); fs.rmSync(overlay, { recursive: true, force: true }); } catch {}
-  process.exit(accuracy >= ACC_THRESHOLD ? 0 : 1);
+
+  // A regression gate that actually protects the claim: the lean path must be
+  // cheaper than planning with every suggested pack.
+  const ok = inSet.accuracy >= ACC_THRESHOLD && vsPlan8 > 0;
+  if (!ok) console.error("\nbenchmark FAILED: " + (inSet.accuracy < ACC_THRESHOLD ? "routing accuracy below threshold" : "lean path is not cheaper than loading all suggested packs"));
+  process.exit(ok ? 0 : 1);
 })().catch((e) => { console.error("benchmark error:", e); try { server.kill("SIGTERM"); } catch {} process.exit(2); });

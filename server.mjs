@@ -133,13 +133,26 @@ function classify(q) {
   const t = (q || "").toLowerCase();
   const set = new Set(t.split(/[^a-z0-9]+/).filter(Boolean));
   const cnt = (arr) => { let n = 0; for (const w of arr) if (set.has(w)) n++; return n; };
+  const hasPhrase = (arr) => arr.some((p) => t.includes(p));
+
   const strongFix = cnt(["fix","fixed","fixes","bug","bugs","crash","crashes","crashed","broken","panic","exception","exceptions","reproduce","repro","debug","stacktrace","fail","fails","failing","failed","regression","regressions","hang","hangs","freeze","freezes"]);
-  const strongBuild = cnt(["build","implement","create","add","develop","refactor","migrate","migration","ship","scaffold","generate","design","write","port","rewrite","integrate","upgrade","setup","wire"]);
-  const improve = cnt(["improve","improves","improving","evolve","harness","self-improve","optimize","optimise","tune","routing","telemetry","retro"]);
+  // "write" builds a doc but does not build a haiku, so it is tracked separately.
+  const buildImperative = cnt(["build","implement","create","add","develop","refactor","migrate","ship","scaffold","generate","design","port","rewrite","integrate","upgrade","setup","wire"]);
+  const buildVerb = buildImperative + cnt(["write"]);
+  const improve = cnt(["improve","improves","improving","evolve","harness","self-improve","optimize","optimise","tune","routing","telemetry","retro","better","faster","cleaner","polish","nicer"]);
   const verify = cnt(["review","verify","audit","check","test","tests","testing","validate","validation","lint","qa","coverage"]);
-  if (strongFix > 0 && strongFix >= strongBuild) return { mode: "FIX", workflow: "fix-defect", skills: ["tdd-loop", "evidence-claims", "minimal-diff"] };
-  if (improve > 0 && improve >= strongBuild) return { mode: "PIPELINE", workflow: "improve-harness", skills: ["self-improve-protocol", "user-overlay"] };
-  if (strongBuild > 0) return { mode: "PIPELINE", workflow: "spec-to-code", skills: ["spec-to-tasks", "tdd-loop", "minimal-diff", "verify-before-done"] };
+  // Short creative artefacts are answered in one shot, not routed into a build pipeline.
+  const creative = cnt(["haiku","poem","poems","story","joke","jokes","song","lyrics","limerick","rhyme","caption","tweet","slogan","tagline","pun","riddle"]);
+  // A question about broken behaviour is a defect report even when it opens with "why".
+  const debugPhrase = hasPhrase(["why does","why is","why isn't","why did","not working","doesn't work","does not work","returns nothing","return nothing","no results","stopped working"]);
+
+  if (creative > 0 && strongFix === 0 && buildImperative === 0) return { mode: "SOLO", workflow: "accuracy-gate", skills: ["route-and-plan", "token-budget", "evidence-claims"] };
+  if (strongFix > 0 && strongFix >= buildVerb) return { mode: "FIX", workflow: "fix-defect", skills: ["tdd-loop", "evidence-claims", "minimal-diff"] };
+  if (debugPhrase && buildVerb === 0) return { mode: "FIX", workflow: "fix-defect", skills: ["tdd-loop", "evidence-claims", "minimal-diff"] };
+  if (improve > 0 && improve >= buildVerb) return { mode: "PIPELINE", workflow: "improve-harness", skills: ["self-improve-protocol", "user-overlay"] };
+  // "check that the migration is safe" is a verification, even though "migration" sounds like work.
+  if (verify > 0 && buildImperative === 0) return { mode: "VERIFY", workflow: "verify-loop", skills: ["evidence-claims", "verify-before-done", "destructive-guard"] };
+  if (buildVerb > 0) return { mode: "PIPELINE", workflow: "spec-to-code", skills: ["spec-to-tasks", "tdd-loop", "minimal-diff", "verify-before-done"] };
   if (verify > 0) return { mode: "VERIFY", workflow: "verify-loop", skills: ["evidence-claims", "verify-before-done", "destructive-guard"] };
   if (t.length > 220) return { mode: "PIPELINE", workflow: "spec-to-code", skills: ["spec-to-tasks", "tdd-loop", "minimal-diff", "verify-before-done"] };
   return { mode: "SOLO", workflow: "accuracy-gate", skills: ["route-and-plan", "token-budget", "evidence-claims"] };
@@ -429,7 +442,7 @@ function logAccess(req, res, rid, startedAt) {
 
 const TOOL_SCHEMAS = {
   route_user_query: { type: "object", properties: { query: { type: "string", description: "Full user text, verbatim" } }, required: ["query"] },
-  auto_orchestrate: { type: "object", properties: { query: { type: "string" } }, required: ["query"] },
+  auto_orchestrate: { type: "object", properties: { query: { type: "string" }, max_packs: { type: "number", minimum: 1, maximum: 12, default: 4, description: "Cap on the number of packs to load (the only ones you need)." } }, required: ["query"] },
   auto_orchestrate_execute: { type: "object", properties: { query: { type: "string" }, max_chars: { type: "number" }, skills: { type: "array", items: { type: "string" } }, workflow: { type: "string" } }, required: ["query"] },
   search_catalog: { type: "object", properties: { query: { type: "string" }, q: { type: "string", description: "alias of query" }, limit: { type: "number" } }, required: ["query"] },
   get_pack: { type: "object", properties: { kind: { type: "string", enum: ["agent","skill","command","workflow","rule","guardrail","script"] }, name: { type: "string" } }, required: ["kind","name"] },
@@ -513,13 +526,23 @@ function callTool(name, args = {}) {
     }
     case "auto_orchestrate": {
       const c = classify(query);
-      const hits = search(query, 8);
+      // Cap the plan at max_packs (default 4). The earlier version returned up to
+      // 11 packs, which made the "load only what you need" story untrue: loading
+      // all of them cost more than simply reading the relevant skills.
+      const maxPacks = Math.min(Math.max(Number(args.max_packs) || 4, 1), 12);
+      const hits = search(query, 12);
+      const skills = [...new Set(c.skills)].filter((s) => getBody("skill", s)?.body).slice(0, maxPacks);
+      const room = Math.max(0, maxPacks - skills.length);
+      const agents = ["orchestrator", ...hits.filter((h) => h.kind === "agent").map((h) => h.name)]
+        .slice(0, Math.max(1, room));
       return toolResult({
         ...c,
         verbatim: query,
-        agents: ["orchestrator", ...hits.filter((h) => h.kind === "agent").map((h) => h.name)].slice(0, 6),
-        required_skills: [...new Set(["route-and-plan", "token-budget", ...c.skills])],
+        max_packs: maxPacks,
+        agents,
+        required_skills: skills,
         suggested: hits.map((h) => h.kind + ":" + h.name),
+        load_only: [...agents.map((a) => "agent:" + a), ...skills.map((s) => "skill:" + s)],
       });
     }
     case "auto_orchestrate_execute": {

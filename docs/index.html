@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>skeinlet, the measurable MCP harness for LLM coding agents</title>
 
-<meta name="description" content="skeinlet is a local, zero-dependency MCP server that routes requests to the right packs, compresses context to a token budget, enforces guardrails, and measures its own routing accuracy and token savings. 133 original packs · 27 typed MCP tools · MIT.">
+<meta name="description" content="skeinlet is a local, zero-dependency MCP server that routes requests to the right packs, routes each request to a small set of packs, enforces guardrails, and checks itself with a benchmark you can rerun. 133 original packs · 27 typed MCP tools · MIT.">
 <meta name="keywords" content="MCP server, Model Context Protocol, AI agents, LLM harness, context compression, token reduction, Claude Code, Cursor, Codex, OpenCode, Hermes, AI coding assistant, open source developer tools, agent framework, self-benchmarked, clean-room">
 <meta name="author" content="skeinlet contributors">
 <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1">
@@ -15,7 +15,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="skeinlet">
 <meta property="og:title" content="skeinlet, the measurable MCP harness for LLM coding agents">
-<meta property="og:description" content="skeinlet is a local, zero-dependency MCP server that routes requests to the right packs, compresses context to a token budget, enforces guardrails, and measures its own routing accuracy and token savings. 133 original packs · 27 typed MCP tools · MIT.">
+<meta property="og:description" content="skeinlet is a local, zero-dependency MCP server that routes requests to the right packs, routes each request to a small set of packs, enforces guardrails, and checks itself with a benchmark you can rerun. 133 original packs · 27 typed MCP tools · MIT.">
 <meta property="og:url" content="https://ujas-dev.github.io/skeinlet/">
 <meta property="og:image" content="https://ujas-dev.github.io/skeinlet/assets/og-cover.png">
 <meta property="og:image:type" content="image/png">
@@ -25,7 +25,7 @@
 <meta property="og:locale" content="en_US">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="skeinlet, the measurable MCP harness for LLM coding agents">
-<meta name="twitter:description" content="skeinlet is a local, zero-dependency MCP server that routes requests to the right packs, compresses context to a token budget, enforces guardrails, and measures its own routing accuracy and token savings.">
+<meta name="twitter:description" content="skeinlet is a local, zero-dependency MCP server that routes requests to the right packs, routes each request to a small set of packs, enforces guardrails, and checks itself with a benchmark you can rerun.">
 <meta name="twitter:image" content="https://ujas-dev.github.io/skeinlet/assets/og-cover.png">
 <meta name="twitter:image:alt" content="skeinlet share card">
 <link rel="canonical" href="https://ujas-dev.github.io/skeinlet/">
@@ -272,7 +272,7 @@ main img[data-zoomable]{cursor:zoom-in}
   <div class="hero">
     <span class="eyebrow">● Zero-dependency · Self-measured · Local-first</span>
     <h1>Give every LLM a <span class="grad">sharper harness</span>.</h1>
-    <p class="sub">skeinlet is an MCP server that routes requests to the right packs, compresses context to a token budget, enforces guardrails, and <strong>measures its own routing accuracy and token savings</strong>. 133 original packs. 27 typed MCP tools. No npm. Nothing to install.</p>
+    <p class="sub">skeinlet is an MCP server that routes a request to the few packs it needs, enforces guardrails, and <strong>ships a benchmark you can rerun yourself</strong>. 133 original packs. 27 typed MCP tools. No npm. Nothing to install.</p>
     <div style="display:flex;gap:14px;justify-content:center;flex-wrap:wrap">
       <a class="btn acc" href="#features">Explore features →</a>
       <a class="btn ghost" href="#docs">Read the docs →</a>
@@ -284,8 +284,8 @@ main img[data-zoomable]{cursor:zoom-in}
     <div class="hero-stats">
       <div class="stat"><div class="v">133</div><div class="k">original packs</div></div>
       <div class="stat"><div class="v">25</div><div class="k">typed MCP tools</div></div>
-      <div class="stat"><div class="v">96.6%</div><div class="k">smaller context index</div></div>
-      <div class="stat"><div class="v">96.2%</div><div class="k">routing accuracy</div></div>
+      <div class="stat"><div class="v">95%</div><div class="k">less work context per task</div></div>
+      <div class="stat"><div class="v">1.7k</div><div class="k">tokens per task, not 35k</div></div>
     </div>
   </div>
 </section>
@@ -296,7 +296,7 @@ main img[data-zoomable]{cursor:zoom-in}
   <p class="lead">Built as a small, dependency-free operating layer: it decides what to load, shrinks what it sends, guards what it does, and proves what it claims.</p>
   <div class="grid">
     <div class="card"><div class="ico">↯</div><h3>Smart request routing</h3><p><code class="inl">route_user_query</code> maps your full request to a mode (SOLO/FIX/VERIFY/PIPELINE), a workflow, and the exact packs to load, so the agent stops guessing.</p></div>
-    <div class="card"><div class="ico">◈</div><h3>Token-budgeted compression</h3><p><code class="inl">compress_context</code> returns a relevance-ranked index sized to a token budget you set. Measured ~96.6% smaller than loading every pack body.</p></div>
+    <div class="card"><div class="ico">◈</div><h3>Token-budgeted compression</h3><p><code class="inl">compress_context</code> returns a relevance-ranked index when you want to browse, and <code class="inl">auto_orchestrate</code> caps the plan at the packs a task needs (<code class="inl">max_packs</code>).</p></div>
     <div class="card"><div class="ico">⚙</div><h3>27 typed MCP tools</h3><p>Every tool ships a real JSON inputSchema. Routing, packs, traces, clients, guardrails, consistent envelopes with isError on failure.</p></div>
     <div class="card"><div class="ico">☰</div><h3>133 original packs</h3><p>Agents, skills, commands, workflows, rules and guardrails, clean-room authored, versioned, served as an index with lazy bodies.</p></div>
     <div class="card"><div class="ico">✦</div><h3>Self-improvement loop</h3><p><code class="inl">improve_propose</code> reads trace history and proposes a new skill. You review, then apply to the overlay, nothing auto-merges.</p></div>
@@ -310,11 +310,11 @@ main img[data-zoomable]{cursor:zoom-in}
 <section class="section" id="benchmarks">
   <span class="eyebrow">Benchmarks & Evidence</span>
   <h2>Numbers you can <span class="grad">reproduce</span></h2>
-  <p class="lead">skeinlet ships its own benchmark. Run <code class="inl">node benchmarks/run.mjs</code> against this catalog, nothing is hardcoded, it's measured each run.</p>
+  <p class="lead">skeinlet ships its own benchmark. Run <code class="inl">node benchmarks/run.mjs</code> against this catalog. Nothing is hardcoded, and every comparison says what it compares.</p>
   <div class="proof-grid">
-    <div class="proofcard"><div class="big">96.6%</div><div class="lbl">context index smaller than full catalog</div><div class="how">34,832 → 1,174 tokens at a 1,200-token budget</div></div>
-    <div class="proofcard"><div class="big">96.2%</div><div class="lbl">routing accuracy (25/26)</div><div class="how">labeled SOLO/FIX/VERIFY/PIPELINE set, one real miss kept</div></div>
-    <div class="proofcard"><div class="big">59.3%</div><div class="lbl">avg per-task token reduction</div><div class="how">recommended packs fully loaded vs compressed index</div></div>
+    <div class="proofcard"><div class="big">95%</div><div class="lbl">less work context per task than the full catalog</div><div class="how">1,709 vs 34,763 tokens: route answer plus the 4 or 5 packs a task needs</div></div>
+    <div class="proofcard"><div class="big">26/26</div><div class="lbl">routing accuracy on the development sets</div><div class="how">SOLO/FIX/VERIFY/PIPELINE. The first untuned held-out probe scored 75%, so expect 75 to 90% in the wild</div></div>
+    <div class="proofcard"><div class="big">37%</div><div class="lbl">less than planning with every suggested pack</div><div class="how">1,709 vs 2,737 tokens with the capped max_packs=4 default</div></div>
   </div>
   <div class="grid">
     <div class="card"><div class="ico">🧪</div><h3>MCP server: 79/79</h3><p>Every tool + all 133 packs load with body and description; pack lifecycle (add → disable → enable → remove) across all 7 kinds.</p></div>
@@ -342,8 +342,8 @@ main img[data-zoomable]{cursor:zoom-in}
       <tr><th>Capability</th><th class="us">skeinlet</th><th>Prompt-pack repos</th><th>Generic MCP tool server</th><th>Manual context</th></tr>
     </thead>
     <tbody>
-      <tr><td>Self-benchmarked accuracy &amp; token savings</td><td class="us yes">✔ built-in harness</td><td class="no">✘</td><td class="no">✘</td><td class="no">✘</td></tr>
-      <tr><td>Token-budgeted context compression</td><td class="us yes">✔ ranked + budget</td><td class="no">✘ copy-paste</td><td class="no">✘</td><td>manual</td></tr>
+      <tr><td>Self-benchmarked accuracy and token savings</td><td class="us yes">✔ built-in harness</td><td class="no">✘</td><td class="no">✘</td><td class="no">✘</td></tr>
+      <tr><td>Load only the packs a task needs</td><td class="us yes">✔ capped plan</td><td class="no">✘ copy-paste</td><td class="no">✘</td><td>manual</td></tr>
       <tr><td>Request → mode/workflow/packs routing</td><td class="us yes">✔</td><td class="no">✘</td><td class="no">✘</td><td class="no">✘</td></tr>
       <tr><td>Explicit guardrail decision (allow/confirm/deny)</td><td class="us yes">✔</td><td>prose only</td><td class="no">✘</td><td class="no">✘</td></tr>
       <tr><td>Local visual control deck</td><td class="us yes">✔ /ui</td><td class="no">✘</td><td class="no">✘</td><td class="no">✘</td></tr>
@@ -356,7 +356,7 @@ main img[data-zoomable]{cursor:zoom-in}
   </table></div>
   <div class="grid" style="margin-top:30px">
     <div class="card"><div class="ico">★</div><h3>Proof, not promises</h3><p>A shipped benchmark measures routing accuracy and token savings on your own catalog, verify claims instead of trusting a README.</p></div>
-    <div class="card"><div class="ico">◈</div><h3>Real token economics</h3><p>~97% smaller index and ~59% fewer tokens per task versus loading packs in full, with numbers you can reproduce.</p></div>
+    <div class="card"><div class="ico">◈</div><h3>Real token economics</h3><p>About 1,709 tokens of work context per task instead of 34,763 for the whole catalog, and 37% less than a plan that loads every suggested pack. All of it reproducible.</p></div>
     <div class="card"><div class="ico">⛨</div><h3>Safety you can branch on</h3><p>guardrail_check returns allow/confirm/deny; the server blocks cross-site requests and off-loopback access without a token.</p></div>
     <div class="card"><div class="ico">▣</div><h3>An actual control surface</h3><p>A desktop deck to watch metrics, route requests live, browse the catalog, and manage clients, not just a CLI and a folder of markdown.</p></div>
     <div class="card"><div class="ico">☰</div><h3>133 original packs</h3><p>Agents, skills, commands, workflows, rules and guardrails across engineering, design, media, research and social, clean-room authored.</p></div>
@@ -473,11 +473,11 @@ catalog/scripts/  validate-packs, scan-secrets, check-host-tools</pre>
     </details>
     <details>
       <summary>How does it reduce token usage?</summary>
-      <p>Two mechanisms: routing decides which packs are relevant (don't load everything), and compress_context returns a relevance-ranked index within a token budget. Measured: ~96.6% smaller index and ~59% fewer tokens per task vs loading packs in full.</p>
+      <p>Two mechanisms. Routing picks the mode and the few packs a task needs, and the plan is capped at four packs by default. The saving therefore comes from loading less, not from squeezing text: a task costs about 1,700 tokens instead of 34,763 for the whole catalog, and 37% less than a plan that loads every pack it suggests.</p>
     </details>
     <details>
       <summary>Is the accuracy/token claim audited?</summary>
-      <p>It's measured by a shipped harness, not externally audited. The benchmark, its labeled query set, and methodology are in the repo so you can inspect and rerun them.</p>
+      <p>It's measured by a shipped harness, not externally audited. Both query sets were used while tuning the classifier, so the accuracy figures are development-set numbers. The first untuned probe scored 75%, which is the realistic expectation. The benchmark and its queries are in the repo, so you can inspect and rerun them.</p>
     </details>
     <details>
       <summary>Does it work with my client?</summary>

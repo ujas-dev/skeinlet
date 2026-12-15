@@ -19,21 +19,39 @@ Site: https://ujas-dev.github.io/skeinlet/ · Repo: https://github.com/ujas-dev/
 
 `node benchmarks/run.mjs` on this catalog reports:
 
-| Metric | Result |
-|--------|--------|
-| Context index vs. full catalog of pack bodies | **≈97% smaller** (34,832 → 1,174 tokens) |
-| Routing accuracy on a labeled query set | **≈96%** (25/26; SOLO/FIX/VERIFY/PIPELINE) |
-| Per-task tokens vs. loading recommended packs in full | **≈59% smaller** on average |
+| Metric | Result | What it actually compares |
+|--------|--------|---------------------------|
+| Work context per task | **95% smaller** (1,709 vs 34,763 tokens) | route answer plus the 4 or 5 packs a task needs, against every pack body in the catalog |
+| Against plan-with-everything | **37% smaller** (1,709 vs 2,737 tokens) | the capped default (`max_packs=4`) against a plan that loads all 8 packs it suggests |
+| Browsing the catalog | **97% smaller** (1,193 vs 34,763 tokens) | the index, names and descriptions only, against every body |
+| Routing accuracy | **26/26 and 12/12 on the development sets** | keyword classifier across SOLO, FIX, VERIFY and PIPELINE |
 
 These numbers are produced by the harness each run; they are not hardcoded.
 
+**Read the numbers carefully.** The saving comes from loading only the packs a task needs, not from
+compressing prose. The browse index contains no pack bodies, so it is a map rather than work context,
+which is why it is listed on its own row instead of being compared to full bodies. Accuracy is
+development-set accuracy: both query sets were used while tuning the classifier. The first untuned
+held-out probe scored 75%, so expect roughly 75 to 90 percent on arbitrary phrasing, and check the
+mode before trusting it on an unusual request.
+
 ## What it does
 
-- **Route** a request to a mode + workflow + packs (`route_user_query`, `auto_orchestrate`).
-- **Compress** context to a token budget, ranked by relevance (`compress_context`).
+- **Route** a request to a mode, a workflow and a small set of packs (`route_user_query`, `auto_orchestrate`).
+- **Load only what the task needs**, capped by `max_packs`, then read a body with `get_pack` (`compress_context` gives a relevance-ranked index when you want to browse first).
 - **Serve 133 original packs**: 37 agents, 59 skills, 20 commands, 10 workflows, 7 rules, guardrails.
 - **Improve the harness** from its own traces (`improve_propose`, the Evolve view).
-- **Control deck** at `/ui`: overview, metrics, playground, evolve, catalog, traces, doctor, … (15 views)
+- **Control deck** at `/ui`: overview, metrics, playground, evolve, catalog, traces, doctor, and more (15 views).
+
+## Limits
+
+- **Routing is keyword-based.** It is not an embedding model or a learned router. It handles the common
+  shapes well (fix, verify, build, improve) and misses on unusual phrasing, including some creative and
+  conversational requests. Treat the mode as a suggestion, not a verdict.
+- **Single user and local.** Loopback by default, no multi tenant support and no hosted mode.
+- **The catalog is opinionated.** 133 packs written by the maintainers. They are procedures and role
+  briefs, not guaranteed-correct advice for your codebase.
+- **Token figures are estimates** at `ceil(chars / 4)`, not a specific tokenizer's count.
 
 ## Quickstart
 
