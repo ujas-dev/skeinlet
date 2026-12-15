@@ -112,19 +112,38 @@ function loadKind(kind) {
   return [...rows.values()];
 }
 
+/* The catalog used to be re-read from disk on every call. On a network or WSL
+   mount each stat and read costs milliseconds, so 138 files took over a second
+   and concurrent requests queued behind it. It is now cached for a short window
+   and invalidated immediately whenever a pack changes through the API. A change
+   made directly on disk is picked up within CAT_TTL_MS. */
+const CAT_TTL_MS = Number(process.env.SKEINLET_CATALOG_TTL_MS) >= 0 ? Number(process.env.SKEINLET_CATALOG_TTL_MS) : 5000;
+let CAT_CACHE = null;
+let CAT_AT = 0;
+function invalidateCatalog() { CAT_CACHE = null; CAT_AT = 0; }
 function catalog() {
-  return {
+  const now = Date.now();
+  if (CAT_CACHE && now - CAT_AT < CAT_TTL_MS) return CAT_CACHE;
+  CAT_CACHE = {
     agents: loadKind("agent"),
     skills: loadKind("skill"),
     commands: loadKind("command"),
     rules: loadKind("rule"),
     workflows: loadKind("workflow"),
   };
+  CAT_AT = now;
+  return CAT_CACHE;
 }
 
+/* getBody used to call loadKind() directly, which reloaded every pack from disk
+   on each call. auto_orchestrate calls it once per candidate skill, so a single
+   plan cost about a second. It now reads from the cached catalog and only does
+   one file read for the body. */
 function getBody(kind, name) {
   const k = kind === "agents" ? "agent" : kind === "skills" ? "skill" : kind === "commands" ? "command" : kind === "workflows" ? "workflow" : kind === "rules" ? "rule" : kind;
-  const row = loadKind(k).find((r) => r.name === name);
+  const bucket = k === "agent" ? "agents" : k === "skill" ? "skills" : k === "command" ? "commands" : k === "workflow" ? "workflows" : k === "rule" ? "rules" : null;
+  if (!bucket) return null;
+  const row = catalog()[bucket].find((r) => r.name === name);
   if (!row) return null;
   return { ...row, body: read(row.path) };
 }
@@ -254,6 +273,32 @@ function scrub(v) {
   }
   return v;
 }
+/* Numeric argument helper. A value that is present but not a number used to be
+   silently replaced by the default, so max_packs:"abc" behaved like max_packs:4
+   and budget_tokens:-100 like 1200. That hides caller mistakes, so a supplied
+   but invalid value now returns a clear error instead. */
+function numArg(args, key, fallback, min, max) {
+  const raw = args[key];
+  if (raw === undefined || raw === null || raw === "") return { value: fallback };
+  const n = Number(raw);
+  if (!Number.isFinite(n)) return { error: `${key} must be a number, got ${JSON.stringify(raw)}` };
+  return { value: Math.min(Math.max(n, min), max), clamped: n !== Math.min(Math.max(n, min), max) };
+}
+
+/* Pack names become directory and file names, so they have to be boring:
+   lowercase letters, digits, dot, dash and underscore, starting with a letter
+   or digit, no path separators, no leading dot. Before this, a name like
+   "..evil" produced a real directory called "..evil", and "../../x" was
+   silently rewritten into a junk folder instead of being rejected. */
+const PACK_NAME = /^[a-z0-9][a-z0-9._-]{0,63}$/i;
+function packName(raw) {
+  const s = String(raw == null ? "" : raw).trim();
+  if (!s) return { error: "name is required" };
+  if (!PACK_NAME.test(s)) return { error: "invalid name: use letters, digits, dot, dash or underscore, start with a letter or digit, 64 characters max" };
+  if (s.includes("..")) return { error: "invalid name: '..' is not allowed" };
+  return { value: s };
+}
+
 function sanitizeArgs(args) {
   if (!args || typeof args !== "object") return args;
   const out = {};
@@ -529,7 +574,9 @@ function callTool(name, args = {}) {
       // Cap the plan at max_packs (default 4). The earlier version returned up to
       // 11 packs, which made the "load only what you need" story untrue: loading
       // all of them cost more than simply reading the relevant skills.
-      const maxPacks = Math.min(Math.max(Number(args.max_packs) || 4, 1), 12);
+      const mp = numArg(args, "max_packs", 4, 1, 12);
+      if (mp.error) return toolResult({ error: mp.error }, true);
+      const maxPacks = mp.value;
       const hits = search(query, 12);
       const skills = [...new Set(c.skills)].filter((s) => getBody("skill", s)?.body).slice(0, maxPacks);
       const room = Math.max(0, maxPacks - skills.length);
@@ -549,7 +596,9 @@ function callTool(name, args = {}) {
     }
     case "auto_orchestrate_execute": {
       const c = classify(query);
-      const maxChars = Math.min(Math.max(Number(args.max_chars) || 24000, 4000), 80000);
+      const mc = numArg(args, "max_chars", 24000, 4000, 80000);
+      if (mc.error) return toolResult({ error: mc.error }, true);
+      const maxChars = mc.value;
       const skillNames = [...new Set([...(args.skills || c.skills), "route-and-plan"])];
       const bodies = [];
       let used = 0;
@@ -572,8 +621,13 @@ function callTool(name, args = {}) {
         ready_to_use_prompt: `Mode ${c.mode}. Query (verbatim):\n${query}\nFollow ${c.workflow}. Use only listed packs.`,
       });
     }
-    case "search_catalog":
-      return toolResult({ results: search(query || args.q, Number(args.limit) || 12) });
+    case "search_catalog": {
+      const q = String(args.query || args.q || "");
+      if (!q.trim()) return toolResult({ error: "missing required argument(s) for search_catalog", required: ["query"], got: Object.keys(args) }, true);
+      const lim = numArg(args, "limit", 12, 1, 100);
+      if (lim.error) return toolResult({ error: lim.error }, true);
+      return toolResult({ results: search(q, lim.value), limit: lim.value });
+    }
     case "list_packs":
       return toolResult({
         counts: { agents: cat.agents.length, skills: cat.skills.length, commands: cat.commands.length, workflows: cat.workflows.length, rules: cat.rules.length },
@@ -592,7 +646,9 @@ function callTool(name, args = {}) {
       return toolResult(b);
     }
     case "compress_context": {
-      const budget = Math.max(200, Math.min(8000, Number(args.budget_tokens) || 1200));
+      const bt = numArg(args, "budget_tokens", 1200, 200, 8000);
+      if (bt.error) return toolResult({ error: bt.error }, true);
+      const budget = bt.value;
       const est = (s) => Math.ceil(String(s).length / 4);
       const entries = [];
       let used = 0;
@@ -643,10 +699,12 @@ function callTool(name, args = {}) {
     }
     case "pack_add": {
       const kind = String(args.kind || "").trim();
-      const n = String(args.name || "").replace(/[^a-z0-9._-]/gi, "");
+      const pn = packName(args.name);
+      if (pn.error) return toolResult({ error: pn.error }, true);
+      const n = pn.value;
       const desc = String(args.description || "");
       const body = String(args.body || "");
-      if (!kind || !n || !body) return toolResult({ error: "kind, name, body required" }, true);
+      if (!kind || !body) return toolResult({ error: "kind, name, body required" }, true);
       const validKinds = ["agent", "skill", "command", "workflow", "rule", "guardrail", "script"];
       if (!validKinds.includes(kind)) return toolResult({ error: "kind must be one of " + validKinds.join(", ") }, true);
       mkdirp(OVERLAY);
@@ -660,13 +718,16 @@ function callTool(name, args = {}) {
       if (!checked) return toolResult({ error: "path" }, true);
       fs.writeFileSync(checked, body);
       if (kind === "script") { try { fs.chmodSync(checked, 0o755); } catch { /* best effort */ } }
+      invalidateCatalog();
       logEvent("pack_add", { kind, name: n, size: body.length, path: checked });
       return toolResult({ written: checked, name: n, kind, size: body.length });
     }
     case "pack_remove": {
       const kind = String(args.kind || "").trim();
-      const n = String(args.name || "").replace(/[^a-z0-9._-]/gi, "");
-      if (!kind || !n) return toolResult({ error: "kind and name required" }, true);
+      const pn = packName(args.name);
+      if (pn.error) return toolResult({ error: pn.error }, true);
+      const n = pn.value;
+      if (!kind) return toolResult({ error: "kind and name required" }, true);
       const validKinds = ["agent", "skill", "command", "workflow", "rule", "guardrail", "script"];
       if (!validKinds.includes(kind)) return toolResult({ error: "kind must be one of " + validKinds.join(", ") }, true);
       let targets = [];
@@ -677,6 +738,7 @@ function callTool(name, args = {}) {
       else { const folder = kind === "agent" ? "agents" : kind === "command" ? "commands" : "rules"; targets.push(path.join(OVERLAY, folder, n + ".md")); }
       let removed = 0;
       for (const t of targets) { if (fs.existsSync(t)) { fs.rmSync(t, { recursive: true, force: true }); removed++; } }
+      invalidateCatalog();
       logEvent("pack_remove", { kind, name: n, removed });
       return toolResult({ removed, kind, name: n });
     }
@@ -693,7 +755,7 @@ function callTool(name, args = {}) {
     case "trace_read": {
       const p = path.join(STATE, "traces.jsonl");
       const ev = readJsonl(p);
-      const limit = Math.min(Math.max(Number(args.limit) || 50, 1), 500);
+      const limit = numArg(args, "limit", 50, 1, 500).value || 50;
       return toolResult({
         path: p, count: ev.length, showing: Math.min(limit, ev.length),
         traces: ev.slice(-limit),
@@ -704,7 +766,7 @@ function callTool(name, args = {}) {
       const ev = readJsonl(p).filter((e) => e && typeof e === "object" && !e.raw);
       const GROUPS = ["tool", "client", "via", "mode", "hour"];
       const groupBy = GROUPS.includes(args.group_by) ? args.group_by : "tool";
-      const limit = Math.min(Math.max(Number(args.limit) || 20, 1), 200);
+      const limit = numArg(args, "limit", 20, 1, 200).value || 20;
       const sum = (field) => ev.reduce((n, e) => n + (Number(e[field]) || 0), 0);
       const pct = (arr, q) => {
         if (!arr.length) return 0;
@@ -783,8 +845,8 @@ function callTool(name, args = {}) {
       const kind = String(args.kind || "");
       const tool = String(args.tool || "");
       const pc = String(args.path_contains || "");
-      const minDur = Number(args.min_dur_ms) || 0;
-      const limit = Math.min(Math.max(Number(args.limit) || 50, 1), 500);
+      const minDur = numArg(args, "min_dur_ms", 0, 0, 600000).value || 0;
+      const limit = numArg(args, "limit", 50, 1, 500).value || 50;
       const rows = all.filter((e) =>
         (!kind || e.kind === kind) &&
         (!tool || e.tool === tool) &&
@@ -826,8 +888,9 @@ function callTool(name, args = {}) {
     }
     case "overlay_add": {
       const kind = String(args.kind || "skill");
-      const n = String(args.name || "").replace(/[^a-z0-9._-]/gi, "");
-      if (!n) return toolResult({ error: "name required" }, true);
+      const pn = packName(args.name);
+      if (pn.error) return toolResult({ error: pn.error }, true);
+      const n = pn.value;
       const body = String(args.body || "");
       if (body.length > 200000) return toolResult({ error: "too large" }, true);
       mkdirp(OVERLAY);
@@ -845,12 +908,14 @@ function callTool(name, args = {}) {
     case "pack_disable": {
       const n = String(args.name || "");
       if (n) disabled.add(n);
+      invalidateCatalog();
       logEvent("pack_disable", { name: n });
       return toolResult({ disabled: [...disabled] });
     }
     case "pack_enable": {
       const n = String(args.name || "");
       disabled.delete(n);
+      invalidateCatalog();
       logEvent("pack_enable", { name: n });
       return toolResult({ disabled: [...disabled] });
     }
@@ -893,12 +958,66 @@ function rpc(body, ctx) {
   if (method === "tools/call") {
     const name = String((body.params && body.params.name) || "");
     const args = (body.params && body.params.arguments) || {};
+    // A tools/call without a tool name is a malformed request (-32602), not an
+    // "unknown tool" result. Reporting it as a tool result made the error look
+    // like a server fault instead of a caller mistake.
+    if (!name) return { jsonrpc: "2.0", id, error: { code: -32602, message: "Invalid params: tools/call requires params.name" } };
+    if (args === null || typeof args !== "object" || Array.isArray(args)) {
+      return { jsonrpc: "2.0", id, error: { code: -32602, message: "Invalid params: params.arguments must be an object" } };
+    }
+    const known = tools().some((t) => t.name === name);
+    if (!known) return { jsonrpc: "2.0", id, error: { code: -32602, message: "Invalid params: unknown tool " + name } };
     return { jsonrpc: "2.0", id, result: traceToolCall(name, args, c) };
   }
   if (method === "ping") return { jsonrpc: "2.0", id, result: {} };
   if (method === "server/discover") return { jsonrpc: "2.0", id, result: { serverInfo: { name: "skeinlet", version: VERSION }, tools: tools().map((t) => t.name), agentCount: catalog().agents.length, skillCount: catalog().skills.length } };
   appendLog({ kind: "rpc", rid: c.rid || "", via: c.via || "mcp-http", client: c.client || "unknown", method: String(method || ""), isError: true, error: "method not found" });
-  return { jsonrpc: "2.0", id, error: { code: -32601, message: "Method not found: " + method } };
+  // A body with no method is an invalid request (-32600), not a missing method.
+  const code = method === undefined || method === null || method === "" ? -32600 : -32601;
+  const message = code === -32600 ? "Invalid request: missing method" : "Method not found: " + method;
+  return { jsonrpc: "2.0", id, error: { code, message } };
+}
+
+/* Read a JSON request body with a size cap, a timeout and no throw path.
+   A bare req.on("data") chain hangs forever if the client under-sends its
+   Content-Length, and an unguarded JSON.parse crashes the process on bad
+   input. Every POST route uses this helper so neither can happen. */
+const MAX_BODY = 1 << 20; /* 1 MiB */
+function readBody(req, res, cb) {
+  const chunks = [];
+  let size = 0, done = false;
+  const finish = (status, payload) => {
+    if (done) return;
+    done = true;
+    clearTimeout(timer);
+    try {
+      res.writeHead(status, { "Content-Type": "application/json" });
+      res.end(JSON.stringify(payload));
+    } catch { /* socket already gone */ }
+  };
+  const bodyTimeout = Number(process.env.SKEINLET_BODY_TIMEOUT_MS) > 0 ? Number(process.env.SKEINLET_BODY_TIMEOUT_MS) : 15000;
+  const timer = setTimeout(() => finish(408, { ok: false, error: "request body timed out" }), bodyTimeout);
+  req.on("error", () => finish(400, { ok: false, error: "request body error" }));
+  req.on("aborted", () => { done = true; clearTimeout(timer); });
+  req.on("data", (c) => {
+    if (done) return;
+    size += c.length;
+    if (size > MAX_BODY) { finish(413, { ok: false, error: "request body too large" }); req.destroy(); return; }
+    chunks.push(c);
+  });
+  req.on("end", () => {
+    if (done) return;
+    const raw = Buffer.concat(chunks).toString().trim();
+    // finish() sets done and clears the timer, so it must be called before any
+    // early return that sets done itself. Setting done first made every
+    // validation error below a no-op, which left the request hanging.
+    if (!raw) { done = true; clearTimeout(timer); return cb({}); }
+    let parsed;
+    try { parsed = JSON.parse(raw); } catch { return finish(400, { ok: false, error: "invalid JSON body" }); }
+    if (parsed === null || typeof parsed !== "object" || Array.isArray(parsed)) return finish(400, { ok: false, error: "body must be a JSON object" });
+    done = true; clearTimeout(timer);
+    cb(parsed);
+  });
 }
 
 const CORS_UNUSED = null; /* security headers are computed per-request in handle() */
@@ -909,11 +1028,18 @@ function metricsText() {
   return JSON.stringify({ status: "ok", version: VERSION, port: PORT, host: HOST, transport: TRANSPORT, rss_mib: rss(), cpu_pct: cpuPercent(), heap_mib: Math.round(mem.heapUsed / 1048576), heap_total_mib: Math.round(mem.heapTotal / 1048576), uptime_s: Math.round((Date.now() - started) / 1000), counts: { agents: c.agents.length, skills: c.skills.length, commands: c.commands.length, workflows: c.workflows.length, rules: c.rules.length }, overlay: OVERLAY, disabled: [...disabled], node: process.version, home: DATA_HOME, source: DATA_SOURCE }, null, 2);
 }
 
+/* df is a subprocess, so it is cached for ten seconds. Disk size does not need
+   to be fresher than that, and spawning it per request stalled the event loop. */
+let DISK_CACHE = null, DISK_AT = 0;
 function diskInfo() {
+  const now = Date.now();
+  if (DISK_CACHE && now - DISK_AT < 10000) return DISK_CACHE;
   try {
     const out = spawnSync("df", ["-Pk", ROOT], { encoding: "utf8" }).stdout.trim().split("\n");
     const parts = out[out.length - 1].trim().split(/\s+/);
-    return { total_mib: Math.round(Number(parts[1]) / 1024), used_mib: Math.round(Number(parts[2]) / 1024), free_mib: Math.round(Number(parts[3]) / 1024), use_pct: parts[4] };
+    DISK_CACHE = { total_mib: Math.round(Number(parts[1]) / 1024), used_mib: Math.round(Number(parts[2]) / 1024), free_mib: Math.round(Number(parts[3]) / 1024), use_pct: parts[4] };
+    DISK_AT = now;
+    return DISK_CACHE;
   } catch { return null; }
 }
 
@@ -1139,14 +1265,12 @@ function handle(req, res) {
     return;
   }
   if (pathname === "/ui/pack" && req.method === "POST") {
-    const chunks = [];
-    req.on("data", (c) => chunks.push(c));
-    req.on("end", () => {
+    return readBody(req, res, (body) => {
       try {
-        const body = JSON.parse(Buffer.concat(chunks).toString() || "{}");
         const n = String(body.name || "");
         if (body.action === "disable" && n) disabled.add(n);
         if (body.action === "enable" && n) disabled.delete(n);
+        invalidateCatalog();
         res.writeHead(200, { "Content-Type": "application/json" });
         res.end(JSON.stringify({ disabled: [...disabled] }));
       } catch (e) {
@@ -1162,10 +1286,7 @@ function handle(req, res) {
     return;
   }
   if (pathname === "/clients/register" && req.method === "POST") {
-    const chunks = [];
-    req.on("data", (c) => chunks.push(c));
-    req.on("end", () => {
-      const body = JSON.parse(Buffer.concat(chunks).toString() || "{}");
+    return readBody(req, res, (body) => {
       const results = regAll({ url: `http://${HOST}:${PORT}/mcp`, stdioArgs: [path.join(ROOT, "server.mjs")], only: body.clients || null });
       res.writeHead(200, { "Content-Type": "application/json" });
       res.end(JSON.stringify({ results, ok: results.every((r) => r.ok) }));
@@ -1338,12 +1459,13 @@ function handle(req, res) {
     return;
   }
   if (pathname === "/api/action" && req.method === "POST") {
-    const chunks = [];
-    req.on("data", (c) => chunks.push(c));
-    req.on("end", () => {
-      let body = {};
-      try { body = JSON.parse(Buffer.concat(chunks).toString() || "{}"); } catch { /* ignore */ }
+    return readBody(req, res, (body) => {
       const action = String(body.action || "");
+      if (!action) {
+        res.writeHead(400, { "Content-Type": "application/json" });
+        res.end(JSON.stringify({ ok: false, error: "missing action" }));
+        return;
+      }
       /* Dashboard calls used to bypass the audit trail entirely: callTool() ran
          with no trace, so a pack created from the UI was invisible. Now every
          dispatched action goes through traceToolCall with via=dashboard-api and
@@ -1371,7 +1493,6 @@ function handle(req, res) {
       res.writeHead(200, { "Content-Type": "application/json" });
       res.end(JSON.stringify({ ok: !(result && result.isError), action, result: text }));
     });
-    return;
   }
   if ((pathname === "/ui" || pathname === "/ui/index.html") && req.method === "GET") {
     const html = read(UI_FILE) || "<p>ui missing</p>";
@@ -1457,6 +1578,34 @@ if (TRANSPORT === "stdio") {
 } else {
   mkdirp(STATE); mkdirp(OVERLAY);
   const server = http.createServer(handle);
+
+  /* A client that disconnects mid-request, or a socket error, used to surface as
+     an uncaught ECONNRESET and take the whole process down. These guards turn
+     those into log lines instead. clientError answers a malformed HTTP request
+     with 400 and closes only that socket. */
+  server.on("clientError", (err, socket) => {
+    try {
+      if (socket.writable) socket.end("HTTP/1.1 400 Bad Request\r\nConnection: close\r\n\r\n");
+      else socket.destroy();
+    } catch { /* socket already gone */ }
+    logEvent("client_error", { code: err && err.code ? err.code : "unknown", message: String(err && err.message || "").slice(0, 120) });
+  });
+  server.on("error", (err) => {
+    if (err && err.code === "EADDRINUSE") {
+      console.error(_c(31, "✖ ") + `port ${PORT} is already in use. Set PORT=<other> and retry.`);
+      process.exit(1);
+    }
+    console.error(_c(31, "✖ ") + "server error: " + (err && err.message));
+  });
+  process.on("uncaughtException", (err) => {
+    logEvent("uncaught_exception", { message: String(err && err.message || err).slice(0, 200), code: err && err.code ? err.code : "" });
+    console.error(_c(33, "⚠ ") + "uncaught exception handled, process kept alive: " + (err && err.message));
+  });
+  process.on("unhandledRejection", (reason) => {
+    logEvent("unhandled_rejection", { message: String(reason && reason.message || reason).slice(0, 200) });
+    console.error(_c(33, "⚠ ") + "unhandled rejection handled, process kept alive: " + (reason && reason.message || reason));
+  });
+
   server.listen(PORT, HOST, () => {
     printBanner();
     console.error(_c(32, "✔ ") + "HTTP       " + `http://${HOST}:${PORT}/mcp`);

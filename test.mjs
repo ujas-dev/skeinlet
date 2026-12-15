@@ -16,6 +16,7 @@ const child = spawn(process.execPath, [path.join(root, "server.mjs")], {
     CATALOG_DIR: path.join(root, "catalog"),
     STATE_DIR: "/tmp/skeinlet-test-state",
     OVERLAY_DIR: "/tmp/skeinlet-test-overlay",
+    SKEINLET_BODY_TIMEOUT_MS: "600",
   },
   stdio: ["ignore", "pipe", "pipe"],
 });
@@ -112,6 +113,80 @@ try {
   assert.equal(healthEvil.status, 200, "health stays open for liveness probes");
   const xsite = await raw("POST", "/mcp", { jsonrpc: "2.0", id: 200, method: "tools/list", params: {} }, { "Sec-Fetch-Site": "cross-site" });
   assert.equal(xsite.status, 403, "cross-site POST must be blocked");
+
+  // Numeric arguments: a supplied but invalid value must error, never silently
+  // fall back to the default. Clamped values must stay inside their bounds.
+  const badNum = await post({ jsonrpc: "2.0", id: 300, method: "tools/call", params: { name: "auto_orchestrate", arguments: { query: "build x", max_packs: "abc" } } });
+  assert.equal(badNum.result.isError, true, "non-numeric max_packs must be an error");
+  assert.match(badNum.result.content[0].text, /must be a number/, "the error must name the argument");
+  const clamp = await post({ jsonrpc: "2.0", id: 301, method: "tools/call", params: { name: "auto_orchestrate", arguments: { query: "build x", max_packs: 9999 } } });
+  const clamped = JSON.parse(clamp.result.content[0].text);
+  assert.equal(clamped.max_packs, 12, "max_packs above the cap must clamp to 12");
+
+  // Pack names become paths, so traversal and separators are rejected outright.
+  for (const bad of ["../evil", "../../x", "/abs", "..evil", "a/b", ""]) {
+    const r = await post({ jsonrpc: "2.0", id: 310, method: "tools/call", params: { name: "pack_add", arguments: { kind: "skill", name: bad, body: "x" } } });
+    assert.equal(r.result.isError, true, `pack_add must reject the name ${JSON.stringify(bad)}`);
+  }
+  const okName = await post({ jsonrpc: "2.0", id: 311, method: "tools/call", params: { name: "pack_add", arguments: { kind: "skill", name: "good-name_1.2", body: "---\nname: good-name\n---\nx" } } });
+  assert.equal(okName.result.isError, false, "a normal pack name must still work");
+
+  // JSON-RPC error codes: malformed requests are protocol errors, not tool results.
+  const noName = await post({ jsonrpc: "2.0", id: 320, method: "tools/call", params: {} });
+  assert.equal(noName.error && noName.error.code, -32602, "tools/call without a name must be -32602");
+  const noMethod = await post({ jsonrpc: "2.0", id: 321 });
+  assert.equal(noMethod.error && noMethod.error.code, -32600, "a body with no method must be -32600");
+  const badMethod = await post({ jsonrpc: "2.0", id: 322, method: "nope/nope" });
+  assert.equal(badMethod.error && badMethod.error.code, -32601, "an unknown method must be -32601");
+  const unknownTool = await post({ jsonrpc: "2.0", id: 323, method: "tools/call", params: { name: "no_such_tool", arguments: {} } });
+  assert.equal(unknownTool.error && unknownTool.error.code, -32602, "an unknown tool must be -32602");
+
+  // /api/action must reject malformed bodies instead of hanging.
+  const badBody = await raw("POST", "/api/action", "not json");
+  assert.equal(badBody.status, 400, "/api/action with invalid JSON must be 400");
+  const arrBody = await raw("POST", "/api/action", "[]");
+  assert.equal(arrBody.status, 400, "/api/action with a JSON array must be 400");
+  const noAction = await raw("POST", "/api/action", "{}");
+  assert.equal(noAction.status, 400, "/api/action without an action must be 400");
+  // A client that declares a body and never sends it must not hold the socket open.
+  const liar = await raw("POST", "/api/action", null, { "Content-Type": "application/json", "Content-Length": "9" });
+  assert.equal(liar.status, 408, "an under-sent body must time out with 408, not hang");
+  // The same guard must exist on the other POST routes.
+  for (const route of ["/ui/pack", "/clients/register"]) {
+    const r = await raw("POST", route, "{oops");
+    assert.equal(r.status, 400, `${route} must answer 400 on bad JSON`);
+  }
+
+  // Performance: the catalog is cached, so a warm /api/summary must be fast.
+  // Re-reading 133 packs per request cost about a second on a slow mount and
+  // made concurrent calls queue. 250ms is a generous ceiling for a warm call.
+  await raw("GET", "/api/summary");
+  const warmStart = Date.now();
+  await raw("GET", "/api/summary");
+  const warmMs = Date.now() - warmStart;
+  assert.ok(warmMs < 250, `warm /api/summary should be fast, took ${warmMs}ms`);
+
+  // Concurrency: many parallel reads must all succeed, not time out.
+  const burst = await Promise.all(Array.from({ length: 40 }, () => raw("GET", "/api/summary")));
+  const burstOk = burst.filter((r) => r.status === 200).length;
+  assert.equal(burstOk, 40, `40 concurrent requests must all succeed, got ${burstOk}`);
+
+  // Caching must not hide a change made through the API.
+  const before = JSON.parse((await raw("GET", "/api/packs")).text).packs.length;
+  await post({ jsonrpc: "2.0", id: 400, method: "tools/call", params: { name: "pack_add", arguments: { kind: "skill", name: "cache-check", body: "---\nname: cache-check\ndescription: t\n---\nx" } } });
+  const after = JSON.parse((await raw("GET", "/api/packs")).text).packs.length;
+  assert.ok(after > before, "adding a pack must invalidate the catalog cache immediately");
+
+  // A client that vanishes mid-body must not take the process down.
+  const net = await import("node:net");
+  await new Promise((resolve) => {
+    const s = net.connect(port, "127.0.0.1", () => {
+      s.write("POST /api/action HTTP/1.1\r\nHost: x\r\nContent-Type: application/json\r\nContent-Length: 500\r\n\r\n{\"action\":");
+      setTimeout(() => { s.destroy(); resolve(); }, 30);
+    });
+    s.on("error", () => resolve());
+  });
+
   console.log("skeinlet tests passed", list.result.tools.length, "tools");
 } finally {
   child.kill("SIGTERM");

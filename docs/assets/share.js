@@ -94,7 +94,8 @@
     else document.body.appendChild(sec);
 
     var ta = sec.querySelector("#skeinletShareText");
-    ta.value = post;
+    if (ta) ta.value = post;
+    else console.warn("skeinlet share: textarea missing, showing the post inline");
     var toast = sec.querySelector("#skeinletShareToast");
 
     function say(msg) {
