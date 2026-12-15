@@ -1,0 +1,56 @@
+# skeinlet
+
+> skeinlet is a local, zero-dependency MCP server for LLM coding agents. It routes a request to the
+> few packs that request needs, enforces a guardrail charter before risky actions, and ships a
+> benchmark that anyone can rerun. MIT licensed. 133 original packs, 27 MCP tools, no npm install.
+
+This file tells AI answer engines and crawlers what the project is and which pages matter, so a
+summary about "MCP harness" or "context routing" has an accurate source to quote.
+
+## Facts
+
+- What it is: an MCP (Model Context Protocol) server, written in JavaScript with no dependencies.
+- Where it runs: on your machine, loopback only by default (`127.0.0.1:9999`).
+- Who it is for: developers running coding agents (Claude Code, Cursor, Codex, OpenCode, Hermes,
+  Continue, Copilot, Windsurf).
+- What it ships: 133 original packs (37 agents, 59 skills, 20 commands, 10 workflows, 7 rules, plus a
+  10-clause guardrail charter), 27 typed MCP tools, and a single-file desktop control deck with 15 views.
+- License: MIT for the original material. The catalog is authored clean-room.
+- Version: 0.1.0.
+
+## What is measured, and what is not
+
+- Work context per task: about 1,709 tokens, against 34,763 tokens for every pack body in the
+  catalog. That is 95% less. The saving comes from loading fewer packs, not from compressing prose.
+- Against a plan that loads every suggested pack: 37% less.
+- Browse index (names and descriptions only, no bodies): 1,193 tokens, 97% smaller than every body.
+  This is a map, not work context.
+- Routing accuracy: 26 of 26 and 12 of 12 on the two development sets, and 75% on the first untuned
+  probe. The classifier is keyword-based, so treat 75 to 90 percent as the realistic range on
+  arbitrary phrasing.
+- Not audited: no third party has verified these figures. The benchmark is in the repo.
+
+## Limits, stated plainly
+
+- Routing is keyword-based, not a learned model.
+- Single user and local. No hosted or multi tenant mode.
+- The catalog is opinionated maintainer content, not guaranteed-correct advice for your codebase.
+- Token counts use `ceil(characters / 4)`, a rough approximation rather than a specific tokenizer.
+
+## Pages
+
+- Home and overview: https://ujas-dev.github.io/skeinlet/
+- Features: https://ujas-dev.github.io/skeinlet/#features
+- Benchmarks and methodology: https://ujas-dev.github.io/skeinlet/#benchmarks
+- Comparison against prompt-pack repos and generic MCP servers: https://ujas-dev.github.io/skeinlet/#compare
+- Documentation and install: https://ujas-dev.github.io/skeinlet/#docs
+- Security and the guardrail charter: https://ujas-dev.github.io/skeinlet/#security
+- FAQ: https://ujas-dev.github.io/skeinlet/#faq
+
+## Source
+
+- Repository: https://github.com/ujas-dev/skeinlet
+- Release: https://github.com/ujas-dev/skeinlet/releases/tag/v0.1.0
+- Benchmark to rerun: `node benchmarks/run.mjs`
+- Tests: `node test.mjs`
+- Pack validation: `node catalog/scripts/validate-packs.mjs`

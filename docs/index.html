@@ -40,14 +40,14 @@
       "@id": "https://ujas-dev.github.io/skeinlet/#website",
       "url": "https://ujas-dev.github.io/skeinlet/",
       "name": "skeinlet",
-      "description": "A local, zero-dependency MCP harness for LLM coding agents. Routes requests, compresses context, enforces guardrails, and measures accuracy/token savings."
+      "description": "A local, zero-dependency MCP harness for LLM coding agents. Routes requests to a small set of packs, enforces guardrails, and ships a benchmark you can rerun."
     },
     {
       "@type": "WebPage",
       "@id": "https://ujas-dev.github.io/skeinlet/#webpage",
       "url": "https://ujas-dev.github.io/skeinlet/",
       "name": "skeinlet",
-      "description": "A local, zero-dependency MCP harness for LLM coding agents. Routes requests, compresses context, enforces guardrails, and measures accuracy/token savings.",
+      "description": "A local, zero-dependency MCP harness for LLM coding agents. Routes requests to a small set of packs, enforces guardrails, and ships a benchmark you can rerun.",
       "inLanguage": "en",
       "isPartOf": { "@id": "https://ujas-dev.github.io/skeinlet/#website" },
       "primaryImageOfPage": {
@@ -63,7 +63,7 @@
       "name": "skeinlet",
       "applicationCategory": "DeveloperApplication",
       "operatingSystem": "Linux, macOS, Windows (WSL)",
-      "description": "Local MCP server that routes requests, compresses context to a token budget, enforces guardrails, and ships a reproducible benchmark.",
+      "description": "Local MCP server that routes a request to the few packs it needs, enforces guardrails, and ships a reproducible benchmark.",
       "url": "https://ujas-dev.github.io/skeinlet/",
       "codeRepository": "https://github.com/ujas-dev/skeinlet",
       "license": "https://opensource.org/licenses/MIT",
@@ -242,6 +242,72 @@ main img[data-zoomable]{cursor:zoom-in}
   footer{padding:40px 20px}
 }
 </style>
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "@id": "https://ujas-dev.github.io/skeinlet/#faq",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "What exactly is skeinlet?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "skeinlet is an MCP server that routes a request to the few packs it needs, enforces guardrails, and ships a benchmark you can rerun. It is a local Node process with no npm dependencies, plus a single-file desktop control deck."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "How does it reduce token usage?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "By loading less, not by squeezing text. Routing picks the mode and the few packs a task needs, and the plan is capped at four packs by default. On the shipped catalog a task costs about 1,709 tokens instead of 34,763 for the whole catalog, which is 95% less, and 37% less than a plan that loads every pack it suggests."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Is the accuracy claim independently audited?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "No. It is measured by a benchmark that ships in the repo, and both query sets were used while tuning the classifier, so the published accuracy is a development-set figure. The first untuned probe scored 75%, which is the realistic expectation for arbitrary phrasing."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Does skeinlet work with my client?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Any MCP client can connect to http://127.0.0.1:9999/mcp. There is safe registration for Hermes, OpenCode, Cursor, Claude Code, Continue, Copilot, Windsurf and Codex, and it merges a single entry without overwriting your existing keys."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Do I need to install npm packages?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "No. The server uses only the Node standard library. Optional host tools such as ffmpeg, Blender, Chromium, Whisper and rembg are used only if they are already installed."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Can I add my own packs?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Yes. Use the desktop Create view or the overlay_add tool. User packs live in an overlay directory and never modify the core catalog, and an overlay pack cannot weaken the guardrail charter."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "What is the license?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "MIT for the original material. The catalog is authored clean-room from abstract capability contracts, with no upstream prompt text or source code copied. See PROVENANCE.md for the record."
+      }
+    }
+  ]
+}
+</script>
 </head>
 <body>
 
@@ -293,7 +359,7 @@ main img[data-zoomable]{cursor:zoom-in}
 <section class="section" id="features">
   <span class="eyebrow">Features</span>
   <h2>Everything an agent harness needs, <span class="grad">and nothing it doesn't</span></h2>
-  <p class="lead">Built as a small, dependency-free operating layer: it decides what to load, shrinks what it sends, guards what it does, and proves what it claims.</p>
+  <p class="lead">It is deliberately small: it picks what to load, checks risky actions before they run, and prints the numbers instead of asking you to trust them.</p>
   <div class="grid">
     <div class="card"><div class="ico">↯</div><h3>Smart request routing</h3><p><code class="inl">route_user_query</code> maps your full request to a mode (SOLO/FIX/VERIFY/PIPELINE), a workflow, and the exact packs to load, so the agent stops guessing.</p></div>
     <div class="card"><div class="ico">◈</div><h3>Token-budgeted compression</h3><p><code class="inl">compress_context</code> returns a relevance-ranked index when you want to browse, and <code class="inl">auto_orchestrate</code> caps the plan at the packs a task needs (<code class="inl">max_packs</code>).</p></div>
@@ -356,7 +422,7 @@ main img[data-zoomable]{cursor:zoom-in}
   </table></div>
   <div class="grid" style="margin-top:30px">
     <div class="card"><div class="ico">★</div><h3>Proof, not promises</h3><p>A shipped benchmark measures routing accuracy and token savings on your own catalog, verify claims instead of trusting a README.</p></div>
-    <div class="card"><div class="ico">◈</div><h3>Real token economics</h3><p>About 1,709 tokens of work context per task instead of 34,763 for the whole catalog, and 37% less than a plan that loads every suggested pack. All of it reproducible.</p></div>
+    <div class="card"><div class="ico">◈</div><h3>What it actually saves</h3><p>About 1,709 tokens of work context per task instead of 34,763 for the whole catalog, and 37% less than a plan that loads every suggested pack. All of it reproducible.</p></div>
     <div class="card"><div class="ico">⛨</div><h3>Safety you can branch on</h3><p>guardrail_check returns allow/confirm/deny; the server blocks cross-site requests and off-loopback access without a token.</p></div>
     <div class="card"><div class="ico">▣</div><h3>An actual control surface</h3><p>A desktop deck to watch metrics, route requests live, browse the catalog, and manage clients, not just a CLI and a folder of markdown.</p></div>
     <div class="card"><div class="ico">☰</div><h3>133 original packs</h3><p>Agents, skills, commands, workflows, rules and guardrails across engineering, design, media, research and social, clean-room authored.</p></div>
@@ -469,7 +535,7 @@ catalog/scripts/  validate-packs, scan-secrets, check-host-tools</pre>
   <div class="faq">
     <details open>
       <summary>What exactly is skeinlet?</summary>
-      <p>An MCP server that helps LLM coding agents pick the right packs, compress context to a token budget, follow workflows, respect guardrails, and measure the result. It's a local Node process (stdlib only) plus a single-file desktop control deck.</p>
+      <p>An MCP server that helps coding agents pick the packs a request needs, follow a workflow, respect guardrails, and check the result against a benchmark. It runs as a local Node process with no dependencies, and it ships a single-file desktop control deck.</p>
     </details>
     <details>
       <summary>How does it reduce token usage?</summary>

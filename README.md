@@ -9,9 +9,9 @@
 [![GitHub pull-requests](https://img.shields.io/github/issues-pr/ujas-dev/skeinlet)](https://github.com/ujas-dev/skeinlet/pulls)
 [![Node >= 20](https://img.shields.io/badge/node-%3E=20-blue)](package.json)
 
-A zero-dependency **MCP server** for LLM coding agents. It routes every request to the right packs,
-compresses context to a token budget, enforces guardrails, and **measures its own routing accuracy and
-token savings**. Ships 133 original clean-room packs and a single-file desktop control deck. MIT.
+A zero-dependency **MCP server** for LLM coding agents. It routes a request to the few packs that
+request needs, enforces guardrails, and **ships a benchmark you can rerun**. It serves 133 original
+clean-room packs and includes a single-file desktop control deck. MIT.
 
 Site: https://ujas-dev.github.io/skeinlet/ · Repo: https://github.com/ujas-dev/skeinlet
 
