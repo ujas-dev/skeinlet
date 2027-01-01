@@ -26,6 +26,10 @@ All notable changes are documented here. Format: Keep a Changelog; versions foll
 - `guardrail_check` returns an explicit `allow`/`confirm`/`deny` decision.
 - `catalog/scripts/validate-packs.mjs` and `scan-secrets.mjs` quality gates.
 
+### Fixed
+- The installer requires Node.js 20 or newer. If `node` is missing or older, it prints a warning and exits before it copies any files.
+- Install and uninstall reload the shell rc they edit (`~/.bashrc`, `~/.profile`, or `~/.zshrc`), so `skeinlet` is available, or gone, in the current session.
+
 ### Security
 - Same-origin CORS only; cross-site requests blocked; optional `SKEINLET_TOKEN`.
 - Fixed: `pack_add kind=script` crash, unguarded tool exceptions, `pack_remove` path bug.

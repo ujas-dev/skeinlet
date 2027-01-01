@@ -36,6 +36,7 @@ summary about "MCP harness" or "context routing" has an accurate source to quote
 - Single user and local. No hosted or multi tenant mode.
 - The catalog is opinionated maintainer content, not guaranteed-correct advice for your codebase.
 - Token counts use `ceil(characters / 4)`, a rough approximation rather than a specific tokenizer.
+- Requires Node.js 20 or newer. The installer warns and installs nothing if `node` is missing or older, then reloads the shell rc it edits.
 
 ## Pages
 

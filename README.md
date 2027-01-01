@@ -56,7 +56,7 @@ mode before trusting it on an unusual request.
 ## Quickstart
 
 ```bash
-# install locally (default home ~/.skeinlet, port 9999)
+# Node.js >= 20 required. Default home ~/.skeinlet, port 9999.
 bash install.sh
 skeinlet start
 skeinlet desktop          # opens the /ui control deck
@@ -76,8 +76,11 @@ skeinlet start
 ```
 
 Every installer flag is optional: `--dir` picks the install location, `--port` and `--host` set the bind
-address, `-y` skips the prompt. Change values later with `skeinlet config --set port=9000`; an explicit
-`PORT=9000` always wins for a single run.
+address, `-y` skips the prompt. If Node.js is missing or older than 20, the installer warns and stops
+before it writes anything. A successful install reloads `~/.bashrc`, `~/.profile`, or `~/.zshrc`, so
+`skeinlet` is on `PATH` in this session; uninstall removes that snippet and reloads the same file.
+Change values later with `skeinlet config --set port=9000`; an explicit `PORT=9000` always wins for a
+single run.
 
 Register `skeinlet` as an MCP server in your client:
 

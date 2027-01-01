@@ -286,7 +286,7 @@ main img[data-zoomable]{cursor:zoom-in}
       "name": "Do I need to install npm packages?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "No. The server uses only the Node standard library. Optional host tools such as ffmpeg, Blender, Chromium, Whisper and rembg are used only if they are already installed."
+        "text": "No. The server uses only the Node standard library. You do need Node.js 20 or newer already installed: the installer warns and stops if it is missing or older, and it reloads your shell config so the skeinlet command is available in the current session. Optional host tools such as ffmpeg, Blender, Chromium, Whisper and rembg are used only if they are already installed."
       }
     },
     {
@@ -439,10 +439,11 @@ node scripts/verify-claims.mjs   # 41 checks across tools, endpoints and securit
   <h3 style="margin-top:32px;margin-bottom:10px">1. Install &amp; run</h3>
   <pre>git clone https://github.com/ujas-dev/skeinlet.git
 cd skeinlet
-bash install.sh                 # default home ~/.skeinlet, port 9999
+bash install.sh                 # needs Node.js >= 20; default home ~/.skeinlet, port 9999
 skeinlet start
 skeinlet doctor                 # health checks
 skeinlet desktop                # opens http://127.0.0.1:9999/ui</pre>
+  <p>Node.js 20 or newer has to be on <code class="inl">PATH</code> first. If it is missing or too old, the installer warns and stops before it copies anything. After a successful install it reloads <code class="inl">~/.bashrc</code>, <code class="inl">~/.profile</code>, or <code class="inl">~/.zshrc</code>, so <code class="inl">skeinlet</code> is available in this session. Uninstall removes that snippet and reloads the same file.</p>
 
   <h3 style="margin-top:24px;margin-bottom:10px">2. Connect a client</h3>
   <p>Point any MCP client at the HTTP endpoint, or let skeinlet merge a stdio entry into a client's config (it never overwrites your keys):</p>
@@ -567,7 +568,7 @@ catalog/scripts/  validate-packs, scan-secrets, check-host-tools</pre>
     </details>
     <details>
       <summary>Do I need to install npm packages?</summary>
-      <p>No. The server is Node stdlib only, zero npm dependencies. Optional host tools (ffmpeg, Blender, Chromium, Whisper, rembg) are used only if you already have them.</p>
+      <p>No. The server is Node stdlib only, zero npm dependencies. You do need Node.js 20 or newer already installed: the installer warns and stops if it is missing or older, and it reloads your shell config so <code class="inl">skeinlet</code> is available in the current session. Optional host tools (ffmpeg, Blender, Chromium, Whisper, rembg) are used only if you already have them.</p>
     </details>
     <details>
       <summary>Can I add my own packs?</summary>
